@@ -1600,7 +1600,7 @@ export const geminiService = {
       isAcademicSession
     } = validateAndSanitizeConfig(config);
 
-    const requestedCount = config.questionCount || 3;
+    const requestedCount = Math.min(30, Math.max(1, Number(config.questionCount) || 5));
     const historyList = (previousQuestions || []).filter(Boolean);
 
     const excludedListFormatted = historyList.length > 0
@@ -1656,7 +1656,7 @@ LEVEL CALIBRATION MANDATE:
 
     const accumulatedQuestions = [];
     const allKnownQuestions = [...historyList];
-    const maxRetries = 2;
+    const maxRetries = Math.min(4, Math.max(2, Math.ceil(requestedCount / 10)));
     let attempts = 0;
 
     const systemInstruction = `You are a Principal Bar Raiser and Academic Interviewer conducting realistic campus placement, academic viva, and professional interviews in India.
@@ -1686,7 +1686,7 @@ Respond ONLY with a JSON object:
 
     while (accumulatedQuestions.length < requestedCount && attempts < maxRetries) {
       attempts++;
-      const needed = requestedCount - accumulatedQuestions.length;
+      const needed = Math.min(15, requestedCount - accumulatedQuestions.length);
 
       const userPrompt = isAcademicSession
         ? `CANDIDATE ACADEMIC INTERVIEW PARAMETERS:
@@ -2453,6 +2453,22 @@ ${transcriptSummary}
         parsed.structureStarScore = finalPillars[2]?.score ?? parsed.overallScore;
         parsed.communicationScore = finalPillars[3]?.score ?? parsed.overallScore;
       }
+    }
+
+    if (parsed) {
+      parsed.questionsEvaluated = Array.isArray(questions) ? questions : [];
+      const timed = parsed.questionsEvaluated.filter(
+        q => typeof q?.timeTakenSeconds === 'number' && Number.isFinite(q.timeTakenSeconds) && q.timeTakenSeconds >= 0
+      );
+      const totalTimed = timed.reduce((s, q) => s + Math.round(q.timeTakenSeconds), 0);
+      parsed.timingSummary = {
+        targetSeconds: 90,
+        averageSeconds: timed.length > 0 ? Math.round(totalTimed / timed.length) : null,
+        totalSeconds: totalTimed,
+        answeredTimedCount: timed.length,
+        totalQuestions: parsed.questionsEvaluated.length,
+        timerMode: config?.timerMode === 'pressure' ? 'pressure' : 'relaxed'
+      };
     }
 
     return parsed;

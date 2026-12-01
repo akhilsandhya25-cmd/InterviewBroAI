@@ -547,7 +547,7 @@ export function generateInterviewBlueprint(config = {}) {
   const educationLevel = profile.educationLevel || config.educationLevel || 'UG';
   const intermediateGroup = config.intermediateGroup || '';
   const companyName = config.companyName || 'Technology Company';
-  const requestedCount = Math.min(10, Math.max(3, Number(config.questionCount) || 5));
+  const requestedCount = Math.min(30, Math.max(1, Number(config.questionCount) || 5));
   const baseDifficulty = ['beginner', 'intermediate', 'advanced'].includes(String(config.difficulty).toLowerCase())
     ? String(config.difficulty).toLowerCase()
     : 'intermediate';

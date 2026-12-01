@@ -17,6 +17,8 @@ export type CompanyCategory = 'Service Giant' | 'Product Unicorn' | 'FAANG / MNC
 
 export type DifficultyLevel = 'beginner' | 'intermediate' | 'advanced';
 
+export type InterviewTimerMode = 'relaxed' | 'pressure';
+
 export type SessionStatus = 'setup' | 'in_progress' | 'paused' | 'completed' | 'abandoned';
 
 export interface UserProfile {
@@ -147,6 +149,7 @@ export interface InterviewConfig {
   questionCount: number;
   language: string;
   mode?: InterviewDeliveryMode;
+  timerMode?: InterviewTimerMode;
   jobDescription?: string;
   resumeFileName?: string;
   resumeText?: string;
@@ -342,7 +345,17 @@ export interface FeedbackReport {
     isProvisional: boolean;
     provisionalReason?: string;
   };
+  timingSummary?: SessionTimingSummary;
   createdAt: string;
+}
+
+export interface SessionTimingSummary {
+  targetSeconds: number;
+  averageSeconds: number | null;
+  totalSeconds: number;
+  answeredTimedCount: number;
+  totalQuestions: number;
+  timerMode?: InterviewTimerMode;
 }
 
 export interface InterviewSession {

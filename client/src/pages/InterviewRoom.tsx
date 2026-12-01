@@ -26,7 +26,8 @@ import {
   FileText,
   WifiOff,
   Wifi,
-  RefreshCw
+  RefreshCw,
+  EyeOff
 } from 'lucide-react';
 import { useInterview } from '../context/InterviewContext';
 import { useAuth } from '../context/AuthContext';
@@ -37,6 +38,7 @@ import { VoiceInterviewerOrb, OrbState } from '../components/VoiceInterviewerOrb
 import { BrandIcon } from '../components/brand/BrandIcon';
 import { api, isSubstantiveAnswer, analyzeFillerWords } from '../services/api';
 import { getBrowserVoiceCapabilities } from '../services/microphoneService';
+import { formatTimeMMSS, PRESSURE_WARNING_SECONDS } from '../utils/interviewTiming';
 
 interface InterviewRoomProps {
   onComplete: () => void;
@@ -50,6 +52,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
     currentQuestionIndex,
     totalQuestions,
     elapsedSeconds,
+    questionElapsedSeconds,
     isEvaluating,
     isPaused,
     videoStream,
@@ -60,6 +63,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
     toggleMic,
     togglePause,
     submitAnswer,
+    stopQuestionTimer,
     requestFollowUp,
     replaceUpcomingQuestion,
     nextQuestion,
@@ -71,6 +75,10 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
     switchToTextMode,
     clearMediaError
   } = useInterview();
+
+  const timerMode = activeSession?.config.timerMode || 'relaxed';
+  const isPressureMode = timerMode === 'pressure';
+  const isOverPressureThreshold = questionElapsedSeconds >= PRESSURE_WARNING_SECONDS;
 
   const isVoiceOnly = activeSession?.config.mode === 'voice_only';
   const isTextOnly = activeSession?.config.mode === 'text_only';
@@ -141,6 +149,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
           questionId: currentQuestion.id,
           text: text.trim(),
           answerSource: source || getAnswerSource(),
+          timeTakenSeconds: questionElapsedSeconds,
           savedAt: Date.now()
         })
       );
@@ -431,7 +440,9 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
     const question = currentQuestion;
     if (!session || !question) return;
 
-    // 1. Immediately halt recording and TTS to freeze audio states
+    // 1. Immediately halt recording, TTS, and freeze the question timer
+    const capturedTimeSeconds = questionElapsedSeconds;
+    stopQuestionTimer();
     if (recognitionRef.current) {
       recognitionRef.current.stop();
     }
@@ -482,7 +493,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
     setNetworkError(null);
 
     try {
-      const res = await submitAnswer(effectiveCandidateAnswer, answerSource);
+      const res = await submitAnswer(effectiveCandidateAnswer, answerSource, capturedTimeSeconds);
       if (!res.success) {
         setSubmissionError(res.error || 'Failed to record answer. Please try submitting again.');
       } else {
@@ -502,7 +513,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
           // Final question answered: finish interview and synthesize comprehensive final report
           stopSpeechCapture();
           tts.stop();
-          const report = await endInterview();
+          const report = await endInterview(undefined, undefined, undefined, capturedTimeSeconds);
           if (report) {
             onComplete();
           }
@@ -537,17 +548,19 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
     const answerSource = getAnswerSource();
     const activeQuestionId = currentQuestion?.id;
     const hasPendingAnswer = isSubstantiveAnswer(pendingAnswer) && !currentQuestion?.candidateAnswer;
+    const capturedTimeSeconds = questionElapsedSeconds;
 
     if (confirm('Finish this interview and generate your performance report?')) {
+      stopQuestionTimer();
       stopSpeechCapture();
       tts.stop();
       setIsSubmitting(true);
       try {
         if (hasPendingAnswer && activeQuestionId) {
           saveDraftLocally(pendingAnswer, answerSource);
-          await submitAnswer(pendingAnswer, answerSource);
+          await submitAnswer(pendingAnswer, answerSource, capturedTimeSeconds);
         }
-        const report = await endInterview(pendingAnswer, activeQuestionId, answerSource);
+        const report = await endInterview(pendingAnswer, activeQuestionId, answerSource, capturedTimeSeconds);
         if (report) {
           onComplete();
         }
@@ -1047,14 +1060,50 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
           </div>
         </div>
 
-        {/* Center: Question Progress & Timer */}
+        {/* Center: Question Progress & Mode-Aware Timer */}
         <div className="flex items-center justify-between sm:justify-center gap-2.5 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-200/70 dark:border-slate-800">
-          <div className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-slate-50 border border-slate-200/90 flex items-center gap-1.5 sm:gap-2 text-xs font-mono">
-            <Clock className={`w-3.5 h-3.5 ${isPaused ? 'text-amber-400' : 'text-blue-600 animate-pulse'}`} />
-            <span className="text-slate-900 dark:text-white font-bold">{formatTimer(elapsedSeconds)}</span>
-          </div>
+          {isPressureMode ? (
+            <div
+              data-testid="question-timer"
+              className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl border flex items-center gap-1.5 sm:gap-2 text-xs font-mono transition-colors ${
+                isOverPressureThreshold
+                  ? 'bg-orange-500/15 border-orange-500/50 text-orange-700 dark:text-orange-300'
+                  : 'bg-slate-50 dark:bg-slate-800 border-slate-200/90 dark:border-slate-700 text-slate-900 dark:text-white'
+              }`}
+              title={
+                isOverPressureThreshold
+                  ? 'Over 2:00 — gentle pacing reminder (you will not be cut off)'
+                  : 'Per-question timer (aim for about 1:30)'
+              }
+            >
+              <Clock
+                className={`w-3.5 h-3.5 ${
+                  isPaused
+                    ? 'text-amber-400'
+                    : isOverPressureThreshold
+                    ? 'text-orange-500'
+                    : 'text-blue-600 dark:text-[#C5F36B]'
+                }`}
+              />
+              <span className="font-bold">{formatTimeMMSS(questionElapsedSeconds)}</span>
+              {isOverPressureThreshold && !isPaused && (
+                <span className="text-[10px] font-sans font-semibold text-orange-600 dark:text-orange-300 hidden sm:inline">
+                  • Over 2:00
+                </span>
+              )}
+            </div>
+          ) : (
+            <div
+              data-testid="relaxed-mode-badge"
+              className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"
+              title="Relaxed Mode: Timer is hidden while you answer, and recorded quietly for your summary"
+            >
+              <EyeOff className="w-3.5 h-3.5 shrink-0" />
+              <span>Relaxed Mode</span>
+            </div>
+          )}
 
-          <div className="text-[11px] sm:text-xs text-slate-500">
+          <div className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
             Q <strong className="text-slate-900 dark:text-white">{currentQuestionIndex + 1}</strong> of <strong>{totalQuestions}</strong>
           </div>
         </div>

@@ -1026,8 +1026,8 @@ export default async function handler(req, res) {
       : (Array.isArray(rawConfig?.previousQuestions) ? rawConfig.previousQuestions : []);
     const adaptiveContext = body?.adaptiveContext || rawConfig?.adaptiveContext;
 
-    // Cap question count between 1 and 10
-    rawConfig.questionCount = Math.min(10, Math.max(1, Number(rawConfig.questionCount) || 5));
+    // Cap question count between 1 and 30
+    rawConfig.questionCount = Math.min(30, Math.max(1, Number(rawConfig.questionCount) || 5));
 
     try {
       const mergedConfig = { ...rawConfig, adaptiveContext };
@@ -1334,7 +1334,7 @@ export default async function handler(req, res) {
     const body = await parseBody(req);
     const { questions, config, candidateName } = body || {};
 
-    const safeQuestions = Array.isArray(questions) ? questions.slice(0, 15) : [];
+    const safeQuestions = Array.isArray(questions) ? questions.slice(0, 40) : [];
 
     try {
       const report = await geminiService.generateComprehensiveReport(safeQuestions, config || {}, candidateName || 'Candidate');

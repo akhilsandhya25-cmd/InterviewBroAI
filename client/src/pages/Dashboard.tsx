@@ -20,6 +20,12 @@ import { storage } from '../services/storage';
 import { COMPANY_PRESETS } from '../data/presets';
 import { InterviewSession, FeedbackReport } from '../types';
 import { CompanyBadge } from '../components/CompanyBadge';
+import {
+  buildSessionTimingSummary,
+  classifyAnswerTiming,
+  formatTimeMMSS,
+  TARGET_ANSWER_SECONDS
+} from '../utils/interviewTiming';
 
 interface DashboardProps {
   onNavigate: (route: string) => void;
@@ -74,6 +80,22 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
   const avgStarScore = hasEvaluatedScores
     ? Math.round(validReports.reduce((acc, r) => acc + (r.structureStarScore || 0), 0) / validReports.length)
     : null;
+
+  // Answer Pacing Progress across completed sessions
+  const timedSessionSummaries = completedSessions
+    .map((s) => ({
+      session: s,
+      timing: s.feedbackReport?.timingSummary || buildSessionTimingSummary(s.questions, s.config.timerMode || 'relaxed')
+    }))
+    .filter((entry) => entry.timing.answeredTimedCount > 0 && entry.timing.averageSeconds != null);
+
+  const avgAnswerTimeSeconds = timedSessionSummaries.length > 0
+    ? Math.round(
+        timedSessionSummaries.reduce((acc, entry) => acc + (entry.timing.averageSeconds || 0), 0) /
+          timedSessionSummaries.length
+      )
+    : null;
+  const avgAnswerPacing = avgAnswerTimeSeconds != null ? classifyAnswerTiming(avgAnswerTimeSeconds, true) : null;
 
   const rawRole = candidateProfile?.targetRole || user?.role_target;
   const effectiveRole = (rawRole && !/mpc|entrance\s*examination|jee\s*\/\s*neet/i.test(rawRole)) ? rawRole : 'Software Engineer';
@@ -397,6 +419,36 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
                 />
               </div>
             </div>
+
+            {/* Answer Pacing Progress */}
+            <div className="pt-2 border-t border-slate-200/80 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 text-slate-700 dark:text-[#9AA4B2] font-semibold">
+                <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-[#C5F36B] shrink-0" />
+                <span>Average Answer Time (Target ~{formatTimeMMSS(TARGET_ANSWER_SECONDS)})</span>
+              </div>
+              {avgAnswerTimeSeconds != null && avgAnswerPacing ? (
+                <div className="flex items-center gap-2">
+                  <span className="font-mono font-bold text-slate-900 dark:text-white">
+                    {formatTimeMMSS(avgAnswerTimeSeconds)}
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                      avgAnswerPacing.verdict === 'good'
+                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                        : avgAnswerPacing.verdict === 'a_bit_long'
+                        ? 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30'
+                        : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                    }`}
+                  >
+                    {avgAnswerPacing.label}
+                  </span>
+                </div>
+              ) : (
+                <span className="text-[11px] text-slate-500 dark:text-[#9AA4B2]">
+                  Tracked automatically in every session
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -525,6 +577,18 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
                       <span className="capitalize">{session.config.difficulty}</span>
                       <span>•</span>
                       <span>{session.questions.length} questions</span>
+                      {(() => {
+                        const sTiming = session.feedbackReport?.timingSummary || buildSessionTimingSummary(session.questions, session.config.timerMode || 'relaxed');
+                        if (sTiming.answeredTimedCount > 0 && sTiming.averageSeconds != null) {
+                          return (
+                            <>
+                              <span>•</span>
+                              <span className="font-mono">Avg {formatTimeMMSS(sTiming.averageSeconds)}/Q</span>
+                            </>
+                          );
+                        }
+                        return null;
+                      })()}
                       <span>•</span>
                       <span>{new Date(session.startedAt || session.completedAt || Date.now()).toLocaleDateString()}</span>
                     </div>

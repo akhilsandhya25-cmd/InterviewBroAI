@@ -9,6 +9,7 @@ import { storage } from '../services/storage';
 import { useInterview } from '../context/InterviewContext';
 import { InterviewSession } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { buildSessionTimingSummary, formatTimeMMSS } from '../utils/interviewTiming';
 
 interface HistoryPageProps {
   onNavigate: (route: string) => void;
@@ -117,10 +118,24 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ onNavigate }) => {
                     <span>•</span>
                     <span>{new Date(session.startedAt).toLocaleDateString()}</span>
                   </div>
-                  <div className="text-[11px] text-[#9AA4B2] mt-1 flex items-center gap-3">
-                    <span>{session.questions.length} Questions Answered</span>
+                  <div className="text-[11px] text-[#9AA4B2] mt-1 flex flex-wrap items-center gap-3">
+                    <span>{session.questions.length} Questions</span>
                     <span>•</span>
-                    <span>{Math.round(session.elapsedSeconds / 60)} mins elapsed</span>
+                    <span>{Math.max(1, Math.round(session.elapsedSeconds / 60))} mins total</span>
+                    {(() => {
+                      const sTiming = session.feedbackReport?.timingSummary || buildSessionTimingSummary(session.questions, session.config.timerMode || 'relaxed');
+                      if (sTiming.answeredTimedCount > 0 && sTiming.averageSeconds != null) {
+                        return (
+                          <>
+                            <span>•</span>
+                            <span>
+                              Avg <strong className="text-[#F5F7FA] font-mono">{formatTimeMMSS(sTiming.averageSeconds)}</strong> / answer ({sTiming.timerMode === 'pressure' ? 'Pressure' : 'Relaxed'})
+                            </span>
+                          </>
+                        );
+                      }
+                      return null;
+                    })()}
                   </div>
                 </div>
               </div>

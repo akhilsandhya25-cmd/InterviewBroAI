@@ -202,6 +202,7 @@ import {
 } from '../data/videoQuestionBank';
 import { storage } from './storage';
 import { isSupabaseConfigured, supabase } from './supabase';
+import { buildSessionTimingSummary } from '../utils/interviewTiming';
 
 const API_BASE = '/api';
 
@@ -288,6 +289,7 @@ export const api = {
       ...SAMPLE_FALLBACK_QUESTIONS.managerial
     ];
 
+    const targetCount = Math.min(30, Math.max(1, Number(config.questionCount) || 5));
     const questions: InterviewQuestion[] = [];
     const trackingList: string[] = [...(previousQuestions || [])];
     const company = config.companyName || 'our engineering team';
@@ -357,7 +359,7 @@ export const api = {
 
       const shuffledBank = shuffle(bankSubset);
       for (const item of shuffledBank) {
-        if (questions.length >= config.questionCount) break;
+        if (questions.length >= targetCount) break;
         if (!isClientDuplicate(item.questionText, trackingList)) {
           questions.push({
             id: `q-univ-${Date.now()}-${questions.length}`,
@@ -372,7 +374,7 @@ export const api = {
       }
 
       // If still need more questions, pull from general universal banks matching this education level or non-technical general pools
-      if (questions.length < config.questionCount) {
+      if (questions.length < targetCount) {
         const extraBank = shuffle(UNIVERSAL_QUESTION_BANKS).filter(item => {
           if (eduLevel === 'intermediate') {
             if (item.targetStreams?.includes('engineering_technology')) return false;
@@ -381,7 +383,7 @@ export const api = {
           return true;
         });
         for (const item of extraBank) {
-          if (questions.length >= config.questionCount) break;
+          if (questions.length >= targetCount) break;
           if (!isClientDuplicate(item.questionText, trackingList)) {
             questions.push({
               id: `q-univ-extra-${Date.now()}-${questions.length}`,
@@ -392,6 +394,28 @@ export const api = {
               source: 'ai'
             });
             trackingList.push(item.questionText);
+          }
+        }
+      }
+
+      // If still short (e.g., user chose 30 questions with prior history), top up without current-session duplicates
+      if (questions.length < targetCount) {
+        const currentTexts = questions.map(q => q.questionText);
+        const allAllowed = shuffle(UNIVERSAL_QUESTION_BANKS).filter(item =>
+          eduLevel === 'intermediate' ? !item.targetStreams?.includes('engineering_technology') : true
+        );
+        for (const item of allAllowed) {
+          if (questions.length >= targetCount) break;
+          if (!isClientDuplicate(item.questionText, currentTexts)) {
+            questions.push({
+              id: `q-univ-fill-${Date.now()}-${questions.length}`,
+              orderIndex: questions.length,
+              questionText: item.questionText,
+              category: mapCategory(item.category),
+              contextOrHints: item.hints || item.whatInterviewerLooksFor || '',
+              source: 'ai'
+            });
+            currentTexts.push(item.questionText);
           }
         }
       }
@@ -454,7 +478,7 @@ export const api = {
     if (track && track.exampleQuestionThemes && track.exampleQuestionThemes.length > 0) {
       const shuffledThemes = shuffle(track.exampleQuestionThemes);
       for (const theme of shuffledThemes) {
-        if (questions.length >= config.questionCount) break;
+        if (questions.length >= targetCount) break;
         if (!isClientDuplicate(theme, trackingList)) {
           questions.push({
             id: `q-${Date.now()}-${questions.length}`,
@@ -474,7 +498,7 @@ export const api = {
     if (isCSRRole) {
       const videoPool = shuffle([...VIDEO_PRIMARY_QUESTIONS]);
       for (const vq of videoPool) {
-        if (questions.length >= config.questionCount) break;
+        if (questions.length >= targetCount) break;
         if (!isClientDuplicate(vq.questionText, trackingList)) {
           questions.push({
             id: vq.id,
@@ -495,7 +519,7 @@ export const api = {
     // Populate remaining questions from randomized curated pools without duplicates
     const prioritizedPool = [...shuffle(primaryPool), ...shuffle(otherPools)];
     for (const item of prioritizedPool) {
-      if (questions.length >= config.questionCount) break;
+      if (questions.length >= targetCount) break;
       if (!isClientDuplicate(item.text, trackingList)) {
         questions.push({
           id: `q-${Date.now()}-${questions.length}`,
@@ -506,6 +530,31 @@ export const api = {
           source: 'ai'
         });
         trackingList.push(item.text);
+      }
+    }
+
+    // If user requested up to 30 questions and pools were exhausted by history, supplement from universal bank without current-session duplicates
+    if (questions.length < targetCount) {
+      const currentTexts = questions.map(q => q.questionText);
+      const supplementPool = [...shuffle(prioritizedPool), ...shuffle(UNIVERSAL_QUESTION_BANKS).map(u => ({
+        text: u.questionText,
+        category: (u.category === 'hr_general' || u.category === 'self_introduction') ? 'hr' : (u.category === 'communication' ? 'communication' : 'behavioral'),
+        hints: u.hints || u.whatInterviewerLooksFor || ''
+      }))];
+
+      for (const item of supplementPool) {
+        if (questions.length >= targetCount) break;
+        if (!isClientDuplicate(item.text, currentTexts)) {
+          questions.push({
+            id: `q-${Date.now()}-${questions.length}`,
+            orderIndex: questions.length,
+            questionText: item.text,
+            category: item.category as any,
+            contextOrHints: item.hints,
+            source: 'ai'
+          });
+          currentTexts.push(item.text);
+        }
       }
     }
 
@@ -701,7 +750,7 @@ export const api = {
     const role = config.role || 'Software Engineer';
     const stream = config.academicStream || config.degreeCourse || 'B.Tech Computer Science';
     const level = config.educationLevel || 'undergraduate';
-    const requestedCount = Math.min(10, Math.max(3, Number(config.questionCount) || 5));
+    const requestedCount = Math.min(30, Math.max(1, Number(config.questionCount) || 5));
     const baseDiff = config.difficulty || 'intermediate';
 
     // Difficulty curve
@@ -1329,6 +1378,7 @@ export const api = {
           }
         ],
         questionsEvaluated: questions,
+        timingSummary: buildSessionTimingSummary(questions, config.timerMode || 'relaxed'),
         createdAt: new Date().toISOString()
       };
     }
@@ -1349,7 +1399,23 @@ export const api = {
       if (res.ok) {
         const data = await safeJson<{ report: FeedbackReport }>(res);
         if (data?.report) {
-          return { ...data.report, source: 'ai' };
+          const mergedQuestions = (data.report.questionsEvaluated && data.report.questionsEvaluated.length > 0
+            ? data.report.questionsEvaluated
+            : questions
+          ).map((rq, idx) => {
+            const match = questions.find(sq => sq.id === rq.id) || questions[idx];
+            return {
+              ...match,
+              ...rq,
+              timeTakenSeconds: rq.timeTakenSeconds ?? match?.timeTakenSeconds
+            };
+          });
+          return {
+            ...data.report,
+            questionsEvaluated: mergedQuestions,
+            timingSummary: data.report.timingSummary || buildSessionTimingSummary(mergedQuestions, config.timerMode || 'relaxed'),
+            source: 'ai'
+          };
         }
       }
     } catch (e) {
@@ -1502,6 +1568,7 @@ export const api = {
         }
       ],
       questionsEvaluated: questions,
+      timingSummary: buildSessionTimingSummary(questions, config.timerMode || 'relaxed'),
       createdAt: new Date().toISOString()
     };
 

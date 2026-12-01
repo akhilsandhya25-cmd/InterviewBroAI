@@ -16,11 +16,20 @@ import {
   Calendar,
   Film,
   Shield,
-  FileText
+  FileText,
+  Clock
 } from 'lucide-react';
 import { useInterview } from '../context/InterviewContext';
-import { FeedbackReport as FeedbackReportType, RubricPillar } from '../types';
+import { useAuth } from '../context/AuthContext';
+import { FeedbackReport as FeedbackReportType, RubricPillar, InterviewQuestion } from '../types';
 import { analyticsService } from '../services/analytics';
+import { storage } from '../services/storage';
+import {
+  buildSessionTimingSummary,
+  classifyAnswerTiming,
+  formatTimeMMSS,
+  TARGET_ANSWER_SECONDS
+} from '../utils/interviewTiming';
 
 interface FeedbackReportProps {
   report?: FeedbackReportType;
@@ -171,6 +180,7 @@ function getReportPillars(report: FeedbackReportType): RubricPillar[] {
 }
 
 export const FeedbackReportView: React.FC<FeedbackReportProps> = ({ report: propReport, onStartNew, onNavigate }) => {
+  const { user } = useAuth();
   const { activeReport, activeSession, recordedVideoUrl } = useInterview();
   const report = propReport || activeReport;
   const pillars = report ? getReportPillars(report) : [];
@@ -238,6 +248,35 @@ export const FeedbackReportView: React.FC<FeedbackReportProps> = ({ report: prop
   const isProvisional =
     report.interviewCoverage?.isProvisional ??
     (answeredCount > 0 && (answeredCount === 1 || answeredCount < Math.ceil(totalQuestions / 2)));
+
+  // Resolve session questions with per-question timing metadata
+  const linkedSession =
+    (activeSession && activeSession.id === report.sessionId ? activeSession : undefined) ||
+    storage.getSessionById(report.sessionId, user?.id);
+
+  const sessionQuestions: InterviewQuestion[] = (() => {
+    const baseList =
+      report.questionsEvaluated && report.questionsEvaluated.length > 0
+        ? report.questionsEvaluated
+        : linkedSession?.questions || [];
+    const fallbackList = linkedSession?.questions || [];
+    return baseList.map((q, idx) => {
+      const match = fallbackList.find((sq) => sq.id === q.id) || fallbackList[idx];
+      return {
+        ...match,
+        ...q,
+        timeTakenSeconds: typeof q.timeTakenSeconds === 'number' ? q.timeTakenSeconds : match?.timeTakenSeconds
+      };
+    });
+  })();
+
+  const resolvedTimerMode =
+    report.timingSummary?.timerMode || linkedSession?.config?.timerMode || 'relaxed';
+  const timingSummary = buildSessionTimingSummary(sessionQuestions, resolvedTimerMode);
+  const averageTimingClassification =
+    timingSummary.averageSeconds != null
+      ? classifyAnswerTiming(timingSummary.averageSeconds, true)
+      : null;
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
@@ -370,6 +409,108 @@ export const FeedbackReportView: React.FC<FeedbackReportProps> = ({ report: prop
           );
         })}
       </div>
+
+      {/* 2.5 Response Timing & Pacing Summary */}
+      {sessionQuestions.length > 0 && (
+        <section
+          data-testid="timing-summary-section"
+          className="p-5 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-5"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs font-semibold mb-1.5">
+                <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                <span>Response Pacing • {resolvedTimerMode === 'pressure' ? 'Pressure Mode' : 'Relaxed Mode'}</span>
+              </div>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                Question-by-Question Timing Summary
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Aim for about {formatTimeMMSS(TARGET_ANSWER_SECONDS)} per answer for crisp, focused interview storytelling.
+              </p>
+            </div>
+
+            {/* Session Average Card */}
+            <div className="flex items-center gap-3">
+              <div className="px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 text-center min-w-[140px]">
+                <div className="text-[11px] text-slate-500 font-medium">Average Time / Answer</div>
+                <div className="text-xl font-black text-slate-900 dark:text-white font-mono mt-0.5">
+                  {timingSummary.averageSeconds != null ? formatTimeMMSS(timingSummary.averageSeconds) : '—'}
+                </div>
+                {averageTimingClassification ? (
+                  <div
+                    className={`text-[10px] font-bold mt-0.5 ${
+                      averageTimingClassification.verdict === 'good'
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : averageTimingClassification.verdict === 'a_bit_long'
+                        ? 'text-orange-600 dark:text-orange-400'
+                        : 'text-amber-600 dark:text-amber-400'
+                    }`}
+                  >
+                    {averageTimingClassification.label} (target ~{formatTimeMMSS(TARGET_ANSWER_SECONDS)})
+                  </div>
+                ) : (
+                  <div className="text-[10px] text-slate-500 mt-0.5">No timed answers</div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Per-question timing breakdown */}
+          <div className="space-y-2.5">
+            {sessionQuestions.map((q, idx) => {
+              const hasAnswer = Boolean(q.candidateAnswer && q.candidateAnswer.trim().length > 0);
+              const timing = classifyAnswerTiming(q.timeTakenSeconds, hasAnswer || typeof q.timeTakenSeconds === 'number');
+              const badgeStyles =
+                timing.verdict === 'good'
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                  : timing.verdict === 'a_bit_long'
+                  ? 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30'
+                  : timing.verdict === 'too_short'
+                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700';
+
+              return (
+                <div
+                  key={q.id || idx}
+                  className="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-extrabold text-blue-600 dark:text-[#C5F36B]">
+                        Q{idx + 1}
+                      </span>
+                      {q.isFollowUp && (
+                        <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-semibold">
+                          Follow-Up
+                        </span>
+                      )}
+                      <span className={`px-2 py-0.5 rounded-full border text-[10px] font-bold ${badgeStyles}`}>
+                        {timing.label}
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+                      {q.questionText}
+                    </p>
+                  </div>
+
+                  <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/70 dark:border-slate-700/60">
+                    <div className="flex items-center gap-1.5 font-mono text-sm font-black text-slate-900 dark:text-white">
+                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      <span>{timing.formattedTime}</span>
+                    </div>
+                    <div className="text-[11px] text-slate-600 dark:text-slate-400 sm:text-right font-medium">
+                      {timing.verdict === 'unanswered'
+                        ? timing.friendlyMessage
+                        : `You took ${timing.formattedTime}, aim for about ${timing.formattedTarget}`}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* 3. Speech Fluency & Verbal Delivery Breakdown */}
       {isTextSession ? (

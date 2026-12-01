@@ -16,6 +16,7 @@ import confetti from 'canvas-confetti';
 import { releaseMediaStream, parseMicrophoneError, MicrophoneErrorInfo } from '../services/microphoneService';
 import { analyticsService } from '../services/analytics';
 import { checkInterviewEligibility } from '../services/interviewEligibility';
+import { buildSessionTimingSummary } from '../utils/interviewTiming';
 
 interface InterviewContextType {
   activeSession: InterviewSession | null;
@@ -23,6 +24,7 @@ interface InterviewContextType {
   currentQuestionIndex: number;
   totalQuestions: number;
   elapsedSeconds: number;
+  questionElapsedSeconds: number;
   isEvaluating: boolean;
   isGeneratingQuestions: boolean;
   isPaused: boolean;
@@ -38,13 +40,14 @@ interface InterviewContextType {
   activeReport: FeedbackReport | null;
   latestAdaptiveDecision: AdaptiveDecisionInfo | null;
   startNewSession: (config: InterviewConfig) => Promise<boolean>;
-  submitAnswer: (answerText: string, answerSource?: 'spoken' | 'typed') => Promise<{ success: boolean; error?: string; evaluation?: QuestionEvaluation; adaptiveDecision?: AdaptiveDecisionInfo }>;
+  submitAnswer: (answerText: string, answerSource?: 'spoken' | 'typed', timeTakenSeconds?: number) => Promise<{ success: boolean; error?: string; evaluation?: QuestionEvaluation; adaptiveDecision?: AdaptiveDecisionInfo }>;
+  stopQuestionTimer: () => void;
   requestFollowUp: () => Promise<void>;
   replaceUpcomingQuestion: (targetIndex: number, newQuestion: InterviewQuestion) => void;
   nextQuestion: () => void;
   previousQuestion: () => void;
   togglePause: () => void;
-  endInterview: (pendingAnswer?: string, activeQuestionId?: string, answerSource?: 'spoken' | 'typed') => Promise<FeedbackReport | null>;
+  endInterview: (pendingAnswer?: string, activeQuestionId?: string, answerSource?: 'spoken' | 'typed', timeTakenSeconds?: number) => Promise<FeedbackReport | null>;
   setConsentToRecord: (consent: boolean) => void;
   toggleCamera: () => Promise<void>;
   toggleMic: () => void;
@@ -63,6 +66,9 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [activeSession, setActiveSession] = useState<InterviewSession | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
   const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
+  const [questionElapsedSeconds, setQuestionElapsedSeconds] = useState<number>(0);
+  const [isQuestionTimerStopped, setIsQuestionTimerStopped] = useState<boolean>(false);
+  const questionSecondsMapRef = useRef<Record<string, number>>({});
   const [isEvaluating, setIsEvaluating] = useState<boolean>(false);
   const [isGeneratingQuestions, setIsGeneratingQuestions] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(false);
@@ -83,18 +89,55 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [activeReport, setActiveReport] = useState<FeedbackReport | null>(null);
   const [latestAdaptiveDecision, setLatestAdaptiveDecision] = useState<AdaptiveDecisionInfo | null>(null);
 
-  // Timer loop
+  const activeQuestion = activeSession?.questions[currentQuestionIndex] || null;
+  const activeQuestionId = activeQuestion?.id;
+  const activeQuestionHasAnswer = Boolean(activeQuestion?.candidateAnswer);
+  const activeQuestionSavedTime = activeQuestion?.timeTakenSeconds;
+
+  // Reset/restore per-question timer whenever a new question appears
+  useEffect(() => {
+    if (!activeSession || !activeQuestionId) {
+      setQuestionElapsedSeconds(0);
+      setIsQuestionTimerStopped(false);
+      return;
+    }
+
+    if (activeQuestionHasAnswer && typeof activeQuestionSavedTime === 'number') {
+      setQuestionElapsedSeconds(activeQuestionSavedTime);
+      setIsQuestionTimerStopped(true);
+    } else if (activeQuestionHasAnswer) {
+      setQuestionElapsedSeconds(questionSecondsMapRef.current[activeQuestionId] ?? 0);
+      setIsQuestionTimerStopped(true);
+    } else {
+      const resumed = questionSecondsMapRef.current[activeQuestionId] ?? 0;
+      setQuestionElapsedSeconds(resumed);
+      setIsQuestionTimerStopped(false);
+    }
+  }, [activeSession?.id, activeQuestionId, activeQuestionHasAnswer, activeQuestionSavedTime]);
+
+  // Timer loop (session elapsed + per-question count-up timer; never cuts off)
   useEffect(() => {
     let interval: any = null;
     if (activeSession && activeSession.status === 'in_progress' && !isPaused) {
       interval = setInterval(() => {
         setElapsedSeconds(prev => prev + 1);
+        if (activeQuestionId && !activeQuestionHasAnswer && !isQuestionTimerStopped) {
+          setQuestionElapsedSeconds(prev => {
+            const nextVal = prev + 1;
+            questionSecondsMapRef.current[activeQuestionId] = nextVal;
+            return nextVal;
+          });
+        }
       }, 1000);
     }
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [activeSession, isPaused]);
+  }, [activeSession?.id, activeSession?.status, isPaused, activeQuestionId, activeQuestionHasAnswer, isQuestionTimerStopped]);
+
+  const stopQuestionTimer = () => {
+    setIsQuestionTimerStopped(true);
+  };
 
   // Clean up media streams on unmount and beforeunload
   const releaseMedia = () => {
@@ -232,10 +275,13 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       };
 
       storage.saveSession(session);
+      questionSecondsMapRef.current = {};
       setActiveSession(session);
       setLatestAdaptiveDecision(null);
       setCurrentQuestionIndex(0);
       setElapsedSeconds(0);
+      setQuestionElapsedSeconds(0);
+      setIsQuestionTimerStopped(false);
       setIsPaused(false);
 
       // Track interview started
@@ -354,7 +400,11 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }
   };
 
-  const submitAnswer = async (answerText: string, answerSource?: 'spoken' | 'typed'): Promise<{ success: boolean; error?: string; evaluation?: any; adaptiveDecision?: AdaptiveDecisionInfo }> => {
+  const submitAnswer = async (
+    answerText: string,
+    answerSource?: 'spoken' | 'typed',
+    explicitTimeTakenSeconds?: number
+  ): Promise<{ success: boolean; error?: string; evaluation?: any; adaptiveDecision?: AdaptiveDecisionInfo }> => {
     if (!activeSession) {
       return { success: false, error: 'No active interview session found.' };
     }
@@ -368,14 +418,24 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       return { success: false, error: 'Please provide an answer before submitting.' };
     }
 
+    // Freeze question timer immediately upon submission
+    setIsQuestionTimerStopped(true);
+    const recordedTimeSeconds =
+      typeof explicitTimeTakenSeconds === 'number' && Number.isFinite(explicitTimeTakenSeconds)
+        ? Math.max(0, Math.round(explicitTimeTakenSeconds))
+        : (typeof currentQ.timeTakenSeconds === 'number'
+            ? currentQ.timeTakenSeconds
+            : (questionSecondsMapRef.current[currentQ.id] ?? questionElapsedSeconds ?? 0));
+
     const resolvedSource = answerSource || (activeSession.config.mode === 'text_only' ? 'typed' : undefined);
 
-    // 1. Immediately record candidate's answer into session
+    // 1. Immediately record candidate's answer and time taken into session
     const updatedQuestions = [...activeSession.questions];
     updatedQuestions[currentQuestionIndex] = {
       ...currentQ,
       candidateAnswer: trimmedAnswer,
-      answerSource: resolvedSource
+      answerSource: resolvedSource,
+      timeTakenSeconds: recordedTimeSeconds
     };
 
     let updatedSession: InterviewSession = {
@@ -456,6 +516,7 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               ...fresh[targetIdx],
               candidateAnswer: fresh[targetIdx].candidateAnswer || trimmedAnswer,
               answerSource: fresh[targetIdx].answerSource || resolvedSource,
+              timeTakenSeconds: fresh[targetIdx].timeTakenSeconds ?? recordedTimeSeconds,
               evaluation
             };
             updatedWithEval = { ...prev, questions: fresh };
@@ -571,35 +632,44 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const endInterview = async (
     pendingAnswer?: string,
-    activeQuestionId?: string,
-    answerSource?: 'spoken' | 'typed'
+    activeQuestionIdParam?: string,
+    answerSource?: 'spoken' | 'typed',
+    explicitTimeTakenSeconds?: number
   ): Promise<FeedbackReport | null> => {
     let session = activeSession ? (storage.getSessionById(activeSession.id, user?.id) || activeSession) : null;
     if (!session) return null;
     
+    setIsQuestionTimerStopped(true);
     // Stop and release all microphone and camera media tracks
     releaseMedia();
 
     const questionsToEvaluate = [...session.questions];
 
-    // 1. Commit pending answer to the target active question using its stable ID (Correction 1)
+    // 1. Commit pending answer & timeTakenSeconds to the target active question using its stable ID
     if (pendingAnswer && pendingAnswer.trim()) {
-      const targetId = activeQuestionId || session.questions[currentQuestionIndex]?.id;
+      const targetId = activeQuestionIdParam || session.questions[currentQuestionIndex]?.id;
       const targetIdx = targetId
         ? questionsToEvaluate.findIndex(q => q.id === targetId)
         : currentQuestionIndex;
 
       if (targetIdx !== -1 && questionsToEvaluate[targetIdx] && !questionsToEvaluate[targetIdx].candidateAnswer) {
+        const fallbackTime =
+          typeof explicitTimeTakenSeconds === 'number' && Number.isFinite(explicitTimeTakenSeconds)
+            ? Math.max(0, Math.round(explicitTimeTakenSeconds))
+            : (targetId ? (questionSecondsMapRef.current[targetId] ?? questionElapsedSeconds ?? 0) : questionElapsedSeconds ?? 0);
+
         questionsToEvaluate[targetIdx] = {
           ...questionsToEvaluate[targetIdx],
           candidateAnswer: pendingAnswer.trim(),
-          answerSource: answerSource || (session.config.mode === 'text_only' ? 'typed' : undefined)
+          answerSource: answerSource || (session.config.mode === 'text_only' ? 'typed' : undefined),
+          timeTakenSeconds: questionsToEvaluate[targetIdx].timeTakenSeconds ?? fallbackTime
         };
       }
     }
 
-    // 2. Fallback draft recovery: scan localStorage for any saved drafts for questions lacking candidateAnswer
+    // 2. Fallback draft recovery & ensure recorded times from questionSecondsMapRef are preserved
     questionsToEvaluate.forEach((q, idx) => {
+      const cachedTime = questionSecondsMapRef.current[q.id];
       if (!q.candidateAnswer || !isSubstantiveAnswer(q.candidateAnswer)) {
         try {
           const draftKey = `interviewbro_draft_${session!.id}_${q.id}`;
@@ -610,11 +680,17 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
               questionsToEvaluate[idx] = {
                 ...q,
                 candidateAnswer: parsed.text.trim(),
-                answerSource: parsed.answerSource || (session!.config.mode === 'text_only' ? 'typed' : undefined)
+                answerSource: parsed.answerSource || (session!.config.mode === 'text_only' ? 'typed' : undefined),
+                timeTakenSeconds: q.timeTakenSeconds ?? parsed.timeTakenSeconds ?? cachedTime
               };
             }
           }
         } catch {}
+      } else if (typeof q.timeTakenSeconds !== 'number' && typeof cachedTime === 'number') {
+        questionsToEvaluate[idx] = {
+          ...q,
+          timeTakenSeconds: cachedTime
+        };
       }
     });
 
@@ -633,6 +709,22 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         user?.full_name || 'Candidate'
       );
       report.sessionId = session.id;
+      const mergedQuestionsEvaluated = (report.questionsEvaluated && report.questionsEvaluated.length > 0
+        ? report.questionsEvaluated
+        : session.questions
+      ).map((rq, idx) => {
+        const match = session!.questions.find(sq => sq.id === rq.id) || session!.questions[idx];
+        return {
+          ...match,
+          ...rq,
+          timeTakenSeconds: rq.timeTakenSeconds ?? match?.timeTakenSeconds
+        };
+      });
+      report.questionsEvaluated = mergedQuestionsEvaluated;
+      report.timingSummary = buildSessionTimingSummary(
+        mergedQuestionsEvaluated,
+        session.config.timerMode || 'relaxed'
+      );
 
       const completedSession: InterviewSession = {
         ...session,
@@ -702,6 +794,7 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         currentQuestionIndex,
         totalQuestions,
         elapsedSeconds,
+        questionElapsedSeconds,
         isEvaluating,
         isGeneratingQuestions,
         isPaused,
@@ -718,6 +811,7 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         latestAdaptiveDecision,
         startNewSession,
         submitAnswer,
+        stopQuestionTimer,
         requestFollowUp,
         replaceUpcomingQuestion,
         nextQuestion,
