@@ -414,6 +414,70 @@ export const createSpeechRecognition = (): SpeechRecognitionService => {
 // Natural Interviewer Voice (TTS)
 // -------------------------------------------------------------------------
 
+export interface InterviewerVoicePersona {
+  voice_id: string;
+  name: string;
+  gender: 'woman' | 'man';
+  accent: string;
+  style: string;
+  description: string;
+  webPitch: number;
+  webRate: number;
+}
+
+export const INTERVIEWER_VOICES: InterviewerVoicePersona[] = [
+  {
+    voice_id: '21m00Tcm4TlvDq8ikWAM',
+    name: 'Rachel',
+    gender: 'woman',
+    accent: 'Warm English',
+    style: 'Warm & Encouraging',
+    description: 'Supportive, clear conversational pacing — great for HR & behavioral rounds.',
+    webPitch: 1.05,
+    webRate: 0.98
+  },
+  {
+    voice_id: 'ErXwobaYiN019PkySvjV',
+    name: 'Antoni',
+    gender: 'man',
+    accent: 'Neutral English',
+    style: 'Friendly & Structured',
+    description: 'Steady, approachable technical lead — great for campus & SWE interviews.',
+    webPitch: 0.92,
+    webRate: 0.97
+  },
+  {
+    voice_id: 'EXAVITQu4vr4xnSDxMaL',
+    name: 'Bella',
+    gender: 'woman',
+    accent: 'Crisp English',
+    style: 'Calm & Direct',
+    description: 'Polished, focused interviewer cadence for product & placement screening.',
+    webPitch: 1.0,
+    webRate: 0.95
+  },
+  {
+    voice_id: 'pNInz6obpgDQGcFmaJgB',
+    name: 'Adam',
+    gender: 'man',
+    accent: 'Deep English',
+    style: 'Executive & Grounded',
+    description: 'Deep, composed senior interviewer tone for architecture & pressure rounds.',
+    webPitch: 0.84,
+    webRate: 0.94
+  },
+  {
+    voice_id: 'piTKgcLEGmPE4e6mEKli',
+    name: 'Nicole',
+    gender: 'woman',
+    accent: 'Bright English',
+    style: 'Analytical & Crisp',
+    description: 'Articulate academic & problem-solving tone with brisk pacing.',
+    webPitch: 1.09,
+    webRate: 1.01
+  }
+];
+
 export interface TTSOptions {
   rate?: number;
   pitch?: number;
@@ -463,11 +527,19 @@ class NaturalTTS {
     return false;
   }
 
+  private getActivePersona(): InterviewerVoicePersona {
+    return (
+      INTERVIEWER_VOICES.find((v) => v.voice_id === this.activeElevenLabsVoiceId) ||
+      INTERVIEWER_VOICES[0]
+    );
+  }
+
   private loadVoices(): void {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
       this.voices = window.speechSynthesis.getVoices();
-      this.selectedVoice = this.pickBestInterviewerVoice(this.voices);
+      const persona = this.getActivePersona();
+      this.selectedVoice = this.pickBestInterviewerVoice(this.voices, persona.gender);
     } catch (e) {
       console.warn('Error loading speech voices:', e);
     }
@@ -510,6 +582,13 @@ class NaturalTTS {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('interviewbro_voice_id', voiceId);
     }
+    const persona = INTERVIEWER_VOICES.find((v) => v.voice_id === voiceId);
+    if (persona) {
+      const available = this.getAvailableVoices();
+      if (available.length > 0) {
+        this.selectedVoice = this.pickBestInterviewerVoice(available, persona.gender);
+      }
+    }
   }
 
   public getElevenLabsVoice(): string {
@@ -525,33 +604,58 @@ class NaturalTTS {
   }
 
   /**
-   * Selects the highest quality natural, conversational interviewer voice.
+   * Selects the highest quality natural interviewer voice, matching preferred persona gender when available.
    */
-  public pickBestInterviewerVoice(voiceList: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+  public pickBestInterviewerVoice(
+    voiceList: SpeechSynthesisVoice[],
+    preferredGender?: 'woman' | 'man'
+  ): SpeechSynthesisVoice | null {
     if (!voiceList || voiceList.length === 0) return null;
+
+    const englishVoices = voiceList.filter((v) => v.lang.startsWith('en'));
+    const pool = englishVoices.length > 0 ? englishVoices : voiceList;
+
+    const womanKeywords = ['jenny', 'aria', 'sonia', 'samantha', 'karen', 'serena', 'zira', 'neerja', 'heera', 'libby', 'ava', 'natasha', 'susan', 'hazel', 'female', 'woman'];
+    const manKeywords = ['guy', 'andrew', 'daniel', 'david', 'brian', 'christopher', 'mark', 'prabhat', 'ravi', 'george', 'ryan', 'william', 'alex', 'male', 'man'];
+
+    if (preferredGender) {
+      const genderWords = preferredGender === 'woman' ? womanKeywords : manKeywords;
+      const genderNatural = pool.find((v) => {
+        const n = v.name.toLowerCase();
+        return (n.includes('natural') || n.includes('neural') || n.includes('online')) &&
+          genderWords.some((k) => n.includes(k));
+      });
+      if (genderNatural) return genderNatural;
+
+      const genderMatch = pool.find((v) => {
+        const n = v.name.toLowerCase();
+        return genderWords.some((k) => n.includes(k));
+      });
+      if (genderMatch) return genderMatch;
+    }
 
     // 1. Natural / Neural voices
     const naturalKeywords = ['natural', 'online', 'neural', 'google us english'];
-    const naturalVoice = voiceList.find(v => {
+    const naturalVoice = pool.find((v) => {
       const name = v.name.toLowerCase();
-      return v.lang.startsWith('en') && naturalKeywords.some(keyword => name.includes(keyword));
+      return naturalKeywords.some((keyword) => name.includes(keyword));
     });
     if (naturalVoice) return naturalVoice;
 
     // 2. Renowned clear interview voices
-    const preferredNames = ['jenny', 'guy', 'aria', 'samantha', 'alex', 'karen', 'daniel', 'serena', 'zira', 'david'];
-    const preferredVoice = voiceList.find(v => {
+    const preferredNames = [...womanKeywords, ...manKeywords];
+    const preferredVoice = pool.find((v) => {
       const name = v.name.toLowerCase();
-      return v.lang.startsWith('en') && preferredNames.some(p => name.includes(p));
+      return preferredNames.some((p) => name.includes(p));
     });
     if (preferredVoice) return preferredVoice;
 
     // 3. Any US/UK/English voice
-    const enVoice = voiceList.find(v => v.lang.toLowerCase() === 'en-us' || v.lang.toLowerCase() === 'en-gb') ||
-                    voiceList.find(v => v.lang.startsWith('en'));
-    if (enVoice) return enVoice;
-
-    return voiceList[0] || null;
+    return (
+      pool.find((v) => v.lang.toLowerCase() === 'en-us' || v.lang.toLowerCase() === 'en-gb') ||
+      pool[0] ||
+      null
+    );
   }
 
   /**
@@ -685,14 +789,18 @@ class NaturalTTS {
     }
 
     try {
+      const persona = this.getActivePersona();
       const utterance = new SpeechSynthesisUtterance(cleaned);
-      utterance.rate = options.rate !== undefined ? options.rate : 0.98;
-      utterance.pitch = options.pitch !== undefined ? options.pitch : 1.0;
+      utterance.rate = options.rate !== undefined ? options.rate : persona.webRate;
+      utterance.pitch = options.pitch !== undefined ? options.pitch : persona.webPitch;
 
-      if (!this.selectedVoice) {
-        this.selectedVoice = this.pickBestInterviewerVoice(this.getAvailableVoices());
-      }
-      if (this.selectedVoice) {
+      const available = this.getAvailableVoices();
+      const matched = this.pickBestInterviewerVoice(available, persona.gender);
+      if (matched) {
+        this.selectedVoice = matched;
+        utterance.voice = matched;
+        utterance.lang = matched.lang;
+      } else if (this.selectedVoice) {
         utterance.voice = this.selectedVoice;
         utterance.lang = this.selectedVoice.lang;
       }

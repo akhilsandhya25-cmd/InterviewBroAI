@@ -67,13 +67,13 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
       id: 'light',
       label: 'Light Mode',
       icon: Sun,
-      description: 'Clean white background with blue and red accents'
+      description: 'Clean high-contrast daylight theme'
     },
     {
       id: 'dark',
       label: 'Dark Mode',
       icon: Moon,
-      description: 'Deep contrast slate palette easy on the eyes'
+      description: 'Deep charcoal & navy dark theme'
     },
     {
       id: 'system',
@@ -93,28 +93,28 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
             key={opt.id}
             type="button"
             onClick={() => setTheme(opt.id)}
-            className={`p-4 rounded-2xl border text-left transition-all ${
+            className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
               isSelected
-                ? 'bg-blue-50/70 dark:bg-blue-950/40 border-blue-600 dark:border-blue-500 ring-1 ring-blue-600 dark:ring-blue-500 shadow-sm'
-                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                ? 'bg-indigo-50/80 dark:bg-indigo-500/15 border-indigo-600 dark:border-indigo-400 ring-1 ring-indigo-600 dark:ring-indigo-400 shadow-sm'
+                : 'bg-white dark:bg-[#0F172A] border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-600'
             }`}
           >
             <div className="flex items-center justify-between mb-2">
               <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
                 isSelected
-                  ? 'bg-blue-600 text-white'
+                  ? 'bg-indigo-600 text-white'
                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
               }`}>
                 <Icon className="w-4 h-4" />
               </div>
               {isSelected && (
-                <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400" />
+                <span className="w-2 h-2 rounded-full bg-indigo-600 dark:bg-indigo-400" />
               )}
             </div>
             <div className="font-bold text-xs text-slate-900 dark:text-white">
               {opt.label}
             </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+            <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
               {opt.description}
             </div>
           </button>

@@ -933,19 +933,115 @@ export default async function handler(req, res) {
   }
 
   // 5. Voice endpoints
-  if (url.includes('/voice/status') || url.includes('/voice-status')) {
+  const curatedVoices = [
+    {
+      voice_id: '21m00Tcm4TlvDq8ikWAM',
+      name: 'Rachel',
+      gender: 'woman',
+      accent: 'Warm English',
+      style: 'Warm & Encouraging',
+      description: 'Supportive, clear conversational pacing — great for HR & behavioral rounds.'
+    },
+    {
+      voice_id: 'ErXwobaYiN019PkySvjV',
+      name: 'Antoni',
+      gender: 'man',
+      accent: 'Neutral English',
+      style: 'Friendly & Structured',
+      description: 'Steady, approachable technical lead — great for campus & SWE interviews.'
+    },
+    {
+      voice_id: 'EXAVITQu4vr4xnSDxMaL',
+      name: 'Bella',
+      gender: 'woman',
+      accent: 'Crisp English',
+      style: 'Calm & Direct',
+      description: 'Polished, focused interviewer cadence for product & placement screening.'
+    },
+    {
+      voice_id: 'pNInz6obpgDQGcFmaJgB',
+      name: 'Adam',
+      gender: 'man',
+      accent: 'Deep English',
+      style: 'Executive & Grounded',
+      description: 'Deep, composed senior interviewer tone for architecture & pressure rounds.'
+    },
+    {
+      voice_id: 'piTKgcLEGmPE4e6mEKli',
+      name: 'Nicole',
+      gender: 'woman',
+      accent: 'Bright English',
+      style: 'Analytical & Crisp',
+      description: 'Articulate academic & problem-solving tone with brisk pacing.'
+    }
+  ];
 
+  const elevenLabsKey = (process.env.ELEVENLABS_API_KEY || '').trim();
+  const isElevenLabsConfigured = Boolean(
+    elevenLabsKey &&
+    !elevenLabsKey.includes('your-elevenlabs-api-key') &&
+    elevenLabsKey.length >= 10
+  );
+
+  if (url.includes('/voice/status') || url.includes('/voice-status')) {
     return res.status(200).json({
-      isConfigured: false,
-      provider: 'Web Speech API (Browser Native)',
-      message: 'Running in browser-native Web Speech API mode on Vercel'
+      isConfigured: isElevenLabsConfigured,
+      provider: isElevenLabsConfigured ? 'ElevenLabs Neural Voice' : 'Web Speech API (Browser Native)',
+      message: isElevenLabsConfigured
+        ? 'Natural neural interviewer voices active'
+        : 'Running in browser-native Web Speech API mode'
     });
   }
 
   if (url.includes('/voice/voices') || url.includes('/voice-voices')) {
     return res.status(200).json({
-      voices: []
+      voices: curatedVoices,
+      isElevenLabsActive: isElevenLabsConfigured
     });
+  }
+
+  if ((url.includes('/voice/tts') || url.includes('/voice-tts')) && req.method === 'POST') {
+    const body = await parseBody(req);
+    const text = String(body?.text || '').trim();
+    const voiceId = String(body?.voiceId || process.env.ELEVENLABS_VOICE_ID || '21m00Tcm4TlvDq8ikWAM').trim();
+    if (!text || text.length > 3500) {
+      return res.status(400).json({ error: 'INVALID_TEXT', message: 'Text must be 1 to 3500 characters.' });
+    }
+    if (!isElevenLabsConfigured) {
+      return res.status(503).json({
+        fallback: true,
+        error: 'ELEVENLABS_NOT_CONFIGURED',
+        message: 'Falling back to browser Web Speech API.'
+      });
+    }
+    try {
+      const modelId = (process.env.ELEVENLABS_MODEL_ID || 'eleven_turbo_v2_5').trim();
+      const ttsResp = await fetch(
+        `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`,
+        {
+          method: 'POST',
+          headers: {
+            'xi-api-key': elevenLabsKey,
+            'Content-Type': 'application/json',
+            Accept: 'audio/mpeg'
+          },
+          body: JSON.stringify({
+            text,
+            model_id: modelId,
+            voice_settings: { stability: 0.45, similarity_boost: 0.78 }
+          })
+        }
+      );
+      if (!ttsResp.ok) {
+        return res.status(503).json({ fallback: true, error: 'ELEVENLABS_UNAVAILABLE' });
+      }
+      const audioBuf = Buffer.from(await ttsResp.arrayBuffer());
+      res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('Cache-Control', 'private, max-age=300');
+      return res.status(200).send(audioBuf);
+    } catch {
+      return res.status(503).json({ fallback: true, error: 'ELEVENLABS_UNAVAILABLE' });
+    }
   }
 
   // 6. Gemini AI Endpoints

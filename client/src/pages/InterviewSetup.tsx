@@ -472,8 +472,8 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
                   onClick={() => setRoundFocus(opt.id)}
                   className={`p-3.5 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between ${
                     isSelected
-                      ? 'bg-emerald-500/10 dark:bg-[#C5F36B]/10 border-emerald-500 dark:border-[#C5F36B] shadow-sm ring-1 ring-emerald-500 dark:ring-[#C5F36B]'
-                      : 'bg-slate-50 dark:bg-[#121826] border-slate-200 dark:border-white/[0.06] hover:border-slate-300 dark:hover:border-white/[0.15]'
+                      ? 'bg-indigo-50/80 dark:bg-indigo-500/15 border-indigo-600 dark:border-indigo-400 shadow-sm ring-1 ring-indigo-600/40 dark:ring-indigo-400/40'
+                      : 'bg-slate-50 dark:bg-[#0F172A] border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-slate-600'
                   }`}
                 >
                   <div>
@@ -484,16 +484,16 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
                       </div>
                       <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                         isSelected
-                          ? 'bg-emerald-600 dark:bg-[#C5F36B] text-white dark:text-[#080B11]'
-                          : 'bg-slate-200 dark:bg-white/[0.05] text-slate-700 dark:text-[#9AA4B2]'
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                       }`}>
                         {opt.badge}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-600 dark:text-[#9AA4B2] leading-snug">{opt.desc}</p>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">{opt.desc}</p>
                   </div>
                   {isSelected && (
-                    <div className="mt-2 pt-2 border-t border-emerald-500/20 dark:border-[#C5F36B]/20 flex items-center justify-end gap-1 text-[11px] text-emerald-700 dark:text-[#C5F36B] font-bold">
+                    <div className="mt-2 pt-2 border-t border-indigo-500/20 flex items-center justify-end gap-1 text-[11px] text-indigo-700 dark:text-indigo-300 font-bold">
                       <Check className="w-3 h-3" />
                       <span>Active Selection</span>
                     </div>
@@ -523,8 +523,8 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
               }}
               className={`p-4 rounded-2xl border cursor-pointer transition-all ${
                 mode === 'voice_only'
-                  ? 'bg-emerald-500/10 dark:bg-[#C5F36B]/10 border-emerald-500 dark:border-[#C5F36B] ring-1 ring-emerald-500 dark:ring-[#C5F36B]'
-                  : 'bg-slate-50 dark:bg-[#121826] border-slate-200 dark:border-white/[0.06] hover:border-slate-300 dark:hover:border-white/[0.15]'
+                  ? 'bg-indigo-50/80 dark:bg-indigo-500/15 border-indigo-600 dark:border-indigo-400 ring-1 ring-indigo-600/40 dark:ring-indigo-400/40'
+                  : 'bg-slate-50 dark:bg-[#0F172A] border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-slate-600'
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
@@ -542,7 +542,7 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
                     <div className="text-[11px] text-slate-500 dark:text-[#9AA4B2]">Spoken Q&A with live transcription</div>
                   </div>
                 </div>
-                {mode === 'voice_only' && <Check className="w-4 h-4 text-emerald-600 dark:text-[#C5F36B]" />}
+                {mode === 'voice_only' && <Check className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />}
               </div>
               <p className="text-[11px] text-slate-600 dark:text-[#9AA4B2] mt-2 leading-relaxed">
                 Interviewer reads questions aloud. You speak naturally to simulate realistic verbal interviews.
@@ -608,8 +608,8 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
               }}
               className={`p-4 rounded-2xl border cursor-pointer transition-all ${
                 mode === 'text_only'
-                  ? 'bg-emerald-500/10 dark:bg-[#C5F36B]/10 border-emerald-500 dark:border-[#C5F36B] ring-1 ring-emerald-500 dark:ring-[#C5F36B]'
-                  : 'bg-slate-50 dark:bg-[#121826] border-slate-200 dark:border-white/[0.06] hover:border-slate-300 dark:hover:border-white/[0.15]'
+                  ? 'bg-indigo-50/80 dark:bg-indigo-500/15 border-indigo-600 dark:border-indigo-400 ring-1 ring-indigo-600/40 dark:ring-indigo-400/40'
+                  : 'bg-slate-50 dark:bg-[#0F172A] border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-slate-600'
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
@@ -627,7 +627,7 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
                     <div className="text-[11px] text-slate-500 dark:text-[#9AA4B2]">No mic required • Type answers</div>
                   </div>
                 </div>
-                {mode === 'text_only' && <Check className="w-4 h-4 text-emerald-600 dark:text-[#C5F36B]" />}
+                {mode === 'text_only' && <Check className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />}
               </div>
               <p className="text-[11px] text-slate-600 dark:text-[#9AA4B2] mt-2 leading-relaxed">
                 Read questions on-screen and type answers. Ideal for libraries, quiet rooms, or non-mic devices.
@@ -683,8 +683,8 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
                   onClick={() => setDifficulty(d)}
                   className={`py-2 sm:py-1.5 text-xs sm:text-[11px] font-bold rounded-lg capitalize transition-all touch-manipulation min-h-[36px] flex items-center justify-center ${
                     difficulty === d
-                      ? 'bg-[#C5F36B] text-[#080B11] shadow-sm'
-                      : 'text-slate-600 dark:text-[#9AA4B2] hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
                   }`}
                 >
                   {d}
@@ -736,8 +736,8 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
                   }}
                   className={`py-2 px-2.5 text-xs font-bold rounded-lg transition-all touch-manipulation min-h-[38px] flex items-center justify-center ${
                     isSelected
-                      ? 'bg-[#C5F36B] text-[#080B11] shadow-sm'
-                      : 'text-slate-600 dark:text-[#9AA4B2] hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
                   }`}
                 >
                   {count} Questions{count === DEFAULT_QUESTION_COUNT ? ' (Default)' : ''}
@@ -755,8 +755,8 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
               }}
               className={`py-2 px-2.5 text-xs font-bold rounded-lg transition-all touch-manipulation min-h-[38px] flex items-center justify-center ${
                 questionCountMode === 'custom'
-                  ? 'bg-[#C5F36B] text-[#080B11] shadow-sm'
-                  : 'text-slate-600 dark:text-[#9AA4B2] hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-indigo-600 text-white shadow-sm'
+                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
               }`}
             >
               Custom
@@ -823,8 +823,8 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
               onClick={() => setTimerMode('relaxed')}
               className={`p-3.5 rounded-2xl border text-left transition-all touch-manipulation ${
                 timerMode === 'relaxed'
-                  ? 'bg-emerald-500/10 dark:bg-[#C5F36B]/10 border-emerald-500 dark:border-[#C5F36B] ring-1 ring-emerald-500 dark:ring-[#C5F36B]'
-                  : 'bg-slate-50 dark:bg-[#121826] border-slate-200 dark:border-white/[0.06] hover:border-slate-300 dark:hover:border-white/[0.15]'
+                  ? 'bg-indigo-50/80 dark:bg-indigo-500/15 border-indigo-600 dark:border-indigo-400 ring-1 ring-indigo-600/40 dark:ring-indigo-400/40'
+                  : 'bg-slate-50 dark:bg-[#0F172A] border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-slate-600'
               }`}
             >
               <div className="flex items-center justify-between mb-1">
@@ -836,8 +836,8 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
                 </div>
                 <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                   timerMode === 'relaxed'
-                    ? 'bg-emerald-600 dark:bg-[#C5F36B] text-white dark:text-[#080B11]'
-                    : 'bg-slate-200 dark:bg-white/[0.05] text-slate-600 dark:text-[#9AA4B2]'
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}>
                   Timer Hidden
                 </span>

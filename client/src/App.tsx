@@ -472,6 +472,13 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#070B14] text-slate-900 dark:text-slate-100 flex flex-col font-sans overflow-x-hidden transition-colors duration-150">
+      {/* Subtle Top Route Progress Indicator on Navigation */}
+      <div
+        key={`route-bar-${currentRoute}-${activeLegalDoc}`}
+        className="page-route-indicator"
+        aria-hidden="true"
+      />
+
       {/* Top Navbar */}
       <Navbar
         onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
@@ -588,7 +595,12 @@ const AppContent: React.FC = () => {
               <p className="text-xs text-slate-600 font-medium">Restoring secure session...</p>
             </div>
           ) : (
-            renderPage()
+            <div
+              key={`page-${currentRoute}-${currentRoute === 'legal' ? activeLegalDoc : 'view'}`}
+              className="page-transition-enter w-full"
+            >
+              {renderPage()}
+            </div>
           )}
         </main>
       </div>

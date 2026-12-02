@@ -730,20 +730,20 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
         <div className={`grid grid-cols-1 ${isVoiceOnly ? 'max-w-xl mx-auto' : 'md:grid-cols-2'} gap-6`}>
           {/* Camera Preview (Video Mode Only) */}
           {!isVoiceOnly && (
-            <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-200 space-y-3">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white flex items-center gap-2">
-                  <Camera className="w-4 h-4 text-violet-400" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Camera className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                   <span>Webcam Check</span>
                 </span>
                 <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                  isCameraOn ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                  isCameraOn ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
                 }`}>
                   {isCameraOn ? 'Camera Active' : 'Camera Off'}
                 </span>
               </div>
 
-              <div className="relative aspect-video rounded-xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center">
+              <div className="relative aspect-video rounded-xl bg-slate-100 dark:bg-[#0B1120] border border-slate-200 dark:border-slate-800 overflow-hidden flex items-center justify-center">
                 {videoStream && isCameraOn ? (
                   <video
                     ref={preflightVideoRef}
@@ -755,7 +755,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
                 ) : (
                   <div className="text-center p-4">
                     <CameraOff className="w-8 h-8 text-slate-500 mx-auto mb-2" />
-                    <p className="text-xs text-slate-400">Webcam stream inactive</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">Webcam stream inactive</p>
                   </div>
                 )}
               </div>
@@ -763,7 +763,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
               <button
                 type="button"
                 onClick={toggleCamera}
-                className="w-full py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors"
+                className="w-full py-2 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 transition-colors"
               >
                 {isCameraOn ? 'Disable Camera' : 'Enable Camera'}
               </button>
@@ -771,11 +771,11 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
           )}
 
           {/* Microphone & Voice Engine Check */}
-          <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-200 space-y-4 flex flex-col justify-between">
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 flex flex-col justify-between">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white flex items-center gap-2">
-                  <Mic className="w-4 h-4 text-cyan-400" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Mic className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                   <span>Microphone & Voice Engine</span>
                 </span>
                 <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
@@ -813,7 +813,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
                     <span>{isTestingSpeaker ? 'Testing...' : 'Test Speaker Audio'}</span>
                   </button>
                 </div>
-                <div className="font-semibold text-violet-300 truncate">
+                <div className="font-semibold text-indigo-600 dark:text-indigo-300 truncate">
                   {detectedVoiceName || 'Browser Natural Speech Synthesis'}
                 </div>
               </div>
@@ -822,7 +822,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
             <button
               type="button"
               onClick={toggleMic}
-              className="w-full py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors"
+              className="w-full py-2 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 transition-colors"
             >
               {isMicOn ? 'Mute Microphone' : 'Unmute Microphone'}
             </button>

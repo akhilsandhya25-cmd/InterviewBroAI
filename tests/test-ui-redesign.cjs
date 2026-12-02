@@ -170,6 +170,22 @@ async function runTests() {
     assert.ok(!shareSrc.includes('user.email') && !shareSrc.includes('user?.email') && !shareSrc.includes('sessionId'), 'ShareResultsCard must not reference user email or internal session IDs');
     assert.ok(!shareSrc.includes('candidateAnswer'), 'ShareResultsCard must not leak private transcript answers');
     assert.ok(shareSrc.includes("setShareStatus('failed')"), 'Must honestly handle clipboard/share rejection');
+
+    const appSrc = fs.readFileSync(path.resolve('client/src/App.tsx'), 'utf8');
+    const cssSrc = fs.readFileSync(path.resolve('client/src/index.css'), 'utf8');
+    assert.ok(appSrc.includes('page-transition-enter') && appSrc.includes('page-route-indicator'), 'App.tsx must apply route transition classes on page changes');
+    assert.ok(cssSrc.includes('@keyframes pageEnter') && cssSrc.includes('prefers-reduced-motion: reduce'), 'index.css must define pageEnter animation and reduced-motion guard');
+
+    const settingsSrc = fs.readFileSync(path.resolve('client/src/pages/SettingsPage.tsx'), 'utf8');
+    assert.ok(!settingsSrc.includes('AI Engine & Backend Architecture'), 'SettingsPage must not expose AI Engine & Backend Architecture');
+    assert.ok(!settingsSrc.includes('Authentication & Database Provider'), 'SettingsPage must not expose Authentication & Database Provider');
+    assert.ok(settingsSrc.includes('INTERVIEWER_VOICES'), 'SettingsPage must preload curated interviewer voices');
+
+    const speechMod = loadTsModule('client/src/services/speech.ts');
+    assert.strictEqual(speechMod.INTERVIEWER_VOICES.length, 5, 'Should offer 5 interviewer voice personas');
+    const women = speechMod.INTERVIEWER_VOICES.filter((v) => v.gender === 'woman');
+    const men = speechMod.INTERVIEWER_VOICES.filter((v) => v.gender === 'man');
+    assert.ok(women.length >= 2 && men.length >= 2, 'Voice personas must include both women and men');
   });
 
   console.log(`\nSummary: ${passed}/${total} UI redesign assertions passed.`);

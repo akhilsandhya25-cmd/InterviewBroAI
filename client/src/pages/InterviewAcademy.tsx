@@ -217,19 +217,19 @@ export const InterviewAcademy: React.FC<InterviewAcademyProps> = ({ onNavigate, 
             {/* Progress Bar */}
             <div className="w-full h-2 rounded-full bg-white/[0.06] overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-[#C5F36B] to-emerald-400 rounded-full transition-all duration-500"
+                className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-500"
                 style={{ width: `${overallPercent}%` }}
               />
             </div>
 
-            <div className="flex items-center justify-between text-[11px] text-[#9AA4B2]">
+            <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400">
               <span>{completedCount} of {TOTAL_ACADEMY_LESSONS} Lessons Finished</span>
               <span>{ACADEMY_MODULES.length} Comprehensive Modules</span>
             </div>
 
             <button
               onClick={() => setActiveLessonId(targetContinueLesson.lesson.id)}
-              className="w-full px-4 py-2.5 rounded-xl font-bold text-xs bg-[#C5F36B] hover:bg-[#b0df57] text-[#080B11] shadow-lg shadow-[#C5F36B]/20 transition-all flex items-center justify-center gap-2 group cursor-pointer"
+              className="w-full px-4 py-2.5 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/25 transition-all flex items-center justify-center gap-2 group cursor-pointer"
             >
               <span>{completedCount === 0 ? 'Start Lesson 1' : 'Continue Learning'}</span>
               <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -240,16 +240,16 @@ export const InterviewAcademy: React.FC<InterviewAcademyProps> = ({ onNavigate, 
 
       {/* 2. GUEST PREVIEW NOTICE (If not logged in) */}
       {!isAuthenticated && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-violet-950/20 border border-violet-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/25 border border-indigo-200 dark:border-indigo-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-violet-500/20 text-violet-300 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 flex items-center justify-center shrink-0">
               <Shield className="w-4 h-4" />
             </div>
             <div>
-              <div className="text-xs font-bold text-[#F5F7FA]">
+              <div className="text-xs font-bold text-slate-900 dark:text-white">
                 Guest Preview Mode Active
               </div>
-              <div className="text-[11px] text-[#9AA4B2]">
+              <div className="text-[11px] text-slate-600 dark:text-slate-300">
                 You can browse lessons and quizzes freely across all academic pathways. Create a free account to permanently sync your progress and practice transcripts.
               </div>
             </div>
@@ -257,7 +257,7 @@ export const InterviewAcademy: React.FC<InterviewAcademyProps> = ({ onNavigate, 
           {onOpenAuth && (
             <button
               onClick={() => onOpenAuth('signup')}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-500 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Create Free Account
             </button>
@@ -266,19 +266,19 @@ export const InterviewAcademy: React.FC<InterviewAcademyProps> = ({ onNavigate, 
       )}
 
       {/* 2b. AI PRACTICE COACH QUICK LAUNCH CARD */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-[#121826] via-[#161F33] to-[#121826] border border-[#C5F36B]/30 shadow-xl flex flex-col md:flex-row items-center justify-between gap-5 relative overflow-hidden">
+      <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-[#0F172A] border border-indigo-200 dark:border-indigo-500/30 shadow-sm flex flex-col md:flex-row items-center justify-between gap-5 relative overflow-hidden">
         <div className="flex items-center gap-4 relative z-10">
-          <div className="w-12 h-12 rounded-2xl bg-[#C5F36B]/15 border border-[#C5F36B]/30 text-[#C5F36B] flex items-center justify-center shrink-0 shadow-md">
+          <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 shadow-xs">
             <Sparkles className="w-6 h-6" />
           </div>
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#C5F36B]/15 text-[#C5F36B] uppercase tracking-wider">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 uppercase tracking-wider">
                 Interactive AI Coach
               </span>
-              <span className="text-xs font-bold text-[#F5F7FA]">AI Interview Practice Coach</span>
+              <span className="text-xs font-bold text-slate-900 dark:text-white">AI Interview Practice Coach</span>
             </div>
-            <p className="text-xs text-[#9AA4B2] leading-relaxed max-w-2xl">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
               Practice your responses to viva and interview questions with speech or typing. Receive instant rubric scoring, filler word analytics, and model answers tailored to your academic stream.
             </p>
           </div>
@@ -289,7 +289,7 @@ export const InterviewAcademy: React.FC<InterviewAcademyProps> = ({ onNavigate, 
             setActiveInitialTab('practice');
             setActiveLessonId('lesson-3');
           }}
-          className="w-full md:w-auto px-5 py-2.5 rounded-xl font-bold text-xs bg-[#C5F36B] hover:bg-[#b0df57] text-[#080B11] shadow-lg shadow-[#C5F36B]/20 transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+          className="w-full md:w-auto px-5 py-2.5 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-500/25 transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
         >
           <Sparkles className="w-3.5 h-3.5" />
           <span>Launch AI Practice Coach</span>
@@ -313,34 +313,34 @@ export const InterviewAcademy: React.FC<InterviewAcademyProps> = ({ onNavigate, 
         </div>
 
         {/* Personalized Pathway Recommendation Banner */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-cyan-950/20 via-[#121826] to-emerald-950/20 border border-cyan-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 rounded-2xl bg-cyan-50/60 dark:bg-[#0F172A] border border-cyan-200 dark:border-cyan-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/25 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-cyan-100 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-500/30 flex items-center justify-center shrink-0">
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded border border-cyan-500/30">
+                <span className="text-[10px] font-bold uppercase tracking-wider bg-cyan-100 dark:bg-cyan-500/20 text-cyan-800 dark:text-cyan-300 px-2 py-0.5 rounded border border-cyan-200 dark:border-cyan-500/30">
                   Recommended For Your Profile
                 </span>
-                <span className="text-xs font-bold text-[#F5F7FA]">
+                <span className="text-xs font-bold text-slate-900 dark:text-white">
                   {recommendedPathway.title}
                 </span>
-                <span className="text-[10px] text-cyan-400 font-medium">
+                <span className="text-[10px] text-cyan-700 dark:text-cyan-400 font-semibold">
                   ({recommendedPathway.badge})
                 </span>
               </div>
-              <p className="text-xs text-[#9AA4B2] mt-1 line-clamp-2 leading-relaxed">
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 line-clamp-2 leading-relaxed">
                 {recommendedPathway.description}
               </p>
             </div>
           </div>
           <button
             onClick={() => setSelectedPathwayId(recommendedPathway.id)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
               selectedPathwayId === recommendedPathway.id
-                ? 'bg-cyan-500 text-[#080B11] shadow-lg shadow-cyan-500/20'
-                : 'bg-white/[0.08] text-[#F5F7FA] hover:bg-white/[0.14] border border-white/[0.08]'
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+                : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700'
             }`}
           >
             <span>{selectedPathwayId === recommendedPathway.id ? 'Viewing Pathway' : 'Focus Pathway'}</span>
@@ -354,8 +354,8 @@ export const InterviewAcademy: React.FC<InterviewAcademyProps> = ({ onNavigate, 
             onClick={() => setSelectedPathwayId('all')}
             className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
               selectedPathwayId === 'all'
-                ? 'bg-[#C5F36B] text-[#080B11] shadow-md shadow-[#C5F36B]/20'
-                : 'bg-[#121826] text-[#9AA4B2] hover:text-[#F5F7FA] border border-white/[0.06]'
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
+                : 'bg-white dark:bg-[#0F172A] text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white border border-slate-200 dark:border-slate-800'
             }`}
           >
             All Lessons ({TOTAL_ACADEMY_LESSONS})
@@ -369,22 +369,22 @@ export const InterviewAcademy: React.FC<InterviewAcademyProps> = ({ onNavigate, 
                 onClick={() => setSelectedPathwayId(p.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
                   isSelected
-                    ? 'bg-[#C5F36B] text-[#080B11] shadow-md shadow-[#C5F36B]/20'
+                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
                     : isRec
-                    ? 'bg-cyan-950/40 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-900/40'
-                    : 'bg-[#121826] text-[#9AA4B2] hover:text-[#F5F7FA] border border-white/[0.06]'
+                    ? 'bg-cyan-50 dark:bg-cyan-950/40 text-cyan-800 dark:text-cyan-300 border border-cyan-300 dark:border-cyan-500/40 hover:bg-cyan-100 dark:hover:bg-cyan-900/40'
+                    : 'bg-white dark:bg-[#0F172A] text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white border border-slate-200 dark:border-slate-800'
                 }`}
               >
                 <span>{p.title}</span>
                 {p.badge && (
                   <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
-                    isSelected ? 'bg-black/20 text-[#080B11]' : 'bg-white/[0.06] text-[#9AA4B2]'
+                    isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                   }`}>
                     {p.badge}
                   </span>
                 )}
                 {isRec && (
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-pulse" />
                 )}
               </button>
             );
@@ -498,22 +498,22 @@ export const InterviewAcademy: React.FC<InterviewAcademyProps> = ({ onNavigate, 
       </div>
 
       {/* 4. BRIDGE TO MOCK INTERVIEWS */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-emerald-950/20 via-[#0B0F19] to-cyan-950/20 border border-emerald-500/30 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+      <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#0F172A] border border-indigo-200 dark:border-indigo-500/30 flex flex-col md:flex-row items-center justify-between gap-6 shadow-sm">
         <div className="space-y-2">
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
             Next Level Practice
           </span>
-          <h3 className="text-lg sm:text-xl font-bold text-[#F5F7FA]">
+          <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
             Put Your Academy Knowledge into Live Simulation
           </h3>
-          <p className="text-xs text-[#9AA4B2] max-w-xl leading-relaxed">
+          <p className="text-xs text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
             Ready to test your introduction, technical knowledge, and poise? Step into our AI Mock Interview Room to simulate real rounds for college admissions, ITI trades, lab vivas, campus drives, and professional roles with instant voice feedback.
           </p>
         </div>
 
         <button
           onClick={() => onNavigate('setup')}
-          className="w-full md:w-auto px-6 py-3 rounded-xl font-bold text-xs bg-[#C5F36B] hover:bg-[#b0df57] text-[#080B11] shadow-lg shadow-[#C5F36B]/20 transition-all flex items-center justify-center gap-2 shrink-0 group cursor-pointer"
+          className="w-full md:w-auto px-6 py-3 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-500/25 transition-all flex items-center justify-center gap-2 shrink-0 group cursor-pointer"
         >
           <Video className="w-4 h-4" />
           <span>Launch AI Mock Interview</span>
