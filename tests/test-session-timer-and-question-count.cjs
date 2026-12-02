@@ -248,9 +248,11 @@ async function runTests() {
     assert.ok(setupSrc.includes('Custom'), 'InterviewSetup must include Custom question count option');
 
     const roomSrc = fs.readFileSync(path.resolve('client/src/pages/InterviewRoom.tsx'), 'utf8');
+    const timerSrc = fs.readFileSync(path.resolve('client/src/components/CircularTimer.tsx'), 'utf8');
     assert.ok(roomSrc.includes('isPressureMode ?'), 'InterviewRoom must conditionally hide timer in Relaxed mode');
-    assert.ok(roomSrc.includes('PRESSURE_WARNING_SECONDS'), 'InterviewRoom must apply Pressure mode 2:00 orange warning');
-    assert.ok(roomSrc.includes('bg-orange-500'), 'InterviewRoom must change timer color to orange after 2:00');
+    assert.ok(roomSrc.includes('<CircularTimer'), 'InterviewRoom must render CircularTimer in Pressure mode');
+    assert.ok(timerSrc.includes('PRESSURE_WARNING_SECONDS'), 'CircularTimer must apply Pressure mode 2:00 orange warning');
+    assert.ok(timerSrc.includes('bg-orange-500') && timerSrc.includes('stroke-orange-500'), 'CircularTimer must change ring & pill color to orange when entering final 2 minutes');
   });
 
   console.log('\n================================================================');

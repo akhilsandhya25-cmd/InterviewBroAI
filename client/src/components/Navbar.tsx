@@ -45,14 +45,14 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-sm transition-colors duration-150">
+    <header className="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-slate-800/90 bg-white/95 dark:bg-[#0B1120]/90 backdrop-blur-md shadow-sm transition-colors duration-150">
       <div className="flex h-14 sm:h-16 items-center justify-between px-2.5 xs:px-4 sm:px-6 max-w-7xl mx-auto w-full">
         {/* Left: Mobile Navigation Drawer Toggle & Brand Logo */}
-        <div className="flex items-center gap-1.5 xs:gap-2 sm:gap-3 min-w-0">
+        <div className="flex items-center gap-1.5 xs:gap-2 sm:gap-3 shrink-0">
           {onToggleSidebar && (
             <button
               onClick={onToggleSidebar}
-              className="p-1.5 xs:p-2 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 shrink-0"
+              className="p-1.5 xs:p-2 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 shrink-0"
               aria-label={isSidebarOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={isSidebarOpen}
             >
@@ -70,24 +70,24 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Center: Landing Page In-Page Navigation Links */}
         {currentRoute === 'landing' && (
           <nav
-            className="hidden md:flex items-center gap-7 text-xs font-semibold text-slate-600 dark:text-slate-400"
+            className="hidden lg:flex items-center gap-6 text-xs font-semibold text-slate-600 dark:text-slate-400"
             aria-label="Main page navigation"
           >
             <button
               onClick={() => onNavigate('academy')}
-              className="text-blue-600 dark:text-blue-400 hover:text-blue-700 bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100/70 dark:hover:bg-blue-900/60 px-2.5 py-1 rounded-lg border border-blue-200/60 dark:border-blue-800/60 font-semibold flex items-center gap-1.5 transition-colors"
+              className="text-indigo-600 dark:text-indigo-300 hover:text-indigo-700 bg-indigo-50 dark:bg-indigo-500/15 hover:bg-indigo-100/70 dark:hover:bg-indigo-500/25 px-2.5 py-1 rounded-lg border border-indigo-200/60 dark:border-indigo-500/30 font-semibold flex items-center gap-1.5 transition-colors"
             >
-              <GraduationCap className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <GraduationCap className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
               <span>Academy</span>
             </button>
-            <a href="#how-it-works" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">How It Works</a>
-            <a href="#features" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Features</a>
-            <a href="#company-tracks" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Company Tracks</a>
-            <a href="#pricing" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Pricing</a>
-            <a href="#faq" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">FAQ</a>
+            <a href="#how-it-works" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">How It Works</a>
+            <a href="#features" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Features</a>
+            <a href="#company-tracks" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Company Tracks</a>
+            <a href="#pricing" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Pricing</a>
+            <a href="#faq" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">FAQ</a>
             <button
               onClick={() => window.dispatchEvent(new CustomEvent('open_feedback_modal'))}
-              className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors font-medium text-slate-500 dark:text-slate-400"
+              className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors font-medium text-slate-500 dark:text-slate-400"
             >
               Feedback
             </button>
@@ -103,7 +103,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* Primary Action Button */}
               <button
                 onClick={() => onNavigate('setup')}
-                className="p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center gap-1.5 transition-all min-h-[36px] sm:min-h-[38px] touch-manipulation cursor-pointer shrink-0"
+                className="p-2 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-500/25 flex items-center gap-1.5 transition-all min-h-[36px] sm:min-h-[38px] touch-manipulation cursor-pointer shrink-0"
                 title="Start Mock Interview"
               >
                 <Video className="w-4 h-4 shrink-0" />
@@ -116,9 +116,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                   aria-expanded={isUserMenuOpen}
                   aria-haspopup="true"
-                  className="flex items-center gap-1 p-1 xs:p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 shrink-0"
+                  className="flex items-center gap-1 p-1 xs:p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-900 dark:text-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 shrink-0"
                 >
-                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-xs font-bold text-blue-700 dark:text-blue-300 shrink-0">
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-indigo-50 dark:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-500/35 flex items-center justify-center text-xs font-bold text-indigo-700 dark:text-indigo-300 shrink-0">
                     {user.full_name ? user.full_name.charAt(0).toUpperCase() : (user.email ? user.email.charAt(0).toUpperCase() : 'U')}
                   </div>
                   <span className="hidden md:block text-xs font-semibold text-slate-800 dark:text-slate-200 max-w-[130px] truncate">
@@ -131,7 +131,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {isUserMenuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 top-full mt-2 w-56 py-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl z-50 animate-fade-in"
+                    className="absolute right-0 top-full mt-2 w-56 py-1.5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-xl z-50 animate-fade-in"
                   >
                     <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800">
                       <p className="text-xs font-semibold text-slate-950 dark:text-slate-100 truncate">{user.full_name || 'Candidate'}</p>
@@ -145,9 +145,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                           setIsUserMenuOpen(false);
                           onNavigate('profile');
                         }}
-                        className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 transition-colors text-left"
+                        className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-indigo-50/50 dark:hover:bg-indigo-500/10 transition-colors text-left"
                       >
-                        <UserCheck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                        <UserCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                         <span>Candidate Profile</span>
                       </button>
 
@@ -157,9 +157,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                           setIsUserMenuOpen(false);
                           onNavigate('history');
                         }}
-                        className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 transition-colors text-left"
+                        className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-indigo-50/50 dark:hover:bg-indigo-500/10 transition-colors text-left"
                       >
-                        <History className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                        <History className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                         <span>Session History</span>
                       </button>
 
@@ -169,7 +169,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           setIsUserMenuOpen(false);
                           onNavigate('settings');
                         }}
-                        className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 transition-colors text-left"
+                        className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-indigo-50/50 dark:hover:bg-indigo-500/10 transition-colors text-left"
                       >
                         <SettingsIcon className="w-4 h-4 text-slate-400" />
                         <span>Settings & Privacy</span>
@@ -181,9 +181,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                           setIsUserMenuOpen(false);
                           window.dispatchEvent(new CustomEvent('open_feedback_modal'));
                         }}
-                        className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 transition-colors text-left"
+                        className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-indigo-50/50 dark:hover:bg-indigo-500/10 transition-colors text-left"
                       >
-                        <MessageSquare className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                        <MessageSquare className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                         <span>Give Feedback</span>
                       </button>
                     </div>
@@ -207,19 +207,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 onClick={() => onOpenAuth ? onOpenAuth('login') : onNavigate('landing')}
-                className="btn-ghost text-xs py-2 px-2.5 sm:px-3.5 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50/40 dark:hover:bg-blue-950/40"
+                className="btn-ghost !px-2 sm:!px-3.5 !py-1.5 sm:!py-2 text-[11px] sm:text-xs text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-indigo-50/40 dark:hover:bg-indigo-500/10 whitespace-nowrap"
               >
                 <span>Sign In</span>
               </button>
 
               <button
                 onClick={() => onOpenAuth ? onOpenAuth('signup') : onNavigate('setup')}
-                className="btn-primary text-xs py-2 px-2.5 sm:px-3.5"
+                className="btn-primary !px-2.5 sm:!px-3.5 !py-1.5 sm:!py-2 text-[11px] sm:text-xs whitespace-nowrap"
               >
-                <span className="hidden sm:inline">Start Free </span><span>Interview</span>
+                <span className="sm:hidden">Start</span>
+                <span className="hidden sm:inline">Start Free Interview</span>
               </button>
             </div>
           )}

@@ -13,14 +13,157 @@ const DEFAULT_QUOTA: UsageQuota = {
   planName: 'Unlimited Practice'
 };
 
-function handleCloudStorageError(action: string, error: any) {
-  if (!error) return;
+function handleCloudStorageError(action: string, error: any): string | null {
+  if (!error) return null;
   if (error.code === 'PGRST205' || (error.message && error.message.includes('schema cache'))) {
     // Database table not yet provisioned in Supabase project.
     // Local storage is safely preserving candidate state until schema.sql is executed.
-    return;
+    return null;
   }
   console.warn(`Supabase ${action} notice:`, error.message);
+  return error.message || 'Cloud sync encountered a temporary issue.';
+}
+
+const syncInFlightMap = new Map<string, Promise<{ ok: boolean; error?: string }>>();
+const syncStateMap = new Map<string, { isSyncing: boolean; error: string | null }>();
+
+function emitStorageSynced() {
+  if (typeof window !== 'undefined') {
+    setTimeout(() => {
+      window.dispatchEvent(new CustomEvent('interviewbro_storage_synced'));
+    }, 0);
+  }
+}
+
+function buildCloudReportPayload(reportToSave: FeedbackReport, uid: string) {
+  return {
+    id: reportToSave.id,
+    user_id: uid,
+    session_id: reportToSave.sessionId,
+    candidate_name: reportToSave.candidateName || '',
+    role: reportToSave.role || '',
+    company: reportToSave.company || '',
+    interview_type: reportToSave.interviewType || 'technical',
+    source: reportToSave.source || 'ai',
+    overall_score: typeof reportToSave.overallScore === 'number' ? Math.round(reportToSave.overallScore) : 0,
+    pillars: {
+      rubricPillars: reportToSave.rubricPillars || [],
+      technicalAccuracyScore: reportToSave.technicalAccuracyScore ?? null,
+      communicationScore: reportToSave.communicationScore ?? null,
+      structureStarScore: reportToSave.structureStarScore ?? null,
+      relevanceScore: reportToSave.relevanceScore ?? null,
+      weaknesses: reportToSave.weaknesses || [],
+      missedConcepts: reportToSave.missedConcepts || [],
+      recommendedTopics: reportToSave.recommendedTopics || [],
+      exampleImprovedAnswers: reportToSave.exampleImprovedAnswers || [],
+      prepPlan: reportToSave.prepPlan || [],
+      timingSummary: reportToSave.timingSummary || null,
+      interviewCoverage: reportToSave.interviewCoverage || null,
+      speechFluency: reportToSave.speechFluency || null,
+      answerQualityScore: reportToSave.answerQualityScore ?? null
+    },
+    strengths: reportToSave.strengths || [],
+    growth_areas: reportToSave.weaknesses || [],
+    actionable_drills: reportToSave.actionableImprovements || [],
+    report_summary: reportToSave.summary || '',
+    question_evaluations: reportToSave.questionsEvaluated || [],
+    created_at: reportToSave.createdAt || new Date().toISOString()
+  };
+}
+
+function parseCloudReportRow(row: any): FeedbackReport {
+  const pillarsObj = row?.pillars && typeof row.pillars === 'object' ? row.pillars : {};
+  return {
+    id: row.id,
+    sessionId: row.session_id,
+    candidateName: row.candidate_name || '',
+    role: row.role || '',
+    company: row.company || '',
+    interviewType: row.interview_type || 'technical',
+    source: row.source || (row.overall_score && row.overall_score > 0 ? 'ai' : 'fallback'),
+    overallScore: (row.source === 'fallback' || row.overall_score === 0) ? (row.overall_score === 0 ? 0 : null) : row.overall_score,
+    rubricPillars: Array.isArray(pillarsObj.rubricPillars) ? pillarsObj.rubricPillars : undefined,
+    technicalAccuracyScore: pillarsObj.technicalAccuracyScore ?? row.technical_accuracy_score ?? null,
+    communicationScore: pillarsObj.communicationScore ?? row.communication_score ?? null,
+    structureStarScore: pillarsObj.structureStarScore ?? row.structure_star_score ?? null,
+    relevanceScore: pillarsObj.relevanceScore ?? row.relevance_score ?? null,
+    summary: row.report_summary || row.summary || '',
+    strengths: row.strengths || [],
+    weaknesses: pillarsObj.weaknesses || row.growth_areas || row.weaknesses || [],
+    missedConcepts: pillarsObj.missedConcepts || row.missed_concepts || [],
+    actionableImprovements: row.actionable_drills || row.actionable_improvements || [],
+    recommendedTopics: pillarsObj.recommendedTopics || row.recommended_topics || [],
+    exampleImprovedAnswers: pillarsObj.exampleImprovedAnswers || row.example_improved_answers || [],
+    prepPlan: pillarsObj.prepPlan || row.prep_plan || [],
+    questionsEvaluated: row.question_evaluations || row.questions_evaluated || [],
+    timingSummary: pillarsObj.timingSummary || undefined,
+    interviewCoverage: pillarsObj.interviewCoverage || undefined,
+    speechFluency: pillarsObj.speechFluency || undefined,
+    answerQualityScore: pillarsObj.answerQualityScore ?? null,
+    createdAt: row.created_at
+  };
+}
+
+function mergeSessionRecords(localList: InterviewSession[], cloudList: InterviewSession[]): InterviewSession[] {
+  const merged = new Map<string, InterviewSession>();
+  const rankStatus = (s: InterviewSession) =>
+    s.status === 'completed' || Boolean(s.feedbackReport) || Boolean(s.completedAt) ? 2 : 1;
+
+  for (const s of cloudList) {
+    if (s && s.id) merged.set(s.id, s);
+  }
+  for (const local of localList) {
+    if (!local || !local.id) continue;
+    const cloud = merged.get(local.id);
+    if (!cloud) {
+      merged.set(local.id, local);
+      continue;
+    }
+    const localRank = rankStatus(local);
+    const cloudRank = rankStatus(cloud);
+    if (localRank > cloudRank) {
+      merged.set(local.id, local);
+    } else if (localRank === cloudRank) {
+      const localTimedCount = (local.questions || []).filter(q => typeof q.timeTakenSeconds === 'number').length;
+      const cloudTimedCount = (cloud.questions || []).filter(q => typeof q.timeTakenSeconds === 'number').length;
+      const localAnswersCount = (local.questions || []).filter(q => Boolean(q.candidateAnswer)).length;
+      const cloudAnswersCount = (cloud.questions || []).filter(q => Boolean(q.candidateAnswer)).length;
+      if (localAnswersCount > cloudAnswersCount || localTimedCount > cloudTimedCount || (local.feedbackReport && !cloud.feedbackReport)) {
+        merged.set(local.id, local);
+      }
+    }
+  }
+
+  return Array.from(merged.values()).sort(
+    (a, b) => new Date(b.startedAt || 0).getTime() - new Date(a.startedAt || 0).getTime()
+  );
+}
+
+function mergeReportRecords(localList: FeedbackReport[], cloudList: FeedbackReport[]): FeedbackReport[] {
+  const merged = new Map<string, FeedbackReport>();
+  const getKey = (r: FeedbackReport) => r.sessionId || r.id;
+
+  for (const r of cloudList) {
+    if (r && (r.id || r.sessionId)) merged.set(getKey(r), r);
+  }
+  for (const local of localList) {
+    if (!local || (!local.id && !local.sessionId)) continue;
+    const key = getKey(local);
+    const cloud = merged.get(key);
+    if (!cloud) {
+      merged.set(key, local);
+    } else {
+      const localHasTiming = Boolean(local.timingSummary) || (local.questionsEvaluated || []).some(q => typeof q.timeTakenSeconds === 'number');
+      const cloudHasTiming = Boolean(cloud.timingSummary) || (cloud.questionsEvaluated || []).some(q => typeof q.timeTakenSeconds === 'number');
+      if ((localHasTiming && !cloudHasTiming) || (!cloud.candidateName && local.candidateName)) {
+        merged.set(key, local);
+      }
+    }
+  }
+
+  return Array.from(merged.values()).sort(
+    (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+  );
 }
 
 
@@ -359,8 +502,17 @@ export const storage = {
       const data = localStorage.getItem(`interviewbro_sessions_${uid}`);
       if (!data) return [];
       const parsed: InterviewSession[] = JSON.parse(data);
-      // Ensure all returned sessions belong to this user
-      return parsed.filter(s => s.userId === uid || !s.userId);
+      const deduped = new Map<string, InterviewSession>();
+      for (const s of parsed) {
+        if (!s || !s.id) continue;
+        if (s.userId && s.userId !== uid) continue;
+        if (!deduped.has(s.id)) {
+          const normalizedStatus =
+            s.status === 'completed' || s.completedAt || s.feedbackReport ? 'completed' : s.status;
+          deduped.set(s.id, { ...s, status: normalizedStatus });
+        }
+      }
+      return Array.from(deduped.values());
     } catch {
       return [];
     }
@@ -371,9 +523,9 @@ export const storage = {
     return sessions.find(s => s.id === id);
   },
 
-  saveSession(session: InterviewSession, userId?: string | null): void {
+  async saveSession(session: InterviewSession, userId?: string | null): Promise<boolean> {
     const uid = userId || session.userId || this.getActiveUserId();
-    if (!uid) return;
+    if (!uid) return false;
 
     // Attach user ownership
     session.userId = uid;
@@ -401,10 +553,11 @@ export const storage = {
         sessions.unshift(sessionToSave);
       }
       localStorage.setItem(`interviewbro_sessions_${uid}`, JSON.stringify(sessions));
+      emitStorageSynced();
 
-      // Asynchronously persist to Supabase cloud if configured
+      // Persist to Supabase cloud if configured and return completion status
       if (isSupabaseConfigured && supabase) {
-        supabase
+        const { error } = await supabase
           .from('interview_sessions')
           .upsert({
             id: sessionToSave.id,
@@ -419,13 +572,14 @@ export const storage = {
             questions: sessionToSave.questions || [],
             feedback_report: sessionToSave.feedbackReport || null,
             source: (sessionToSave as any).source || 'ai'
-          })
-          .then(({ error }: any) => {
-            handleCloudStorageError('saveSession', error);
           });
+        const errMsg = handleCloudStorageError('saveSession', error);
+        if (errMsg) return false;
       }
+      return true;
     } catch (e) {
       console.error('Failed to save session', e);
+      return false;
     }
   },
 
@@ -436,6 +590,9 @@ export const storage = {
     try {
       const sessions = this.getSessions(uid).filter(s => s.id !== id);
       localStorage.setItem(`interviewbro_sessions_${uid}`, JSON.stringify(sessions));
+      const reports = this.getReports(uid).filter(r => r.sessionId !== id && r.id !== id);
+      localStorage.setItem(`interviewbro_reports_${uid}`, JSON.stringify(reports));
+      emitStorageSynced();
 
       // Asynchronously delete from Supabase cloud if configured
       if (isSupabaseConfigured && supabase) {
@@ -446,6 +603,14 @@ export const storage = {
           .eq('user_id', uid)
           .then(({ error }: any) => {
             handleCloudStorageError('deleteSession', error);
+          });
+        supabase
+          .from('feedback_reports')
+          .delete()
+          .eq('session_id', id)
+          .eq('user_id', uid)
+          .then(({ error }: any) => {
+            handleCloudStorageError('deleteReport', error);
           });
       }
     } catch (e) {
@@ -460,15 +625,25 @@ export const storage = {
 
     try {
       const data = localStorage.getItem(`interviewbro_reports_${uid}`);
-      return data ? JSON.parse(data) : [];
+      if (!data) return [];
+      const parsed: FeedbackReport[] = JSON.parse(data);
+      const deduped = new Map<string, FeedbackReport>();
+      for (const r of parsed) {
+        if (!r || (!r.id && !r.sessionId)) continue;
+        const key = r.sessionId || r.id;
+        if (!deduped.has(key)) {
+          deduped.set(key, r);
+        }
+      }
+      return Array.from(deduped.values());
     } catch {
       return [];
     }
   },
 
-  saveReport(report: FeedbackReport, userId?: string | null): void {
+  async saveReport(report: FeedbackReport, userId?: string | null): Promise<boolean> {
     const uid = userId || this.getActiveUserId();
-    if (!uid) return;
+    if (!uid) return false;
 
     // Check candidate privacy preferences for Ephemeral Practice Mode (Zero Transcript Retention)
     const prefs = this.getPrivacyPreferences(uid);
@@ -486,49 +661,27 @@ export const storage = {
 
     try {
       const reports = this.getReports(uid);
-      const index = reports.findIndex(r => r.id === reportToSave.id || r.sessionId === reportToSave.sessionId);
+      const index = reports.findIndex(r => r.id === reportToSave.id || (r.sessionId && r.sessionId === reportToSave.sessionId));
       if (index >= 0) {
         reports[index] = reportToSave;
       } else {
         reports.unshift(reportToSave);
       }
       localStorage.setItem(`interviewbro_reports_${uid}`, JSON.stringify(reports));
+      emitStorageSynced();
 
-      // Asynchronously persist to Supabase cloud if configured
+      // Persist to Supabase cloud if configured using exact schema.sql columns
       if (isSupabaseConfigured && supabase) {
-        supabase
+        const { error } = await supabase
           .from('feedback_reports')
-          .upsert({
-            id: reportToSave.id,
-            user_id: uid,
-            session_id: reportToSave.sessionId,
-            candidate_name: reportToSave.candidateName || '',
-            role: reportToSave.role || '',
-            company: reportToSave.company || '',
-            interview_type: reportToSave.interviewType || 'technical',
-            source: reportToSave.source || 'ai',
-            overall_score: reportToSave.overallScore || 0,
-            technical_accuracy_score: reportToSave.technicalAccuracyScore || 0,
-            communication_score: reportToSave.communicationScore || 0,
-            structure_star_score: reportToSave.structureStarScore || 0,
-            relevance_score: reportToSave.relevanceScore || 0,
-            summary: reportToSave.summary || '',
-            strengths: reportToSave.strengths || [],
-            weaknesses: reportToSave.weaknesses || [],
-            missed_concepts: reportToSave.missedConcepts || [],
-            actionable_improvements: reportToSave.actionableImprovements || [],
-            recommended_topics: reportToSave.recommendedTopics || [],
-            example_improved_answers: reportToSave.exampleImprovedAnswers || [],
-            prep_plan: reportToSave.prepPlan || [],
-            questions_evaluated: reportToSave.questionsEvaluated || [],
-            created_at: reportToSave.createdAt || new Date().toISOString()
-          })
-          .then(({ error }: any) => {
-            handleCloudStorageError('saveReport', error);
-          });
+          .upsert(buildCloudReportPayload(reportToSave, uid));
+        const errMsg = handleCloudStorageError('saveReport', error);
+        if (errMsg) return false;
       }
+      return true;
     } catch (e) {
       console.error('Failed to save report', e);
+      return false;
     }
   },
 
@@ -726,210 +879,215 @@ export const storage = {
     return parts.join('\n');
   },
 
+  getSyncStatus(userId?: string | null): { isSyncing: boolean; error: string | null } {
+    const uid = userId || this.getActiveUserId();
+    if (!uid) return { isSyncing: false, error: null };
+    return syncStateMap.get(uid) || { isSyncing: false, error: null };
+  },
+
   /**
    * Bidirectional cloud synchronization:
-   * Hydrates local browser cache from Supabase tables for the authenticated user.
+   * Merges Supabase cloud records with local browser cache without overwriting newer local completions.
    */
-  async syncWithCloud(userId?: string | null): Promise<void> {
+  async syncWithCloud(userId?: string | null): Promise<{ ok: boolean; error?: string }> {
     const uid = userId || this.getActiveUserId();
-    if (!uid || !isSupabaseConfigured || !supabase) return;
+    if (!uid || !isSupabaseConfigured || !supabase) return { ok: true };
 
-    try {
-      // 1. Synchronize Sessions
-      const { data: sessionRows, error: sErr } = await supabase
-        .from('interview_sessions')
-        .select('*')
-        .eq('user_id', uid)
-        .order('started_at', { ascending: false });
+    const existing = syncInFlightMap.get(uid);
+    if (existing) return existing;
 
-      if (sErr) handleCloudStorageError('syncSessions', sErr);
-      if (!sErr && sessionRows && sessionRows.length > 0) {
-        const parsedSessions: InterviewSession[] = sessionRows.map((row: any) => ({
-          id: row.id,
-          userId: row.user_id,
-          title: row.title,
-          config: row.config,
-          status: row.status,
-          startedAt: row.started_at,
-          completedAt: row.completed_at || undefined,
-          elapsedSeconds: row.elapsed_seconds || 0,
-          currentQuestionIndex: row.current_question_index || 0,
-          questions: row.questions || [],
-          feedbackReport: row.feedback_report || undefined
-        }));
-        localStorage.setItem(`interviewbro_sessions_${uid}`, JSON.stringify(parsedSessions));
-      }
+    const runSync = (async (): Promise<{ ok: boolean; error?: string }> => {
+      syncStateMap.set(uid, { isSyncing: true, error: null });
+      emitStorageSynced();
 
-      // 2. Synchronize Reports
-      const { data: reportRows, error: rErr } = await supabase
-        .from('feedback_reports')
-        .select('*')
-        .eq('user_id', uid)
-        .order('created_at', { ascending: false });
+      let syncError: string | null = null;
 
-      if (rErr) handleCloudStorageError('syncReports', rErr);
-      if (!rErr && reportRows && reportRows.length > 0) {
-        const parsedReports: FeedbackReport[] = reportRows.map((row: any) => ({
-          id: row.id,
-          sessionId: row.session_id,
-          candidateName: row.candidate_name,
-          role: row.role,
-          company: row.company,
-          interviewType: row.interview_type,
-          source: row.source || (row.overall_score && row.overall_score > 0 ? 'ai' : 'fallback'),
-          overallScore: (row.source === 'fallback' || row.overall_score === 0) ? null : row.overall_score,
-          technicalAccuracyScore: row.technical_accuracy_score,
-          communicationScore: row.communication_score,
-          structureStarScore: row.structure_star_score,
-          relevanceScore: row.relevance_score,
-          summary: row.summary,
-          strengths: row.strengths || [],
-          weaknesses: row.weaknesses || [],
-          missedConcepts: row.missed_concepts || [],
-          actionableImprovements: row.actionable_improvements || [],
-          recommendedTopics: row.recommended_topics || [],
-          exampleImprovedAnswers: row.example_improved_answers || [],
-          prepPlan: row.prep_plan || [],
-          questionsEvaluated: row.questions_evaluated || [],
-          createdAt: row.created_at
-        }));
-        localStorage.setItem(`interviewbro_reports_${uid}`, JSON.stringify(parsedReports));
-      }
+      try {
+        // 1. Synchronize Sessions (merge safely so local completed state is never clobbered by stale cloud rows)
+        const { data: sessionRows, error: sErr } = await supabase
+          .from('interview_sessions')
+          .select('*')
+          .eq('user_id', uid)
+          .order('started_at', { ascending: false });
 
-      // 3. Synchronize Resumes
-      const { data: resumeRows, error: resErr } = await supabase
-        .from('resume_analyses')
-        .select('*')
-        .eq('user_id', uid)
-        .order('created_at', { ascending: false });
+        const sErrMsg = handleCloudStorageError('syncSessions', sErr);
+        if (sErrMsg) syncError = sErrMsg;
 
-      if (resErr) handleCloudStorageError('syncResumes', resErr);
+        const localSessions = this.getSessions(uid);
+        if (!sErr) {
+          const parsedCloudSessions: InterviewSession[] = (sessionRows || []).map((row: any) => ({
+            id: row.id,
+            userId: row.user_id,
+            title: row.title,
+            config: row.config,
+            status: row.status === 'completed' || row.completed_at || row.feedback_report ? 'completed' : row.status,
+            startedAt: row.started_at,
+            completedAt: row.completed_at || undefined,
+            elapsedSeconds: row.elapsed_seconds || 0,
+            currentQuestionIndex: row.current_question_index || 0,
+            questions: row.questions || [],
+            feedbackReport: row.feedback_report || undefined
+          }));
+          const mergedSessions = mergeSessionRecords(localSessions, parsedCloudSessions);
+          localStorage.setItem(`interviewbro_sessions_${uid}`, JSON.stringify(mergedSessions));
 
-      if (!resErr && resumeRows && resumeRows.length > 0) {
-        const parsedResumes: ResumeAnalysis[] = resumeRows.map((row: any) => ({
-          id: row.id,
-          userId: row.user_id,
-          fileName: row.file_name,
-          fileSize: row.file_size,
-          extractedSkills: row.extracted_skills || [],
-          missingSkillsForRole: row.missing_skills_for_role || [],
-          source: row.source || (row.ats_score_estimate && row.ats_score_estimate > 0 ? 'ai' : 'fallback'),
-          atsScoreEstimate: (row.source === 'fallback' || row.ats_score_estimate === 0) ? null : row.ats_score_estimate,
-          educationFound: row.education_found || [],
-          experienceSummary: row.experience_summary || '',
-          projectsDetected: row.projects_detected || [],
-          strengths: row.strengths || [],
-          keywordGaps: row.keyword_gaps || [],
-          actionableImprovements: row.actionable_improvements || [],
-          tailoredInterviewQuestions: row.tailored_interview_questions || [],
-          createdAt: row.created_at
-        }));
-        localStorage.setItem(`interviewbro_resumes_${uid}`, JSON.stringify(parsedResumes));
-      }
-
-      // 4. One-Time Migration of existing localStorage sessions to Supabase
-      const migrationFlagKey = `interviewbro_cloud_migrated_${uid}`;
-      const isAlreadyMigrated = localStorage.getItem(migrationFlagKey) === 'true';
-
-      if (!sErr && !isAlreadyMigrated) {
-        try {
-          // Read local sessions for this user plus any unnamespaced guest sessions
-          const localSessionsUid: InterviewSession[] = JSON.parse(localStorage.getItem(`interviewbro_sessions_${uid}`) || '[]');
-          const localSessionsGuest: InterviewSession[] = JSON.parse(localStorage.getItem('interviewbro_sessions') || '[]');
-          
-          // Deduplicate local sessions by id
-          const combinedLocalSessionsMap = new Map<string, InterviewSession>();
-          [...localSessionsUid, ...localSessionsGuest].forEach(s => {
-            if (s && s.id) combinedLocalSessionsMap.set(s.id, s);
-          });
-
-          const cloudSessionIds = new Set((sessionRows || []).map((r: any) => r.id));
-          const sessionsToMigrate = Array.from(combinedLocalSessionsMap.values())
-            .filter(s => !cloudSessionIds.has(s.id));
-
-          if (sessionsToMigrate.length > 0) {
-            console.log(`[Storage Migration] Migrating ${sessionsToMigrate.length} local session(s) to Supabase cloud...`);
-            for (const s of sessionsToMigrate) {
-              await supabase
-                .from('interview_sessions')
-                .upsert({
-                  id: s.id,
-                  user_id: uid,
-                  title: s.title || 'Practice Interview Session',
-                  config: s.config || {},
-                  status: s.status || 'completed',
-                  started_at: s.startedAt || new Date().toISOString(),
-                  completed_at: s.completedAt || null,
-                  elapsed_seconds: s.elapsedSeconds || 0,
-                  current_question_index: s.currentQuestionIndex || 0,
-                  questions: s.questions || [],
-                  feedback_report: s.feedbackReport || null,
-                  source: (s as any).source || 'ai'
-                });
+          // Push any newer completed local sessions back up if cloud row was missing or stale
+          const cloudMap = new Map(parsedCloudSessions.map(c => [c.id, c]));
+          for (const s of mergedSessions) {
+            const c = cloudMap.get(s.id);
+            const needsPush =
+              !c ||
+              (s.status === 'completed' && c.status !== 'completed') ||
+              (Boolean(s.feedbackReport) && !c.feedbackReport);
+            if (needsPush) {
+              await supabase.from('interview_sessions').upsert({
+                id: s.id,
+                user_id: uid,
+                title: s.title || 'Practice Interview Session',
+                config: s.config || {},
+                status: s.status || 'completed',
+                started_at: s.startedAt || new Date().toISOString(),
+                completed_at: s.completedAt || null,
+                elapsed_seconds: s.elapsedSeconds || 0,
+                current_question_index: s.currentQuestionIndex || 0,
+                questions: s.questions || [],
+                feedback_report: s.feedbackReport || null,
+                source: (s as any).source || 'ai'
+              });
             }
           }
-
-          // Migrate any local reports not yet in Supabase
-          const localReportsUid: FeedbackReport[] = JSON.parse(localStorage.getItem(`interviewbro_reports_${uid}`) || '[]');
-          const localReportsGuest: FeedbackReport[] = JSON.parse(localStorage.getItem('interviewbro_reports') || '[]');
-          const combinedReportsMap = new Map<string, FeedbackReport>();
-          [...localReportsUid, ...localReportsGuest].forEach(r => {
-            if (r && r.id) combinedReportsMap.set(r.id, r);
-          });
-
-          const cloudReportIds = new Set((reportRows || []).map((r: any) => r.id));
-          const reportsToMigrate = Array.from(combinedReportsMap.values())
-            .filter(r => !cloudReportIds.has(r.id));
-
-          if (reportsToMigrate.length > 0) {
-            for (const r of reportsToMigrate) {
-              await supabase
-                .from('feedback_reports')
-                .upsert({
-                  id: r.id,
-                  user_id: uid,
-                  session_id: r.sessionId,
-                  candidate_name: r.candidateName || '',
-                  role: r.role || '',
-                  company: r.company || '',
-                  interview_type: r.interviewType || 'technical',
-                  source: r.source || 'ai',
-                  overall_score: r.overallScore || 0,
-                  technical_accuracy_score: r.technicalAccuracyScore || 0,
-                  communication_score: r.communicationScore || 0,
-                  structure_star_score: r.structureStarScore || 0,
-                  relevance_score: r.relevanceScore || 0,
-                  summary: r.summary || '',
-                  strengths: r.strengths || [],
-                  weaknesses: r.weaknesses || [],
-                  missed_concepts: r.missedConcepts || [],
-                  actionable_improvements: r.actionableImprovements || [],
-                  recommended_topics: r.recommendedTopics || [],
-                  example_improved_answers: r.exampleImprovedAnswers || [],
-                  prep_plan: r.prepPlan || [],
-                  questions_evaluated: r.questionsEvaluated || [],
-                  created_at: r.createdAt || new Date().toISOString()
-                });
-            }
-          }
-
-          // Mark migration completed
-          localStorage.setItem(migrationFlagKey, 'true');
-          // Clean up legacy guest keys
-          localStorage.removeItem('interviewbro_sessions');
-          localStorage.removeItem('interviewbro_reports');
-        } catch (migrationErr) {
-          console.warn('[Storage Migration] Non-fatal migration notice:', migrationErr);
         }
-      }
 
-      // Notify listening UI components to refresh their state
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('interviewbro_storage_synced'));
+        // 2. Synchronize Reports (merge safely & parse schema.sql columns)
+        const { data: reportRows, error: rErr } = await supabase
+          .from('feedback_reports')
+          .select('*')
+          .eq('user_id', uid)
+          .order('created_at', { ascending: false });
+
+        const rErrMsg = handleCloudStorageError('syncReports', rErr);
+        if (rErrMsg && !syncError) syncError = rErrMsg;
+
+        const localReports = this.getReports(uid);
+        if (!rErr) {
+          const parsedCloudReports: FeedbackReport[] = (reportRows || []).map(parseCloudReportRow);
+          const mergedReports = mergeReportRecords(localReports, parsedCloudReports);
+          localStorage.setItem(`interviewbro_reports_${uid}`, JSON.stringify(mergedReports));
+        }
+
+        // 3. Synchronize Resumes
+        const { data: resumeRows, error: resErr } = await supabase
+          .from('resume_analyses')
+          .select('*')
+          .eq('user_id', uid)
+          .order('created_at', { ascending: false });
+
+        handleCloudStorageError('syncResumes', resErr);
+
+        if (!resErr && resumeRows && resumeRows.length > 0) {
+          const parsedResumes: ResumeAnalysis[] = resumeRows.map((row: any) => ({
+            id: row.id,
+            userId: row.user_id,
+            fileName: row.file_name,
+            fileSize: row.file_size,
+            extractedSkills: row.extracted_skills || [],
+            missingSkillsForRole: row.missing_skills_for_role || [],
+            source: row.source || (row.ats_score_estimate && row.ats_score_estimate > 0 ? 'ai' : 'fallback'),
+            atsScoreEstimate: (row.source === 'fallback' || row.ats_score_estimate === 0) ? null : row.ats_score_estimate,
+            educationFound: row.education_found || [],
+            experienceSummary: row.experience_summary || '',
+            projectsDetected: row.projects_detected || [],
+            strengths: row.strengths || [],
+            keywordGaps: row.keyword_gaps || [],
+            actionableImprovements: row.actionable_improvements || [],
+            tailoredInterviewQuestions: row.tailored_interview_questions || [],
+            createdAt: row.created_at
+          }));
+          localStorage.setItem(`interviewbro_resumes_${uid}`, JSON.stringify(parsedResumes));
+        }
+
+        // 4. One-Time Migration of legacy guest localStorage sessions to Supabase
+        const migrationFlagKey = `interviewbro_cloud_migrated_${uid}`;
+        const isAlreadyMigrated = localStorage.getItem(migrationFlagKey) === 'true';
+
+        if (!sErr && !isAlreadyMigrated) {
+          try {
+            const localSessionsUid: InterviewSession[] = JSON.parse(localStorage.getItem(`interviewbro_sessions_${uid}`) || '[]');
+            const localSessionsGuest: InterviewSession[] = JSON.parse(localStorage.getItem('interviewbro_sessions') || '[]');
+
+            const combinedLocalSessionsMap = new Map<string, InterviewSession>();
+            [...localSessionsUid, ...localSessionsGuest].forEach(s => {
+              if (s && s.id) combinedLocalSessionsMap.set(s.id, s);
+            });
+
+            const cloudSessionIds = new Set((sessionRows || []).map((r: any) => r.id));
+            const sessionsToMigrate = Array.from(combinedLocalSessionsMap.values())
+              .filter(s => !cloudSessionIds.has(s.id));
+
+            if (sessionsToMigrate.length > 0) {
+              for (const s of sessionsToMigrate) {
+                await supabase
+                  .from('interview_sessions')
+                  .upsert({
+                    id: s.id,
+                    user_id: uid,
+                    title: s.title || 'Practice Interview Session',
+                    config: s.config || {},
+                    status: s.status || 'completed',
+                    started_at: s.startedAt || new Date().toISOString(),
+                    completed_at: s.completedAt || null,
+                    elapsed_seconds: s.elapsedSeconds || 0,
+                    current_question_index: s.currentQuestionIndex || 0,
+                    questions: s.questions || [],
+                    feedback_report: s.feedbackReport || null,
+                    source: (s as any).source || 'ai'
+                  });
+              }
+            }
+
+            const localReportsUid: FeedbackReport[] = JSON.parse(localStorage.getItem(`interviewbro_reports_${uid}`) || '[]');
+            const localReportsGuest: FeedbackReport[] = JSON.parse(localStorage.getItem('interviewbro_reports') || '[]');
+            const combinedReportsMap = new Map<string, FeedbackReport>();
+            [...localReportsUid, ...localReportsGuest].forEach(r => {
+              if (r && r.id) combinedReportsMap.set(r.id, r);
+            });
+
+            const cloudReportIds = new Set((reportRows || []).map((r: any) => r.id));
+            const reportsToMigrate = Array.from(combinedReportsMap.values())
+              .filter(r => !cloudReportIds.has(r.id));
+
+            if (reportsToMigrate.length > 0) {
+              for (const r of reportsToMigrate) {
+                await supabase
+                  .from('feedback_reports')
+                  .upsert(buildCloudReportPayload(r, uid));
+              }
+            }
+
+            localStorage.setItem(migrationFlagKey, 'true');
+            localStorage.removeItem('interviewbro_sessions');
+            localStorage.removeItem('interviewbro_reports');
+          } catch (migrationErr) {
+            console.warn('[Storage Migration] Non-fatal migration notice:', migrationErr);
+          }
+        }
+
+        syncStateMap.set(uid, { isSyncing: false, error: syncError });
+        emitStorageSynced();
+        return { ok: !syncError, error: syncError || undefined };
+      } catch (err: any) {
+        const msg = err?.message || 'Error during Supabase cloud synchronization.';
+        console.warn('Error during Supabase cloud synchronization:', err);
+        syncStateMap.set(uid, { isSyncing: false, error: msg });
+        emitStorageSynced();
+        return { ok: false, error: msg };
+      } finally {
+        syncInFlightMap.delete(uid);
       }
-    } catch (err) {
-      console.warn('Error during Supabase cloud synchronization:', err);
-    }
+    })();
+
+    syncInFlightMap.set(uid, runSync);
+    return runSync;
   },
 
   /**

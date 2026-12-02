@@ -2094,6 +2094,10 @@ ${formattedHistory}`;
       }));
 
       return {
+        candidateName: safeCandidateName || 'Candidate',
+        role: cleanRole || '',
+        company: cleanCompany || '',
+        interviewType: cleanRound || 'technical',
         overallScore: 0,
         rubricPillars: zeroPillars,
         technicalAccuracyScore: 0,
@@ -2456,6 +2460,10 @@ ${transcriptSummary}
     }
 
     if (parsed) {
+      parsed.candidateName = parsed.candidateName || safeCandidateName || 'Candidate';
+      parsed.role = parsed.role || cleanRole || '';
+      parsed.company = parsed.company || cleanCompany || '';
+      parsed.interviewType = parsed.interviewType || cleanRound || 'technical';
       parsed.questionsEvaluated = Array.isArray(questions) ? questions : [];
       const timed = parsed.questionsEvaluated.filter(
         q => typeof q?.timeTakenSeconds === 'number' && Number.isFinite(q.timeTakenSeconds) && q.timeTakenSeconds >= 0

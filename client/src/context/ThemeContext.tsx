@@ -17,7 +17,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // 1. Initial state from localStorage or system
   const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window === 'undefined') return 'light';
+    if (typeof window === 'undefined') return 'dark';
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY) as Theme;
       if (saved === 'light' || saved === 'dark' || saved === 'system') {
@@ -26,7 +26,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch {
       // Storage access blocked or unavailable
     }
-    return 'light';
+    return 'dark';
   });
 
   // 2. Track system preference
@@ -76,7 +76,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // Update meta theme-color for mobile browser headers
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', effectiveTheme === 'dark' ? '#0B0F19' : '#FFFFFF');
+      metaThemeColor.setAttribute('content', effectiveTheme === 'dark' ? '#070B14' : '#FFFFFF');
     }
   }, [effectiveTheme]);
 
@@ -111,9 +111,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 };
 
 const defaultThemeContext: ThemeContextType = {
-  theme: 'light',
-  effectiveTheme: 'light',
-  isDark: false,
+  theme: 'dark',
+  effectiveTheme: 'dark',
+  isDark: true,
   setTheme: () => {},
   toggleTheme: () => {}
 };

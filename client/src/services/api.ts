@@ -1412,6 +1412,10 @@ export const api = {
           });
           return {
             ...data.report,
+            candidateName: data.report.candidateName || candidateName || 'Candidate',
+            role: data.report.role || config.role || '',
+            company: data.report.company || config.companyName || '',
+            interviewType: data.report.interviewType || config.interviewType || 'technical',
             questionsEvaluated: mergedQuestions,
             timingSummary: data.report.timingSummary || buildSessionTimingSummary(mergedQuestions, config.timerMode || 'relaxed'),
             source: 'ai'

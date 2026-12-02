@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useInterview } from '../context/InterviewContext';
 import { useAuth } from '../context/AuthContext';
+import { ShareResultsCard } from '../components/ShareResultsCard';
 import { FeedbackReport as FeedbackReportType, RubricPillar, InterviewQuestion } from '../types';
 import { analyticsService } from '../services/analytics';
 import { storage } from '../services/storage';
@@ -204,7 +205,7 @@ export const FeedbackReportView: React.FC<FeedbackReportProps> = ({ report: prop
         <div className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex items-center justify-center text-slate-500 mx-auto">
           <Award className="w-6 h-6 text-slate-500" />
         </div>
-        <h2 className="text-xl font-bold text-slate-900">No Evaluation Report Available</h2>
+        <h2 className="text-xl font-bold text-slate-900 dark:text-white">No Evaluation Report Available</h2>
         <p className="text-xs text-slate-500 max-w-sm mx-auto">
           Complete a full mock interview session to unlock your structured interview evaluation.
         </p>
@@ -278,6 +279,11 @@ export const FeedbackReportView: React.FC<FeedbackReportProps> = ({ report: prop
       ? classifyAnswerTiming(timingSummary.averageSeconds, true)
       : null;
 
+  const displayCandidateName = (report.candidateName || user?.full_name || user?.name || '').trim() || 'Candidate';
+  const displayCompany = (report.company || linkedSession?.config?.companyName || '').trim();
+  const displayRole = (report.role || linkedSession?.config?.role || '').trim();
+  const roundLabel = (report.interviewType || linkedSession?.config?.interviewType || '').replace(/_/g, ' ').trim();
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-8">
       {/* Provisional Assessment Banner */}
@@ -320,8 +326,33 @@ export const FeedbackReportView: React.FC<FeedbackReportProps> = ({ report: prop
             <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               Performance Evaluation Report
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Candidate: <strong className="text-slate-900 dark:text-white">{report.candidateName}</strong> • Target: <strong className="text-slate-900 dark:text-white">{report.company}</strong> ({report.role})
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <span>
+                Candidate: <strong className="text-slate-900 dark:text-white">{displayCandidateName}</strong>
+              </span>
+              {(displayCompany || displayRole) && (
+                <>
+                  <span>•</span>
+                  <span>
+                    Target:{' '}
+                    {displayCompany && (
+                      <strong className="text-slate-900 dark:text-white">{displayCompany}</strong>
+                    )}
+                    {displayCompany && displayRole ? ' ' : ''}
+                    {displayRole && (
+                      <span className="text-slate-700 dark:text-slate-200 font-medium">
+                        {displayCompany ? `(${displayRole})` : displayRole}
+                      </span>
+                    )}
+                  </span>
+                </>
+              )}
+              {roundLabel && (
+                <>
+                  <span>•</span>
+                  <span className="capitalize">{roundLabel} Round</span>
+                </>
+              )}
             </p>
           </div>
 
@@ -333,9 +364,9 @@ export const FeedbackReportView: React.FC<FeedbackReportProps> = ({ report: prop
                 <span className="text-[10px] font-bold text-slate-500">/ 100</span>
               </div>
             ) : (
-              <div className="w-16 h-16 rounded-xl bg-blue-600 flex flex-col items-center justify-center text-slate-50 shadow-md">
+              <div className="w-16 h-16 rounded-xl bg-indigo-600 flex flex-col items-center justify-center text-white shadow-md shadow-indigo-500/25">
                 <span className="text-2xl font-black leading-none">{report.overallScore ?? 75}</span>
-                <span className="text-[10px] font-bold text-slate-50/70">/ 100</span>
+                <span className="text-[10px] font-bold text-indigo-100">/ 100</span>
               </div>
             )}
             <div className="space-y-0.5">
@@ -385,6 +416,18 @@ export const FeedbackReportView: React.FC<FeedbackReportProps> = ({ report: prop
           </button>
         </div>
       </div>
+
+      {/* 1.5 Mobile-Friendly Results Snapshot & Privacy-Safe Share Card */}
+      <ShareResultsCard
+        roleLabel={displayRole || displayCompany || 'Mock Interview Practice'}
+        roundLabel={roundLabel}
+        overallScore={report.overallScore}
+        averageSeconds={timingSummary.averageSeconds}
+        questionsAnswered={answeredCount}
+        totalQuestions={totalQuestions}
+        topStrength={report.strengths?.[0]}
+        topImprovement={report.weaknesses?.[0]}
+      />
 
       {/* 2. Dynamic Competency Pillars Score Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -620,7 +663,7 @@ export const FeedbackReportView: React.FC<FeedbackReportProps> = ({ report: prop
             Objective Coaching
           </span>
         </div>
-        <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border-l-4 border-l-[#2563EB] border-t border-r border-b border-slate-200/70 dark:border-slate-700/80">
+        <div className="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border-l-4 border-l-indigo-500 border-t border-r border-b border-slate-200/70 dark:border-slate-700/80">
           <p className="text-xs sm:text-sm text-slate-900 dark:text-slate-100 leading-relaxed italic">
             "{report.summary}"
           </p>
@@ -642,7 +685,7 @@ export const FeedbackReportView: React.FC<FeedbackReportProps> = ({ report: prop
             </div>
             <a
               href={recordedVideoUrl}
-              download={`interviewbro-${report.company.toLowerCase()}-session.webm`}
+              download={`interviewbro-${(displayCompany || 'interview').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-session.webm`}
               className="btn-secondary text-xs py-1.5 px-3"
             >
               <Download className="w-3.5 h-3.5" />

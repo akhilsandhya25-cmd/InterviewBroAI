@@ -20,12 +20,19 @@ import { storage } from '../services/storage';
 import { COMPANY_PRESETS } from '../data/presets';
 import { InterviewSession, FeedbackReport } from '../types';
 import { CompanyBadge } from '../components/CompanyBadge';
+import { PracticeJourneyCard } from '../components/PracticeJourneyCard';
 import {
   buildSessionTimingSummary,
   classifyAnswerTiming,
   formatTimeMMSS,
   TARGET_ANSWER_SECONDS
 } from '../utils/interviewTiming';
+import {
+  calculatePracticeStreak,
+  calculateGenuineImprovement,
+  deriveAuthenticAchievements,
+  computePracticeJourney
+} from '../utils/progressMetrics';
 
 interface DashboardProps {
   onNavigate: (route: string) => void;
@@ -36,33 +43,51 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
   const { user, candidateProfile, quota } = useAuth();
   const { loadReport, activeSession } = useInterview();
   const [sessions, setSessions] = useState<InterviewSession[]>(() => storage.getSessions(user?.id));
+  const [reports, setReports] = useState<FeedbackReport[]>(() => storage.getReports(user?.id));
+  const [syncState, setSyncState] = useState<{ isSyncing: boolean; error: string | null }>(() => storage.getSyncStatus(user?.id));
 
   useEffect(() => {
-    const refresh = () => setSessions(storage.getSessions(user?.id));
+    const refresh = () => {
+      setSessions(storage.getSessions(user?.id));
+      setReports(storage.getReports(user?.id));
+      setSyncState(storage.getSyncStatus(user?.id));
+    };
     refresh();
+    if (user?.id) {
+      storage.syncWithCloud(user.id);
+    }
     window.addEventListener('interviewbro_storage_synced', refresh);
     return () => window.removeEventListener('interviewbro_storage_synced', refresh);
   }, [user?.id]);
 
-  const reports = storage.getReports(user?.id);
   const resumes = storage.getResumes(user?.id);
 
-  const completedSessions = sessions.filter(s => s.status === 'completed');
-  const totalInterviews = completedSessions.length;
-
-  // Gather genuine evaluated reports
+  // Deduplicate reports by sessionId || id first so completion reconciliation is exact
   const reportMap = new Map<string, FeedbackReport>();
   reports.forEach(r => {
-    if (r && typeof r.overallScore === 'number') {
-      reportMap.set(r.sessionId || r.id, r);
+    if (r && (r.sessionId || r.id)) {
+      const key = r.sessionId || r.id;
+      if (!reportMap.has(key)) reportMap.set(key, r);
     }
   });
-  completedSessions.forEach(s => {
-    if (s.feedbackReport && typeof s.feedbackReport.overallScore === 'number') {
+  sessions.forEach(s => {
+    if (s.feedbackReport && !reportMap.has(s.id)) {
       reportMap.set(s.id, s.feedbackReport);
     }
   });
-  const validReports = Array.from(reportMap.values());
+
+  // Deduplicate sessions and reconcile completed status consistently
+  const uniqueSessions = Array.from(
+    new Map(sessions.filter(s => s && s.id).map(s => [s.id, s])).values()
+  );
+  const completedSessions = uniqueSessions.filter(
+    s => s.status === 'completed' || Boolean(s.completedAt) || Boolean(s.feedbackReport) || reportMap.has(s.id)
+  );
+  const totalInterviews = completedSessions.length;
+
+  const validReports = Array.from(reportMap.values()).filter(
+    r => typeof r.overallScore === 'number' && Number.isFinite(r.overallScore)
+  );
   const hasEvaluatedScores = validReports.length > 0;
 
   const avgOverallScore = hasEvaluatedScores
@@ -96,6 +121,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
       )
     : null;
   const avgAnswerPacing = avgAnswerTimeSeconds != null ? classifyAnswerTiming(avgAnswerTimeSeconds, true) : null;
+
+  const practiceStreak = calculatePracticeStreak(completedSessions);
+  const scoreImprovement = calculateGenuineImprovement(validReports);
+  const achievements = deriveAuthenticAchievements(completedSessions, validReports, practiceStreak);
+  const practiceJourney = computePracticeJourney(completedSessions, practiceStreak);
 
   const rawRole = candidateProfile?.targetRole || user?.role_target;
   const effectiveRole = (rawRole && !/mpc|entrance\s*examination|jee\s*\/\s*neet/i.test(rawRole)) ? rawRole : 'Software Engineer';
@@ -134,30 +164,31 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
 
   return (
     <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-6 pb-24 overflow-x-hidden transition-colors">
-      {/* 1. Personalized Welcome Card */}
-      <div className="w-full max-w-full p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-white/[0.08] shadow-sm relative overflow-hidden">
+      {/* 1. Personalized Welcome Hero & Primary 1-Tap Action */}
+      <div className="w-full max-w-full p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+        <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 relative z-10 w-full min-w-0">
           <div className="min-w-0 flex-1 w-full max-w-full">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-[#080B11] border border-slate-200 dark:border-white/[0.08] text-xs font-semibold text-slate-800 dark:text-[#F5F7FA] mb-2 sm:mb-2.5 max-w-full truncate">
-              <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-[#C5F36B] shrink-0" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 text-xs font-semibold text-indigo-700 dark:text-indigo-300 mb-2 sm:mb-2.5 max-w-full truncate">
+              <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
               <span className="truncate">{modeLabel}</span>
             </div>
 
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-[#F5F7FA] tracking-tight truncate">
-              Welcome back, {displayName}!
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight truncate">
+              Hey {displayName}, ready for a round?
             </h1>
 
-            <div className="text-xs sm:text-sm text-slate-600 dark:text-[#9AA4B2] mt-2 flex flex-wrap items-center gap-1.5 max-w-full">
+            <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 flex flex-wrap items-center gap-1.5 max-w-full">
               <span className="font-semibold text-slate-800 dark:text-slate-200 shrink-0">Targeting:</span>
               {effectiveRole ? (
-                <span className="inline-block max-w-full break-words text-left px-2.5 py-1 rounded-md bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-[#C5F36B] font-bold text-xs sm:text-sm border border-blue-200 dark:border-blue-900/50 leading-relaxed">
+                <span className="inline-block max-w-full break-words text-left px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold text-xs sm:text-sm border border-indigo-200 dark:border-indigo-500/30 leading-relaxed">
                   {effectiveRole}
                 </span>
               ) : (
                 <button
                   type="button"
                   onClick={() => onNavigate('profile')}
-                  className="text-blue-600 dark:text-[#C5F36B] hover:underline font-bold inline-flex items-center gap-1 touch-manipulation"
+                  className="text-indigo-600 dark:text-indigo-400 hover:underline font-bold inline-flex items-center gap-1 touch-manipulation"
                 >
                   <span>Set Target Role</span>
                   <ArrowRight className="w-3 h-3" />
@@ -165,28 +196,29 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
               )}
             </div>
 
-            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-[#9AA4B2] mt-1.5">
-              Practice under realistic hiring conditions, identify weaknesses, and sharpen answers with instant AI feedback.
+            <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+              Start a quick 5-question round in one tap and get clear, encouraging feedback after you finish.
             </p>
           </div>
 
           {/* Action CTAs (Mobile: Full-Width Stacked, Desktop: Inline Flex) */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0 mt-3 sm:mt-0">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0 mt-2 sm:mt-0">
             <button
               type="button"
               onClick={() => onNavigate('setup')}
-              className="w-full sm:w-auto px-5 py-3 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 min-h-[46px] touch-manipulation text-center"
+              className="w-full sm:w-auto px-5 py-3.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-500/25 hover:shadow-lg transition-all cursor-pointer flex items-center justify-center gap-2 min-h-[48px] touch-manipulation text-center"
             >
               <Video className="w-4 h-4 shrink-0" />
-              <span>New Mock Interview</span>
+              <span>Start Interview</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
 
             <button
               type="button"
               onClick={() => onNavigate('resume')}
-              className="w-full sm:w-auto px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-white dark:bg-[#0B0F19] hover:bg-slate-50 dark:hover:bg-white/[0.04] text-slate-800 dark:text-[#F5F7FA] border border-slate-300 dark:border-white/[0.12] shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2 min-h-[46px] touch-manipulation text-center"
+              className="w-full sm:w-auto px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-[#172036] hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2 min-h-[48px] touch-manipulation text-center"
             >
-              <FileText className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
+              <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
               <span>Scan Resume</span>
             </button>
           </div>
@@ -240,13 +272,21 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
           <button
             type="button"
             onClick={() => onNavigate('interview')}
-            className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-1.5 shrink-0 min-h-[42px] touch-manipulation cursor-pointer"
+            className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center gap-1.5 shrink-0 min-h-[42px] touch-manipulation cursor-pointer"
           >
             <span>Resume Interview</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
+
+      {/* 3b. Gamified Honest Practice Journey, Daily Streak & Milestones */}
+      <PracticeJourneyCard
+        journey={practiceJourney}
+        streak={practiceStreak}
+        improvement={scoreImprovement}
+        achievements={achievements}
+      />
 
       {/* 4. 4-Column Metrics Grid (Mobile 2x2, Desktop 4x1) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 w-full max-w-full">
@@ -453,31 +493,31 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
         </div>
 
         {/* Quick Launch Track */}
-        <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-white/[0.08] shadow-sm flex flex-col justify-between overflow-hidden">
+        <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between overflow-hidden">
           <div>
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/[0.08] mb-3 sm:mb-4">
-              <span className="text-xs font-bold text-slate-900 dark:text-[#F5F7FA] uppercase tracking-wider flex items-center gap-1.5">
-                <Target className="w-4 h-4 text-blue-600 dark:text-[#C5F36B] shrink-0" /> Next Step
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800 mb-3 sm:mb-4">
+              <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+                <Target className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" /> Next Step
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 dark:bg-white/[0.06] text-blue-700 dark:text-[#C5F36B] border border-blue-200 dark:border-white/[0.08] max-w-[140px] truncate">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 max-w-[140px] truncate">
                 {effectiveRole || 'Placement Prep'}
               </span>
             </div>
 
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-[#F5F7FA]">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
               {effectiveRole ? `${effectiveRole} Mock Practice` : 'Core Behavioral & Technical Round'}
             </h3>
-            <p className="text-xs text-slate-600 dark:text-[#9AA4B2] mt-1.5 leading-relaxed">
-              Tailored for {effectiveStream || 'your background'}. Practice real interview questions with instant AI coaching, STAR evaluation, and model answers.
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+              Tailored for {effectiveStream || 'your background'}. Quick 5-question practice with realistic follow-ups and model examples.
             </p>
           </div>
 
           <button
             type="button"
             onClick={() => onNavigate('setup')}
-            className="w-full mt-5 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5 min-h-[44px] touch-manipulation"
+            className="w-full mt-5 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-500/20 transition-all cursor-pointer flex items-center justify-center gap-1.5 min-h-[44px] touch-manipulation"
           >
-            <span>Launch Practice Session</span>
+            <span>Start Practice Session</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -526,7 +566,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
       <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-4 w-full max-w-full overflow-hidden">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-[#F5F7FA]">Recent Interview Sessions</h2>
-          {sessions.length > 0 && (
+          {uniqueSessions.length > 0 && (
             <button
               type="button"
               onClick={() => onNavigate('history')}
@@ -537,7 +577,26 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
           )}
         </div>
 
-        {sessions.length === 0 ? (
+        {syncState.error && (
+          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300 flex items-center justify-between gap-2">
+            <span>Cloud sync notice: showing your locally saved sessions ({syncState.error}).</span>
+            {user?.id && (
+              <button
+                type="button"
+                onClick={() => storage.syncWithCloud(user.id)}
+                className="font-bold underline shrink-0"
+              >
+                Retry
+              </button>
+            )}
+          </div>
+        )}
+
+        {syncState.isSyncing && uniqueSessions.length === 0 ? (
+          <div className="py-8 text-center text-xs text-slate-500 dark:text-[#9AA4B2]">
+            Loading your interview sessions...
+          </div>
+        ) : uniqueSessions.length === 0 ? (
           <div className="py-8 sm:py-10 text-center space-y-3">
             <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-[#080B11] border border-slate-200 dark:border-white/[0.08] flex items-center justify-center text-slate-400 dark:text-[#9AA4B2] mx-auto">
               <Video className="w-6 h-6 text-slate-500 dark:text-[#9AA4B2]" />
@@ -551,7 +610,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
             <button
               type="button"
               onClick={() => onNavigate('setup')}
-              className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm inline-flex items-center gap-1.5 mt-2 min-h-[42px] touch-manipulation cursor-pointer"
+              className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm inline-flex items-center gap-1.5 mt-2 min-h-[42px] touch-manipulation cursor-pointer"
             >
               <span>Start First Mock Interview</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -559,7 +618,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
           </div>
         ) : (
           <div className="space-y-2.5">
-            {sessions.slice(0, 5).map((session) => (
+            {uniqueSessions.slice(0, 5).map((session) => {
+              const linkedReport = session.feedbackReport || reportMap.get(session.id);
+              const isCompleted =
+                session.status === 'completed' || Boolean(session.completedAt) || Boolean(linkedReport);
+              return (
               <div
                 key={session.id}
                 onClick={() => handleOpenReport(session.id)}
@@ -578,7 +641,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
                       <span>•</span>
                       <span>{session.questions.length} questions</span>
                       {(() => {
-                        const sTiming = session.feedbackReport?.timingSummary || buildSessionTimingSummary(session.questions, session.config.timerMode || 'relaxed');
+                        const sTiming = linkedReport?.timingSummary || buildSessionTimingSummary(session.questions, session.config.timerMode || 'relaxed');
                         if (sTiming.answeredTimedCount > 0 && sTiming.averageSeconds != null) {
                           return (
                             <>
@@ -596,20 +659,24 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
                 </div>
 
                 <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-                  {session.feedbackReport ? (
+                  {linkedReport && typeof linkedReport.overallScore === 'number' ? (
                     <span className="px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 dark:bg-[#C5F36B]/15 text-blue-700 dark:text-[#C5F36B] border border-blue-200 dark:border-[#C5F36B]/30">
-                      {session.feedbackReport.overallScore}/100
+                      {linkedReport.overallScore}/100
+                    </span>
+                  ) : isCompleted ? (
+                    <span className="px-2 py-1 rounded-lg text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30">
+                      Completed
                     </span>
                   ) : (
-                    <span className="px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500 dark:text-[#9AA4B2] bg-slate-200/60 dark:bg-white/[0.04]">
-                      Incomplete
+                    <span className="px-2 py-1 rounded-lg text-[11px] font-medium text-slate-600 dark:text-[#9AA4B2] bg-slate-200/70 dark:bg-white/[0.06]">
+                      In Progress
                     </span>
                   )}
 
                   <button
                     type="button"
                     onClick={(e) => handleDeleteSession(session.id, e)}
-                    className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors touch-manipulation min-w-[32px] min-h-[32px] flex items-center justify-center"
+                    className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors touch-manipulation min-w-[32px] min-h-[32px] flex items-center justify-center"
                     title="Delete session"
                     aria-label="Delete session"
                   >
@@ -617,7 +684,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
                   </button>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

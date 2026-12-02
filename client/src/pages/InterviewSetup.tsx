@@ -226,11 +226,12 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
     ? (customValidation.count ?? questionCount)
     : questionCount;
 
-  const handleStartInterview = async () => {
+  const handleStartInterview = async (quickPresetOverrides?: { questionCount?: number }) => {
     stopMicTest();
     setStartError(null);
 
-    if (questionCountMode === 'custom' && !customValidation.valid) {
+    const useQuickCount = quickPresetOverrides?.questionCount;
+    if (!useQuickCount && questionCountMode === 'custom' && !customValidation.valid) {
       setStartError(customValidation.message || `Please enter between ${MIN_CUSTOM_QUESTIONS} and ${MAX_CUSTOM_QUESTIONS} questions.`);
       return;
     }
@@ -241,6 +242,7 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
 
     const effectiveRole = role.trim() || 'Software Engineer';
     const effectiveCompany = company.trim() || 'Top Tech Employer';
+    const finalQuestionCount = useQuickCount || effectiveQuestionCount;
 
     const config: InterviewConfig = {
       role: effectiveRole,
@@ -249,8 +251,8 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
       companyName: effectiveCompany,
       companyCategory: isAcademic ? 'Academic Preparation' : companyCategory,
       difficulty,
-      durationMinutes: Math.max(5, Math.round(effectiveQuestionCount * 2)),
-      questionCount: effectiveQuestionCount,
+      durationMinutes: Math.max(5, Math.round(finalQuestionCount * 2)),
+      questionCount: finalQuestionCount,
       language,
       mode,
       timerMode,
@@ -295,32 +297,80 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
   return (
     <div className="max-w-4xl mx-auto px-3 sm:px-4 py-4 sm:py-8 space-y-4 sm:space-y-6">
       {/* Header (Fully visible & responsive in both light & dark themes) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-slate-200 dark:border-white/[0.08]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 sm:pb-5 border-b border-slate-200 dark:border-slate-800">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#C5F36B]/20 text-emerald-800 dark:text-[#C5F36B] border border-emerald-500/30 dark:border-[#C5F36B]/30 flex items-center gap-1.5">
-              <Sparkles className="w-3 h-3 text-emerald-700 dark:text-[#C5F36B]" />
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 flex items-center gap-1.5">
+              <Sparkles className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
               <span>AI Interview Studio</span>
             </span>
           </div>
-          <h1 className="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-[#F5F7FA] tracking-tight">
-            Configure Your Mock Interview
+          <h1 className="text-xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Ready to Practice?
           </h1>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9AA4B2] mt-0.5 font-medium">
-            Select your target role and company. Practice begins in seconds.
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5 font-medium">
+            Jump right into a 5-question round in one tap, or fine-tune every setting below.
           </p>
         </div>
 
-        <div className="self-start sm:self-auto flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.08] text-xs font-semibold text-slate-700 dark:text-[#9AA4B2]">
+        <div className="self-start sm:self-auto flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
           <span>
-            Allowance: <strong className="text-emerald-700 dark:text-[#C5F36B] font-extrabold">Unlimited Practice</strong>
+            Plan: <strong className="text-emerald-700 dark:text-emerald-400 font-extrabold">Unlimited Practice</strong>
           </span>
         </div>
       </div>
 
+      {/* ONE-TAP QUICK START HERO CARD */}
+      <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-indigo-600/10 via-white to-violet-600/10 dark:from-indigo-500/15 dark:via-[#0F172A] dark:to-violet-500/10 border border-indigo-200 dark:border-indigo-500/30 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="space-y-1.5 min-w-0">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+            One-Tap Start
+          </div>
+          <h2 className="text-base sm:text-xl font-extrabold text-slate-900 dark:text-white">
+            Start {DEFAULT_QUESTION_COUNT}-Question Round for {role.trim() || 'Software Engineer'}
+          </h2>
+          <p className="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-1.5">
+            <span>{company.trim() || 'Top Tech Employer'}</span>
+            <span>•</span>
+            <span className="capitalize">{roundFocus} round</span>
+            <span>•</span>
+            <span>{mode === 'voice_only' ? 'Voice' : 'Text'}</span>
+            <span>•</span>
+            <span>{timerMode === 'pressure' ? 'Pressure timer' : 'Relaxed timer'}</span>
+          </p>
+        </div>
+
+        <button
+          type="button"
+          disabled={isStartingSession}
+          onClick={() => handleStartInterview({ questionCount: DEFAULT_QUESTION_COUNT })}
+          className="w-full md:w-auto px-6 py-3.5 min-h-[50px] rounded-xl sm:rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-500/30 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer touch-manipulation shrink-0"
+        >
+          {isStartingSession ? (
+            <>
+              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              <span>Starting Session...</span>
+            </>
+          ) : (
+            <>
+              <span>Start 5-Question Interview</span>
+              <ArrowRight className="w-4 h-4" />
+            </>
+          )}
+        </button>
+      </div>
+
+      <div className="flex items-center gap-3 pt-1">
+        <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Customize Your Setup (Optional)
+        </span>
+        <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+      </div>
+
       {/* CARD 1: ROLE & COMPANY (Primary Target) */}
-      <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-4 sm:space-y-5">
+      <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 sm:space-y-5">
         {/* Target Role */}
         <div className="space-y-2.5">
           <div className="flex items-center justify-between flex-wrap gap-1">
@@ -823,7 +873,7 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
                 </span>
               </div>
               <p className="text-[11px] text-slate-600 dark:text-[#9AA4B2] leading-snug">
-                Shows a live count-up timer. Turns orange after 2:00 as a gentle pacing cue, without cutting you off.
+                Circular countdown ring for each question. Turns orange in the final 2 minutes, and never cuts you off.
               </p>
             </button>
           </div>
@@ -898,15 +948,15 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
       )}
 
       {/* LAUNCH ACTION BAR (Sticky & full-width on mobile) */}
-      <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.08] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 shadow-xl">
+      <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 shadow-xl">
         <div className="min-w-0">
-          <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-[#9AA4B2] font-bold">
-            Session Configuration
+          <div className="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-bold">
+            Custom Session Ready
           </div>
           <div className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mt-0.5 truncate">
             {company} • {role}
           </div>
-          <div className="text-xs text-slate-600 dark:text-[#9AA4B2] mt-0.5 flex flex-wrap items-center gap-1.5 sm:gap-2 font-medium">
+          <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 flex flex-wrap items-center gap-1.5 sm:gap-2 font-medium">
             <span className="capitalize">{roundFocus} Round</span>
             <span>•</span>
             <span>{mode === 'voice_only' ? 'Voice Mode' : 'Text Mode'}</span>
@@ -922,12 +972,12 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
         <button
           type="button"
           disabled={isStartingSession || (questionCountMode === 'custom' && !customValidation.valid)}
-          onClick={handleStartInterview}
-          className="w-full sm:w-auto px-8 py-3.5 min-h-[48px] rounded-xl sm:rounded-2xl bg-[#C5F36B] hover:bg-[#b5e65b] text-[#080B11] font-extrabold text-sm sm:text-base shadow-lg shadow-[#C5F36B]/20 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer touch-manipulation"
+          onClick={() => handleStartInterview()}
+          className="w-full sm:w-auto px-8 py-3.5 min-h-[48px] rounded-xl sm:rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-indigo-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer touch-manipulation"
         >
           {isStartingSession ? (
             <>
-              <div className="w-4 h-4 border-2 border-[#080B11] border-t-transparent rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
               <span>Preparing AI Interviewer...</span>
             </>
           ) : (

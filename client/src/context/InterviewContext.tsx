@@ -728,14 +728,18 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
       const completedSession: InterviewSession = {
         ...session,
+        questions: mergedQuestionsEvaluated,
         status: 'completed',
         completedAt: new Date().toISOString(),
         elapsedSeconds,
         feedbackReport: report
       };
 
-      storage.saveSession(completedSession, user?.id);
-      storage.saveReport(report, user?.id);
+      // Await persistence BEFORE resolving/navigating so Dashboard & Supabase never see stale in_progress rows
+      await Promise.all([
+        storage.saveSession(completedSession, user?.id),
+        storage.saveReport(report, user?.id)
+      ]);
       setActiveSession(completedSession);
       setActiveReport(report);
 
@@ -746,12 +750,6 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         durationSeconds: elapsedSeconds,
         source: report.source || 'ai'
       });
-
-      // Quota is atomically incremented on session start by serverless /api/ai/questions
-      // Sync cloud state on completion to maintain PostgreSQL profile consistency
-      if (user?.id) {
-        storage.syncWithCloud(user.id);
-      }
 
       // Trigger celebratory confetti only if candidate actually answered questions and scored > 0
       if (report && typeof report.overallScore === 'number' && report.overallScore > 0) {
@@ -777,9 +775,15 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const loadReport = (reportId: string) => {
     const reports = storage.getReports(user?.id);
-    const found = reports.find(r => r.id === reportId || r.sessionId === reportId);
-    if (found) {
-      setActiveReport(found);
+    const foundFromReports = reports.find(r => r.id === reportId || r.sessionId === reportId);
+    if (foundFromReports) {
+      setActiveReport(foundFromReports);
+      return;
+    }
+    const sessions = storage.getSessions(user?.id);
+    const foundFromSession = sessions.find(s => s.id === reportId || s.feedbackReport?.id === reportId)?.feedbackReport;
+    if (foundFromSession) {
+      setActiveReport(foundFromSession);
     }
   };
 

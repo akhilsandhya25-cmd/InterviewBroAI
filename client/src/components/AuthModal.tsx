@@ -446,7 +446,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 {mode === 'signup_success' && 'Account Created!'}
                 {mode === 'verify_email_notice' && 'Verify Your Email'}
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-white/[0.06] text-[#C5F36B] border border-white/[0.08] font-bold">
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-400/30 font-bold">
                 STUDIO
               </span>
             </h2>
@@ -470,7 +470,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               onClick={() => handleSwitchMode('login')}
               className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all ${
                 mode === 'login'
-                  ? 'bg-[#C5F36B] text-[#080B11] shadow-sm'
+                  ? 'bg-indigo-600 text-white shadow-sm'
                   : 'text-[#9AA4B2] hover:text-[#F5F7FA]'
               }`}
             >
@@ -481,7 +481,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               onClick={() => handleSwitchMode('signup')}
               className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all ${
                 mode === 'signup'
-                  ? 'bg-[#C5F36B] text-[#080B11] shadow-sm'
+                  ? 'bg-indigo-600 text-white shadow-sm'
                   : 'text-[#9AA4B2] hover:text-[#F5F7FA]'
               }`}
             >
@@ -551,7 +551,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   handleSwitchMode('login');
                   setSuccessMsg('Once you have clicked the link in your email, please sign in below.');
                 }}
-                className="w-full py-3 rounded-xl font-bold text-xs bg-[#C5F36B] hover:bg-[#b5e858] text-[#080B11] flex items-center justify-center gap-2 shadow-lg shadow-[#C5F36B]/15 transition-all"
+                className="w-full py-3 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/25 transition-all"
               >
                 <span>Return to Sign In</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -752,11 +752,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 type="button"
                 disabled={loading || googleLoading}
                 onClick={handleGoogleSignIn}
-                className="w-full py-2.5 px-4 rounded-xl font-medium text-xs bg-[#0F141C] hover:bg-[#161D28] text-[#F5F7FA] border border-white/[0.12] hover:border-white/[0.24] flex items-center justify-center gap-2.5 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed group"
+                className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs bg-[#182132] hover:bg-[#223049] text-white border border-white/25 hover:border-white/40 flex items-center justify-center gap-2.5 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed group"
               >
                 {googleLoading ? (
                   <span className="flex items-center gap-2">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#C5F36B]" />
+                    <Loader2 className="w-4 h-4 animate-spin text-indigo-400" />
                     <span>Connecting to Google...</span>
                   </span>
                 ) : (
@@ -784,11 +784,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 )}
               </button>
 
-              <div className="relative flex items-center justify-center my-4">
-                <div className="border-t border-white/[0.08] w-full"></div>
-                <span className="bg-[#0C1017] px-3 text-[10px] font-semibold text-slate-500 uppercase tracking-wider relative">
-                  or continue with email
-                </span>
+              <div className="relative my-4">
+                <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                  <div className="w-full border-t border-white/[0.12]"></div>
+                </div>
+                <div className="relative flex justify-center">
+                  <span className="bg-[#121826] px-3 text-[10px] font-semibold text-slate-300 uppercase tracking-wider">
+                    or continue with email
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -806,7 +810,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Aditya Sharma"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-[#C5F36B] focus:ring-1 focus:ring-[#C5F36B]"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0B1120] border border-white/[0.1] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
               </div>
@@ -824,7 +828,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@college.edu or gmail"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-[#C5F36B] focus:ring-1 focus:ring-[#C5F36B]"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0B1120] border border-white/[0.1] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
             </div>
@@ -838,7 +842,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <button
                     type="button"
                     onClick={() => handleSwitchMode('forgot_password')}
-                    className="text-[11px] text-[#C5F36B] hover:underline font-medium"
+                    className="text-[11px] text-indigo-400 hover:underline font-medium"
                   >
                     Forgot password?
                   </button>
@@ -852,7 +856,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-[#C5F36B] focus:ring-1 focus:ring-[#C5F36B]"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#0B1120] border border-white/[0.1] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                 />
                 <button
                   type="button"
@@ -878,7 +882,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter your password"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-[#C5F36B] focus:ring-1 focus:ring-[#C5F36B]"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0B1120] border border-white/[0.1] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                   />
                 </div>
               </div>
@@ -891,7 +895,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     type="checkbox"
                     checked={termsAccepted}
                     onChange={(e) => setTermsAccepted(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 rounded bg-[#080B11] border border-white/[0.12] accent-[#C5F36B] shrink-0 cursor-pointer"
+                    className="mt-0.5 w-4 h-4 rounded bg-[#0B1120] border border-white/[0.12] accent-indigo-500 shrink-0 cursor-pointer"
                   />
                   <span className="text-[11px] leading-relaxed text-[#9AA4B2]">
                     I agree to the{' '}
@@ -905,7 +909,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           onNavigate('legal:terms');
                         }
                       }}
-                      className="text-[#C5F36B] hover:underline font-semibold inline"
+                      className="text-indigo-400 hover:underline font-semibold inline"
                     >
                       Terms of Service
                     </button>{' '}
@@ -920,7 +924,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           onNavigate('legal:privacy');
                         }
                       }}
-                      className="text-[#C5F36B] hover:underline font-semibold inline"
+                      className="text-indigo-400 hover:underline font-semibold inline"
                     >
                       Privacy Policy
                     </button>
@@ -933,7 +937,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl font-bold text-xs bg-[#C5F36B] hover:bg-[#b5e858] text-[#080B11] flex items-center justify-center gap-2 mt-3 shadow-lg shadow-[#C5F36B]/15 transition-all disabled:opacity-50"
+              className="w-full py-3 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center gap-2 mt-3 shadow-lg shadow-indigo-500/25 transition-all disabled:opacity-50"
             >
               {loading ? (
                 <span className="flex items-center gap-2">
@@ -966,7 +970,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="your-email@example.com"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-[#C5F36B] focus:ring-1 focus:ring-[#C5F36B]"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0B1120] border border-white/[0.1] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
             </div>
@@ -974,7 +978,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl font-bold text-xs bg-[#C5F36B] hover:bg-[#b5e858] text-[#080B11] flex items-center justify-center gap-2 mt-2 shadow-lg shadow-[#C5F36B]/15 transition-all disabled:opacity-50"
+              className="w-full py-3 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center gap-2 mt-2 shadow-lg shadow-indigo-500/25 transition-all disabled:opacity-50"
             >
               {loading ? (
                 <span className="flex items-center gap-2">
@@ -1003,7 +1007,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <form onSubmit={handleConfirmReset} className="space-y-4">
             <div className="p-3 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs space-y-1">
               <div className="flex items-center gap-1.5 font-semibold text-[#F5F7FA]">
-                <Info className="w-3.5 h-3.5 text-[#C5F36B]" />
+                <Info className="w-3.5 h-3.5 text-indigo-400" />
                 <span>Verification Code Sent</span>
               </div>
               <p className="text-[11px] text-[#9AA4B2]">
@@ -1028,7 +1032,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={resetCode}
                   onChange={(e) => setResetCode(e.target.value.toUpperCase())}
                   placeholder="e.g. 849201"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-[#C5F36B] focus:ring-1 focus:ring-[#C5F36B] tracking-widest font-mono"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 tracking-widest font-mono"
                 />
               </div>
             </div>
@@ -1045,7 +1049,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="At least 6 characters"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-[#C5F36B] focus:ring-1 focus:ring-[#C5F36B]"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                 />
                 <button
                   type="button"
@@ -1070,7 +1074,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={confirmNewPassword}
                   onChange={(e) => setConfirmNewPassword(e.target.value)}
                   placeholder="Re-enter new password"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-[#C5F36B] focus:ring-1 focus:ring-[#C5F36B]"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0B1120] border border-white/[0.1] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
             </div>
@@ -1078,7 +1082,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl font-bold text-xs bg-[#C5F36B] hover:bg-[#b5e858] text-[#080B11] flex items-center justify-center gap-2 mt-2 shadow-lg shadow-[#C5F36B]/15 transition-all disabled:opacity-50"
+              className="w-full py-3 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center gap-2 mt-2 shadow-lg shadow-indigo-500/25 transition-all disabled:opacity-50"
             >
               {loading ? (
                 <span className="flex items-center gap-2">
@@ -1107,7 +1111,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <form onSubmit={handleUpdatePassword} className="space-y-4">
             <div className="p-3 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs space-y-1">
               <div className="flex items-center gap-1.5 font-semibold text-[#F5F7FA]">
-                <Sparkles className="w-3.5 h-3.5 text-[#C5F36B]" />
+                <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
                 <span>Verified Recovery Session</span>
               </div>
               <p className="text-[11px] text-[#9AA4B2]">
@@ -1127,7 +1131,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="At least 6 characters"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-[#C5F36B] focus:ring-1 focus:ring-[#C5F36B]"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                 />
                 <button
                   type="button"
@@ -1152,7 +1156,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   value={confirmNewPassword}
                   onChange={(e) => setConfirmNewPassword(e.target.value)}
                   placeholder="Re-enter new password"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-[#C5F36B] focus:ring-1 focus:ring-[#C5F36B]"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0B1120] border border-white/[0.1] text-xs text-[#F5F7FA] placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
             </div>
@@ -1160,7 +1164,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl font-bold text-xs bg-[#C5F36B] hover:bg-[#b5e858] text-[#080B11] flex items-center justify-center gap-2 mt-2 shadow-lg shadow-[#C5F36B]/15 transition-all disabled:opacity-50"
+              className="w-full py-3 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center gap-2 mt-2 shadow-lg shadow-indigo-500/25 transition-all disabled:opacity-50"
             >
               {loading ? (
                 <span className="flex items-center gap-2">

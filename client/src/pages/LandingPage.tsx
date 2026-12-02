@@ -44,60 +44,60 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
   ];
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#070B14] text-slate-900 dark:text-slate-100 flex flex-col">
       {/* 1. Hero Section */}
-      <section className="relative pt-16 pb-20 md:pt-24 md:pb-28 border-b border-slate-200 dark:border-slate-800 bg-gradient-to-b from-blue-50/40 via-white to-white dark:from-blue-950/20 dark:via-slate-950 dark:to-slate-950 overflow-hidden">
+      <section className="relative pt-14 pb-16 md:pt-24 md:pb-28 border-b border-slate-200 dark:border-slate-800/80 bg-gradient-to-b from-indigo-50/50 via-white to-white dark:from-indigo-950/30 dark:via-[#070B14] dark:to-[#070B14] overflow-hidden">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
           {/* Readiness Mode Micro-Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-xs font-semibold text-blue-700 dark:text-blue-300 mb-6 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 text-xs font-semibold text-indigo-700 dark:text-indigo-300 mb-6 shadow-xs">
+            <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
             <span>Built for Campus Placements & Off-Campus Hiring</span>
           </div>
 
           {/* Main Headline */}
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-slate-950 dark:text-white mb-5 leading-[1.12]">
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-slate-950 dark:text-white mb-5 leading-[1.1]">
             Practice Smarter. <br />
-            <span className="text-blue-700 dark:text-blue-400">Interview Better.</span>
+            <span className="bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-400 bg-clip-text text-transparent">Interview Better.</span>
           </h1>
 
           <p className="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed mb-8">
-            The voice-first AI interview platform designed for Indian college students and fresh graduates. Practice role-specific rounds with adaptive follow-ups and objective STAR rubric evaluations.
+            The voice-first AI interview platform designed for college students and fresh graduates. Practice role-specific rounds with adaptive follow-ups and clear, encouraging feedback.
           </p>
 
           {/* Primary Action Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 max-w-md mx-auto mb-10">
             <button
               onClick={onStartPracticing}
-              className="w-full sm:w-auto btn-primary text-sm py-3 px-6 shadow-lg shadow-red-500/20"
+              className="w-full sm:w-auto btn-primary text-sm py-3.5 px-6 shadow-lg shadow-indigo-500/25"
             >
               <span>Start Free Interview</span>
               <ArrowRight className="w-4 h-4" />
             </button>
             <button
               onClick={() => onNavigate('resume')}
-              className="w-full sm:w-auto btn-secondary text-sm py-3 px-6 text-slate-800 dark:text-slate-200 hover:text-blue-700 dark:hover:text-blue-300"
+              className="w-full sm:w-auto btn-secondary text-sm py-3.5 px-6 text-slate-800 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-indigo-300"
             >
-              <FileText className="w-4 h-4 text-blue-600" />
+              <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               <span>Analyze Resume ATS</span>
             </button>
           </div>
 
           {/* Key Assurance Points */}
-          <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-xs font-medium text-slate-600 dark:text-slate-400">
+          <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-8 text-xs font-medium text-slate-600 dark:text-slate-400">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-blue-600" />
+              <CheckCircle2 className="w-4 h-4 text-indigo-500" />
               <span>5 Free Full Sessions</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-blue-600" />
+              <CheckCircle2 className="w-4 h-4 text-indigo-500" />
               <span>In-Browser Speech & Video</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-blue-600" />
+              <CheckCircle2 className="w-4 h-4 text-indigo-500" />
               <span>STAR Rubric Feedback</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-blue-600" />
+              <CheckCircle2 className="w-4 h-4 text-indigo-500" />
               <span>No Credit Card Required</span>
             </div>
           </div>

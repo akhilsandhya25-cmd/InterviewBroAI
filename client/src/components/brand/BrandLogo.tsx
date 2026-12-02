@@ -21,9 +21,9 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const iconSize = size === 'sm' ? 'sm' : size === 'md' ? 'md' : size === 'lg' ? 'lg' : 'xl';
 
   const titleSize = size === 'sm' 
-    ? 'text-xs xs:text-sm sm:text-base' 
+    ? 'text-[11px] xs:text-xs sm:text-base' 
     : size === 'md' 
-    ? 'text-xs xs:text-sm sm:text-base md:text-lg' 
+    ? 'text-[11px] xs:text-xs sm:text-base md:text-lg' 
     : size === 'lg'
     ? 'text-xl sm:text-2xl'
     : 'text-2xl sm:text-3xl';
@@ -61,7 +61,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         
         <div className="mt-3 flex flex-col items-center">
           <span className={`font-black tracking-tight uppercase text-[#0A2540] dark:text-white ${titleSize} transition-colors`}>
-            INTERVIEW <span className="text-[#DC2626]">BRO</span> AI
+            INTERVIEW <span className="text-indigo-600 dark:text-indigo-400">BRO</span> AI
           </span>
           {showTagline && (
             <p className="text-[10px] text-slate-500 dark:text-slate-400 tracking-wider uppercase font-semibold mt-1">
@@ -83,9 +83,9 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       <div className="flex flex-col min-w-0">
         <div className="flex items-center gap-1 sm:gap-1.5 leading-none">
           <span className={`font-black tracking-tight text-[#0A2540] dark:text-white uppercase ${titleSize} transition-colors whitespace-nowrap`}>
-            INTERVIEW<span className="text-[#DC2626] ml-0.5 sm:ml-1">BRO</span>
+            INTERVIEW<span className="text-indigo-600 dark:text-indigo-400 ml-0.5 sm:ml-1">BRO</span>
           </span>
-          <span className={`font-extrabold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 rounded-md shadow-sm shrink-0 ${badgeSize}`}>
+          <span className={`font-extrabold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 rounded-md shadow-sm shrink-0 ${badgeSize}`}>
             AI
           </span>
         </div>

@@ -33,6 +33,7 @@ import { useInterview } from '../context/InterviewContext';
 import { useAuth } from '../context/AuthContext';
 import { checkInterviewEligibility } from '../services/interviewEligibility';
 import { createSpeechRecognition, tts } from '../services/speech';
+import { CircularTimer } from '../components/CircularTimer';
 import { AudioVisualizer } from '../components/AudioVisualizer';
 import { VoiceInterviewerOrb, OrbState } from '../components/VoiceInterviewerOrb';
 import { BrandIcon } from '../components/brand/BrandIcon';
@@ -661,7 +662,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
             <button
               type="button"
               onClick={handleExit}
-              className="w-full sm:w-auto px-5 py-3 rounded-xl font-semibold text-xs bg-slate-100 hover:bg-slate-200 text-slate-300 transition-colors"
+              className="w-full sm:w-auto px-5 py-3 rounded-xl font-semibold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 transition-colors"
             >
               Back to Setup
             </button>
@@ -1038,21 +1039,21 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
       )}
 
       {/* Top Header Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 p-2.5 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-md w-full">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 p-2.5 sm:p-3.5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200/90 dark:border-slate-800 shadow-md w-full">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <BrandIcon size="sm" glow={false} />
           <div className="min-w-0">
-            <h2 className="text-xs font-bold text-slate-900 truncate">
+            <h2 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
               {activeSession.config.companyName} • {activeSession.config.role}
             </h2>
-            <div className="text-[10px] sm:text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span className="capitalize">{activeSession.config.interviewType} Round</span>
               <span>•</span>
               <span className="capitalize">{isTextOnly ? 'Text' : isVoiceOnly ? 'Voice' : 'Video'}</span>
               <span>•</span>
               <span className="capitalize">{activeSession.config.difficulty}</span>
               {currentQuestion.isFollowUp && (
-                <span className="px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold text-[9px] sm:text-[10px]">
+                <span className="px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-semibold text-[9px] sm:text-[10px]">
                   Follow-Up
                 </span>
               )}
@@ -1063,35 +1064,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
         {/* Center: Question Progress & Mode-Aware Timer */}
         <div className="flex items-center justify-between sm:justify-center gap-2.5 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-200/70 dark:border-slate-800">
           {isPressureMode ? (
-            <div
-              data-testid="question-timer"
-              className={`px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl border flex items-center gap-1.5 sm:gap-2 text-xs font-mono transition-colors ${
-                isOverPressureThreshold
-                  ? 'bg-orange-500/15 border-orange-500/50 text-orange-700 dark:text-orange-300'
-                  : 'bg-slate-50 dark:bg-slate-800 border-slate-200/90 dark:border-slate-700 text-slate-900 dark:text-white'
-              }`}
-              title={
-                isOverPressureThreshold
-                  ? 'Over 2:00 — gentle pacing reminder (you will not be cut off)'
-                  : 'Per-question timer (aim for about 1:30)'
-              }
-            >
-              <Clock
-                className={`w-3.5 h-3.5 ${
-                  isPaused
-                    ? 'text-amber-400'
-                    : isOverPressureThreshold
-                    ? 'text-orange-500'
-                    : 'text-blue-600 dark:text-[#C5F36B]'
-                }`}
-              />
-              <span className="font-bold">{formatTimeMMSS(questionElapsedSeconds)}</span>
-              {isOverPressureThreshold && !isPaused && (
-                <span className="text-[10px] font-sans font-semibold text-orange-600 dark:text-orange-300 hidden sm:inline">
-                  • Over 2:00
-                </span>
-              )}
-            </div>
+            <CircularTimer elapsedSeconds={questionElapsedSeconds} compact />
           ) : (
             <div
               data-testid="relaxed-mode-badge"
@@ -1136,10 +1109,10 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
 
           <button
             onClick={togglePause}
-            className={`p-1.5 sm:p-2 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors ${
+            className={`p-1.5 sm:p-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
               isPaused 
-                ? 'bg-amber-500/20 border-amber-500/40 text-amber-300' 
-                : 'bg-slate-100 hover:bg-slate-200 border-slate-200/90 text-slate-300 hover:text-white'
+                ? 'bg-amber-500/20 border-amber-500/50 text-amber-800 dark:text-amber-300' 
+                : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:text-slate-950 dark:hover:text-white'
             }`}
             title={isPaused ? 'Resume Interview' : 'Pause Interview'}
           >
@@ -1150,7 +1123,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
           <button
             onClick={handleFinishEarly}
             disabled={isSubmitting || isEvaluating}
-            className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-300 hover:text-rose-200 text-xs font-semibold transition-colors disabled:opacity-50 whitespace-nowrap"
+            className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-rose-600/15 dark:bg-rose-600/25 hover:bg-rose-600/25 dark:hover:bg-rose-600/35 border border-rose-500/40 text-rose-700 dark:text-rose-200 hover:text-rose-900 dark:hover:text-white text-xs font-semibold transition-colors disabled:opacity-50 whitespace-nowrap"
           >
             <span className="inline sm:hidden">End</span>
             <span className="hidden sm:inline">{isSubmitting ? 'Ending...' : 'End & Report'}</span>
@@ -1203,7 +1176,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
                 <button
                   type="button"
                   onClick={handleToggleQuestionAudio}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-200 border border-slate-200/90 transition-colors"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 transition-colors"
                 >
                   {isSpeakingQuestion ? 'Stop Audio' : 'Play Question Aloud'}
                 </button>
@@ -1261,25 +1234,25 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
               </div>
 
               {/* Voice Actions Toolbar */}
-              <div className="pt-2 border-t border-slate-200/90 flex flex-wrap items-center justify-center gap-2">
+              <div className="pt-3 border-t border-slate-200/90 dark:border-slate-800 flex flex-wrap items-center justify-center gap-2.5">
                 <button
                   type="button"
                   onClick={isListening ? stopSpeechCapture : startSpeechCapture}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-md ${
+                  className={`flex-1 sm:flex-none min-h-[48px] px-5 py-3 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 shadow-md touch-manipulation ${
                     isListening
                       ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-rose-600/30'
-                      : 'bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/15'
+                      : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-500/25'
                   }`}
                 >
-                  <Mic className="w-3.5 h-3.5" />
-                  <span>{isListening ? 'Done Speaking (Pause Mic)' : 'Start Speaking Answer'}</span>
+                  <Mic className="w-4 h-4 shrink-0" />
+                  <span>{isListening ? 'Done Speaking (Pause Mic)' : 'Tap to Speak Answer'}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={toggleMic}
-                  className={`p-2 rounded-xl border text-xs font-semibold transition-colors ${
-                    isMicOn ? 'bg-slate-100 hover:bg-slate-200 text-slate-200 border-slate-200/90' : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                  className={`min-h-[48px] min-w-[48px] p-3 rounded-xl border text-xs font-semibold transition-colors flex items-center justify-center touch-manipulation ${
+                    isMicOn ? 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700' : 'bg-rose-500/20 text-rose-700 dark:text-rose-200 border-rose-500/40'
                   }`}
                   title={isMicOn ? 'Mute microphone' : 'Unmute microphone'}
                 >
@@ -1416,8 +1389,8 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
                 onClick={handleToggleQuestionAudio}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
                   isSpeakingQuestion
-                    ? 'bg-rose-600/20 text-rose-300 border-rose-500/40'
-                    : 'bg-slate-100 hover:bg-slate-200 text-slate-200 border-slate-200/90'
+                    ? 'bg-rose-600/20 text-rose-700 dark:text-rose-200 border-rose-500/40'
+                    : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border-slate-300 dark:border-slate-700'
                 }`}
                 title="Replay spoken question"
               >
@@ -1474,35 +1447,35 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
               </div>
             ) : null}
 
-            <p className="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">
+            <p className="text-base sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed">
               {currentQuestion.questionText}
             </p>
 
             {currentQuestion.contextOrHints && (
-              <div className="pt-2 text-xs text-slate-500 flex items-start gap-1.5 border-t border-slate-200/70 dark:border-slate-800">
-                <span className="text-slate-500 uppercase font-semibold text-[10px]">Context / Key Competencies:</span>
+              <div className="pt-2 text-xs text-slate-600 dark:text-slate-400 flex items-start gap-1.5 border-t border-slate-200/70 dark:border-slate-800">
+                <span className="text-slate-500 dark:text-slate-400 uppercase font-semibold text-[10px]">Context / Key Competencies:</span>
                 <span>{currentQuestion.contextOrHints}</span>
               </div>
             )}
           </div>
 
           {/* Response Panel */}
-          <div className="p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 space-y-3 sm:space-y-4 w-full">
+          <div className="p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200/90 dark:border-slate-800 space-y-3 sm:space-y-4 w-full">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div>
-                <label className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                  <span>Candidate Response</span>
+                <label className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <span>Your Answer</span>
                   <span className={`text-[10px] font-semibold px-2 py-0.5 rounded border ${
                     isTextOnly
-                      ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
                       : isVoiceOnly
-                      ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                      : 'bg-slate-100 text-slate-300 border-slate-200/90'
+                      ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700'
                   }`}>
                     {isTextOnly ? 'Text Mode (Typing Only)' : isVoiceOnly ? 'Voice Mandatory' : 'Voice / Text Hybrid'}
                   </span>
                 </label>
-                <div className="text-[11px] text-slate-500 mt-0.5">
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                   {isTextOnly 
                     ? 'Type your structured response. Press Ctrl+Enter when ready to submit.'
                     : isVoiceOnly 
@@ -1516,14 +1489,14 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
                 <button
                   type="button"
                   onClick={isListening ? stopSpeechCapture : startSpeechCapture}
-                  className={`w-full sm:w-auto flex items-center justify-center gap-2 px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-bold transition-all shadow-md shrink-0 ${
+                  className={`w-full sm:w-auto min-h-[46px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-md shrink-0 touch-manipulation ${
                     isListening
                       ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-rose-600/30 animate-pulse'
-                      : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-emerald-600/20'
+                      : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-500/25'
                   }`}
                 >
-                  <Mic className="w-3.5 h-3.5" />
-                  <span>{isListening ? 'Done Speaking' : 'Start Speaking'}</span>
+                  <Mic className="w-4 h-4" />
+                  <span>{isListening ? 'Done Speaking' : 'Tap to Speak'}</span>
                 </button>
               )}
             </div>
@@ -1619,7 +1592,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
                     setCandidateTypedText(e.target.value);
                   }}
                   placeholder="Speak via microphone or type your technical answer here..."
-                  className="w-full p-4 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-violet-500 leading-relaxed"
+                  className="w-full p-4 rounded-xl bg-white dark:bg-[#0B1120] border border-slate-200 dark:border-slate-700 text-base sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-indigo-500 leading-relaxed"
                 />
                 {interimText && (
                   <div className="text-xs text-violet-400 italic px-2">
@@ -1700,7 +1673,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
                   type="button"
                   disabled={isEvaluating || isSubmitting}
                   onClick={handleSubmit}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-bold text-xs bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-blue-500/15 transition-transform active:scale-[0.98]"
+                  className="w-full sm:w-auto px-5 py-3 min-h-[46px] rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-indigo-500/25 transition-transform active:scale-[0.98] touch-manipulation"
                   title="Submit your answer for evaluation (Ctrl+Enter)"
                 >
                   {isEvaluating || isSubmitting ? (
@@ -1710,7 +1683,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
                     </>
                   ) : (
                     <>
-                      <Send className="w-3.5 h-3.5" />
+                      <Send className="w-4 h-4" />
                       <span>{isVoiceOnly ? 'Submit Spoken Answer' : 'Submit Answer'}</span>
                       <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] font-mono bg-black/20 border border-black/20 rounded text-white font-bold ml-1">
                         Ctrl+↵
@@ -1725,7 +1698,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
                     type="button"
                     disabled={isEvaluating || isSubmitting}
                     onClick={requestFollowUp}
-                    className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl font-medium text-xs bg-slate-100 hover:bg-slate-200 border border-slate-200/90 text-slate-900 transition-colors flex items-center justify-center gap-1.5"
+                    className="w-full sm:w-auto px-3.5 py-2.5 min-h-[44px] rounded-xl font-semibold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/90 dark:border-slate-700 text-slate-900 dark:text-slate-100 transition-colors flex items-center justify-center gap-1.5 touch-manipulation"
                     title="Explore deeper with a realistic follow-up question"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-amber-400" />
@@ -1735,15 +1708,15 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
               </div>
             </div>
 
-            {/* Navigation Arrows */}
-            <div className="flex items-center justify-between pt-2">
+            {/* Sticky Thumb-Reach Navigation Bar on Mobile */}
+            <div className="sticky bottom-2 sm:static z-20 p-2 sm:p-0 rounded-2xl sm:rounded-none bg-white/95 dark:bg-[#0B1120]/95 sm:bg-transparent sm:dark:bg-transparent backdrop-blur-md sm:backdrop-blur-none border border-slate-200 dark:border-slate-800 sm:border-0 shadow-lg sm:shadow-none flex items-center justify-between gap-2 pt-2">
               <button
                 type="button"
                 onClick={previousQuestion}
                 disabled={currentQuestionIndex === 0}
-                className="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200/90 text-slate-300 disabled:opacity-30 disabled:cursor-not-allowed hover:text-white text-xs flex items-center gap-1"
+                className="px-3.5 py-2.5 min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold flex items-center gap-1 touch-manipulation"
               >
-                <ChevronLeft className="w-3.5 h-3.5" />
+                <ChevronLeft className="w-4 h-4" />
                 <span>Previous</span>
               </button>
 
@@ -1752,17 +1725,17 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
                   type="button"
                   onClick={handleNextQuestion}
                   disabled={isSubmitting || isEvaluating}
-                  className="px-4 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200/90 text-white text-xs font-semibold flex items-center gap-1 disabled:opacity-50"
+                  className="flex-1 sm:flex-none px-5 py-2.5 min-h-[44px] rounded-xl bg-indigo-600 hover:bg-indigo-500 sm:bg-slate-100 sm:dark:bg-slate-800 sm:hover:bg-slate-200 sm:dark:hover:bg-slate-700 sm:border sm:border-slate-300 sm:dark:border-slate-700 text-white sm:text-slate-900 sm:dark:text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1 disabled:opacity-50 touch-manipulation"
                 >
                   <span>Next Question</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
+                  <ChevronRight className="w-4 h-4" />
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={handleFinishEarly}
                   disabled={isSubmitting || isEvaluating}
-                  className="px-4 py-1.5 rounded-lg font-bold text-xs bg-blue-600 hover:bg-blue-700 text-white transition-colors shadow-md shadow-blue-500/10 disabled:opacity-50"
+                  className="flex-1 sm:flex-none px-5 py-2.5 min-h-[44px] rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-500 text-white transition-colors shadow-md shadow-indigo-500/25 disabled:opacity-50 touch-manipulation"
                 >
                   {isSubmitting ? 'Finalizing...' : 'Finish Interview'}
                 </button>
@@ -1772,9 +1745,9 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
 
           {/* Answer Recorded Confirmation Banner (No intermediate report; full report given on completion) */}
           {currentQuestion.candidateAnswer && (
-            <div className="p-4 rounded-xl bg-white/[0.04] border border-slate-200/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-300">
+            <div className="p-4 rounded-xl bg-emerald-50/70 dark:bg-white/[0.04] border border-emerald-200 dark:border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-800 dark:text-slate-200">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>
                   Response recorded for Question {currentQuestionIndex + 1} of {totalQuestions}. Performance scores and full debrief will be provided in your <strong>Final Performance Report</strong> at the end of the session.
                 </span>
@@ -1783,7 +1756,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
                 <button
                   type="button"
                   onClick={nextQuestion}
-                  className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white/[0.08] hover:bg-white/[0.14] text-white flex items-center gap-1.5 shrink-0 transition-colors"
+                  className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shrink-0 transition-colors"
                 >
                   <span>Next Question</span>
                   <ChevronRight className="w-3.5 h-3.5" />

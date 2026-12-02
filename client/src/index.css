@@ -20,12 +20,12 @@
     --primary-blue-bg: #EFF6FF;
     --primary-blue-line: #BFDBFE;
 
-    /* Tie Red Accent */
-    --accent: #DC2626; /* Vibrant tie red for key CTAs & recording */
-    --accent-hover: #B91C1C;
+    /* Primary Indigo / Violet Brand Accent */
+    --accent: #4F46E5;
+    --accent-hover: #4338CA;
     --accent-ink: #FFFFFF;
-    --accent-bg: #FEF2F2;
-    --accent-line: #FECACA;
+    --accent-bg: #EEF2FF;
+    --accent-line: #C7D2FE;
     
     /* Semantic Status (Always combined with label + icon for WCAG AA) */
     --good: #15803D;
@@ -49,26 +49,26 @@
   }
 
   .dark {
-    /* High contrast dark fallback */
-    --paper: #0B0F19;
-    --surface: #121826;
-    --surface-elevated: #1E293B;
+    /* Deep charcoal/navy surfaces with cohesive purple/indigo brand accents */
+    --paper: #070B14;
+    --surface: #0F172A;
+    --surface-elevated: #172036;
     --ink: #F8FAFC;
     --muted: #94A3B8;
-    --line: #334155;
-    --line-strong: #475569;
+    --line: #23304A;
+    --line-strong: #36476A;
 
-    --navy: #1E3A8A;
-    --primary-blue: #3B82F6;
-    --primary-blue-hover: #60A5FA;
-    --primary-blue-bg: #172554;
-    --primary-blue-line: #1E40AF;
+    --navy: #1E1B4B;
+    --primary-blue: #6366F1;
+    --primary-blue-hover: #818CF8;
+    --primary-blue-bg: rgba(99, 102, 241, 0.15);
+    --primary-blue-line: rgba(129, 140, 248, 0.35);
 
-    --accent: #EF4444;
-    --accent-hover: #F87171;
+    --accent: #4F46E5;
+    --accent-hover: #6366F1;
     --accent-ink: #FFFFFF;
-    --accent-bg: #450A0A;
-    --accent-line: #7F1D1D;
+    --accent-bg: rgba(99, 102, 241, 0.16);
+    --accent-line: rgba(129, 140, 248, 0.35);
 
     --good: #22C55E;
     --good-bg: #14532D;

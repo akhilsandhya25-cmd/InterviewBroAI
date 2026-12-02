@@ -12,25 +12,11 @@
     <meta name="description" content="India's premier AI mock interview platform for college students and fresh graduates. Realistic technical & HR rounds, real-time voice coaching, ATS resume analysis, and instant Gemini feedback." />
     <meta name="keywords" content="InterviewBro AI, mock interview, AI interview, technical interview prep, HR interview, college placements, fresh graduate jobs, resume analyzer, ATS audit, India placements" />
     <meta name="author" content="InterviewBro AI" />
-    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="theme-color" content="#070B14" />
     <meta name="color-scheme" content="light dark" />
 
-    <!-- Anti-Flash of Unstyled Theme (FOUT) Script -->
-    <script>
-      (function () {
-        try {
-          var stored = localStorage.getItem('interviewbro_theme');
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (stored === 'dark' || (!stored && prefersDark) || (stored === 'system' && prefersDark)) {
-            document.documentElement.classList.add('dark');
-            document.documentElement.style.colorScheme = 'dark';
-          } else {
-            document.documentElement.classList.remove('dark');
-            document.documentElement.style.colorScheme = 'light';
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <!-- Anti-Flash of Unstyled Theme (FOUT) External Script (CSP-safe) -->
+    <script src="/theme-init.js"></script>
 
     <!-- Open Graph / Facebook / LinkedIn / WhatsApp -->
     <meta property="og:type" content="website" />

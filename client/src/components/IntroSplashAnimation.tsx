@@ -67,7 +67,7 @@ export const IntroSplashAnimation: React.FC<IntroSplashAnimationProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#080B11] transition-all duration-300 select-none ${
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#070B14] transition-all duration-300 select-none ${
         isFadingOut ? 'opacity-0 scale-95 pointer-events-none' : 'opacity-100 scale-100'
       }`}
       aria-label="Startup Intro Animation"
@@ -267,7 +267,7 @@ export const IntroSplashAnimation: React.FC<IntroSplashAnimationProps> = ({
         {/* Wordmark Title */}
         <div className="space-y-1 mb-5">
           <h1 className="text-xl sm:text-2xl font-black tracking-tight uppercase text-[#F5F7FA]">
-            INTERVIEW<span className="text-[#C5F36B] ml-1">BRO</span> AI
+            INTERVIEW<span className="text-indigo-400 ml-1">BRO</span> AI
           </h1>
           <p className="text-[11px] font-medium tracking-wider uppercase text-[#9AA4B2]">
             Practice Smarter • Get Hired
@@ -275,9 +275,9 @@ export const IntroSplashAnimation: React.FC<IntroSplashAnimationProps> = ({
         </div>
 
         {/* Progress Bar */}
-        <div className="w-56 sm:w-64 bg-[#121826] rounded-full h-1 overflow-hidden border border-white/[0.08] mb-3">
+        <div className="w-56 sm:w-64 bg-[#0F172A] rounded-full h-1.5 overflow-hidden border border-white/[0.08] mb-3">
           <div
-            className="h-full bg-[#C5F36B] rounded-full transition-all duration-100 ease-out"
+            className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-100 ease-out"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -292,7 +292,7 @@ export const IntroSplashAnimation: React.FC<IntroSplashAnimationProps> = ({
       <button
         onClick={handleSkip}
         type="button"
-        className="absolute bottom-6 right-6 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#9AA4B2] hover:text-[#F5F7FA] hover:bg-white/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C5F36B]"
+        className="absolute bottom-6 right-6 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#9AA4B2] hover:text-[#F5F7FA] hover:bg-white/[0.06] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
         aria-label="Skip introductory animation"
       >
         <span>Skip intro</span>
