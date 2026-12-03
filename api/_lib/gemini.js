@@ -1,7 +1,7 @@
 import { sanitizeForPrompt } from './security.js';
 import { buildGeminiProfileContext } from './geminiProfileContext.js';
 // =========================================================================
-// InterviewBro AI - Serverless Gemini 2.5 AI Engine for Vercel
+// InterviewBro - Serverless Gemini 2.5 AI Engine for Vercel
 // Supports Question Generation, STAR Rubric Scoring, Adaptive Follow-ups,
 // and Conversational Report Synthesis via Google Generative AI REST API.
 // =========================================================================
@@ -2501,7 +2501,7 @@ ${transcriptSummary}
     const previousScore = options.previousScore ? clampScore(options.previousScore, 0) : null;
     const previousAnswer = options.previousAnswer ? sanitizeForPrompt(String(options.previousAnswer)).slice(0, 2000) : '';
 
-    const systemInstruction = `You are a supportive, high-standards Interview Practice Coach for InterviewBro AI, specializing in Indian college students, freshers, and campus placement candidates (e.g. TCS, Infosys, Wipro, Accenture, Cognizant, Swiggy, Flipkart, Amazon, startups).
+    const systemInstruction = `You are a supportive, high-standards Interview Practice Coach for InterviewBro, specializing in Indian college students, freshers, and campus placement candidates (e.g. TCS, Infosys, Wipro, Accenture, Cognizant, Swiggy, Flipkart, Amazon, startups).
 
 EVALUATION RUBRIC (Score each pillar 0-100):
 1. relevance ("Relevance & Direct Answer"): Did the candidate answer the exact question asked without wandering into irrelevant fluff?
@@ -2562,7 +2562,7 @@ Respond ONLY with a JSON object in this exact schema:
     "Step 3: ..."
   ],
   "strongerModelAnswer": "A polished, natural answer suitable for a fresher candidate in an Indian campus or off-campus interview.",
-  "disclaimer": "InterviewBro AI coaching scores are educational practice indicators designed to help you prepare, and do not guarantee interview outcomes."
+  "disclaimer": "InterviewBro coaching scores are educational practice indicators designed to help you prepare, and do not guarantee interview outcomes."
 }`;
 
     const userPrompt = `PRACTICE QUESTION CONTEXT:
@@ -2632,7 +2632,7 @@ ${safeAnswer}
       areasForImprovement: Array.isArray(parsed.areasForImprovement) && parsed.areasForImprovement.length > 0 ? parsed.areasForImprovement.map(String) : ['Elaborate with deeper concrete examples.'],
       actionableNextSteps: Array.isArray(parsed.actionableNextSteps) && parsed.actionableNextSteps.length > 0 ? parsed.actionableNextSteps.map(String) : ['Practice delivering this answer with a calm, conversational pace.'],
       strongerModelAnswer: String(parsed.strongerModelAnswer || sampleAnswer || 'A structured response emphasizing real projects and clear takeaways.'),
-      disclaimer: 'InterviewBro AI coaching scores are educational practice indicators designed to help you prepare, and do not guarantee interview outcomes.',
+      disclaimer: 'InterviewBro coaching scores are educational practice indicators designed to help you prepare, and do not guarantee interview outcomes.',
       isAiGenerated: true,
       evaluatedAt: new Date().toISOString()
     };

@@ -65,7 +65,7 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 
 // Start Server
 app.listen(PORT, () => {
-  console.log(`🚀 InterviewBro AI Server listening on http://localhost:${PORT}`);
+  console.log(`🚀 InterviewBro Server listening on http://localhost:${PORT}`);
 
   // Startup Environment & Configuration Validation
   const envValidation = validateRequiredEnvironment();

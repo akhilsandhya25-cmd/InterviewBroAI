@@ -231,7 +231,7 @@ export default async function handler(req, res) {
       email: cleanEmail,
       message: requiresEmailVerification
         ? "Account created! Please check your inbox to confirm your email before logging in."
-        : `Welcome to InterviewBro AI, ${cleanFullName}! Your account is ready.`
+        : `Welcome to InterviewBro, ${cleanFullName}! Your account is ready.`
     });
   } catch (err) {
     console.error(`[Auth API] Serverless exception during signup for ${maskEmail(cleanEmail)}:`, err.message || err);

@@ -154,7 +154,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
           Fair, Accessible Interview Preparation
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9AA4B2] leading-relaxed font-medium">
-          InterviewBro AI offers 5 full-length mock interviews completely free for every candidate. No hidden trials, no mandatory credit card.
+          InterviewBro offers 5 full-length mock interviews completely free for every candidate. No hidden trials, no mandatory credit card.
         </p>
       </div>
 

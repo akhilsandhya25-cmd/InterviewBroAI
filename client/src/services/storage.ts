@@ -1192,7 +1192,7 @@ export const storage = {
 
     const exportPayload = {
       exportMetadata: {
-        platform: 'InterviewBro AI',
+        platform: 'InterviewBro',
         version: '1.2',
         exportDate: new Date().toISOString(),
         userId: uid || 'anonymous',
@@ -1200,7 +1200,7 @@ export const storage = {
         totalSessionsExported: sessions.length,
         totalReportsExported: reports.length,
         totalResumesExported: resumes.length,
-        mediaStorageDisclaimer: 'InterviewBro AI does NOT store video recordings on any server. Video preview was rendered strictly in your local browser canvas.'
+        mediaStorageDisclaimer: 'InterviewBro does NOT store video recordings on any server. Video preview was rendered strictly in your local browser canvas.'
       },
       candidateProfile: profile,
       privacyPreferences: prefs,

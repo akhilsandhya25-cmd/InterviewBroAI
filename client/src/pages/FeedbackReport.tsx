@@ -309,7 +309,7 @@ export const FeedbackReportView: React.FC<FeedbackReportProps> = ({ report: prop
               Session Incomplete: No Answers Recorded (0 / 100)
             </div>
             <p className="text-[11px] text-amber-700/80">
-              No verbal or typed answers were recorded during this session. To uphold academic integrity and prevent fake scores, InterviewBro AI never fabricates scores for blank responses. Start a new session and speak or type your answers to receive full placement scoring!
+              No verbal or typed answers were recorded during this session. To uphold academic integrity and prevent fake scores, InterviewBro never fabricates scores for blank responses. Start a new session and speak or type your answers to receive full placement scoring!
             </p>
           </div>
         </div>

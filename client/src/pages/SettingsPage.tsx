@@ -101,8 +101,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
     const activePersona = voiceList.find((v) => v.voice_id === (overrideVoiceId || selectedVoiceId));
     setIsVoiceTesting(true);
     const testPhrase = activePersona
-      ? `Hi! I'm ${activePersona.name}, your InterviewBro AI interviewer. Ready whenever you are!`
-      : "Hello! I am your InterviewBro AI interviewer. Let's begin your practice session.";
+      ? `Hi! I'm ${activePersona.name}, your InterviewBro interviewer. Ready whenever you are!`
+      : "Hello! I am your InterviewBro interviewer. Let's begin your practice session.";
 
     tts.speak(testPhrase, {
       onStart: () => setIsVoiceTesting(true),

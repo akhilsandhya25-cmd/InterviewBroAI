@@ -168,7 +168,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       status: envStatus.valid ? 'ok' : 'degraded',
-      service: 'InterviewBro AI Unified API',
+      service: 'InterviewBro Unified API',
       healthy: envStatus.valid,
       missingRequiredEnvVars: envStatus.missingRequiredEnvVars,
       warnings: envStatus.warnings,
@@ -473,14 +473,14 @@ export default async function handler(req, res) {
 
       return res.status(200).json({
         success: true,
-        message: 'Thank you so much for your feedback! It helps improve InterviewBro AI.',
+        message: 'Thank you so much for your feedback! It helps improve InterviewBro.',
         feedbackId: feedbackEntry.id
       });
     } catch (err) {
       console.warn('[Feedback API] Non-fatal persistence note:', err.message);
       return res.status(200).json({
         success: true,
-        message: 'Thank you so much for your feedback! It helps improve InterviewBro AI.',
+        message: 'Thank you so much for your feedback! It helps improve InterviewBro.',
         feedbackId: feedbackEntry.id
       });
     }
@@ -666,7 +666,7 @@ export default async function handler(req, res) {
         email: cleanEmail,
         message: requiresEmailVerification
           ? "Account created! Please check your inbox to confirm your email before logging in."
-          : `Welcome to InterviewBro AI, ${cleanFullName}! Your account is ready.`
+          : `Welcome to InterviewBro, ${cleanFullName}! Your account is ready.`
       });
     } catch (err) {
       console.error(`[Auth API] Serverless exception during signup for ${maskEmail(cleanEmail)}:`, err.message || err);
@@ -1589,7 +1589,7 @@ export default async function handler(req, res) {
   // 8. Generic API Fallback
   return res.status(200).json({
     status: 'ok',
-    service: 'InterviewBro AI Serverless API',
+    service: 'InterviewBro Serverless API',
     endpoint: url,
     timestamp: new Date().toISOString()
   });

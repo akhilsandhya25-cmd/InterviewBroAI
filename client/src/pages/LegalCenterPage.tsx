@@ -142,7 +142,7 @@ export const LegalCenterPage: React.FC<LegalCenterPageProps> = ({
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-extrabold text-[#F5F7FA] tracking-tight">
-              InterviewBro AI Trust & Compliance Center
+              InterviewBro Trust & Compliance Center
             </h1>
 
             <p className="text-xs sm:text-sm text-[#9AA4B2] leading-relaxed">
@@ -172,7 +172,7 @@ export const LegalCenterPage: React.FC<LegalCenterPageProps> = ({
           <div className="space-y-1">
             <p className="font-semibold text-white">Notice: Operational Status & Governance Baseline</p>
             <p className="text-slate-300 text-[11px] leading-relaxed">
-              InterviewBro AI is an educational technology simulation platform operated by an individual developer. It is not currently incorporated as a corporate entity (Private Limited Company, LLP, or partnership). These documents establish our statutory baseline under the Digital Personal Data Protection Act, 2023. Operational items flagged with <code className="bg-amber-950/60 px-1 py-0.5 rounded text-amber-300 font-mono">[OWNER ACTION REQUIRED]</code> designate verified details (such as communication address and monitored email channels) to be finalized before commercial deployment.
+              InterviewBro is an educational technology simulation platform operated by an individual developer. It is not currently incorporated as a corporate entity (Private Limited Company, LLP, or partnership). These documents establish our statutory baseline under the Digital Personal Data Protection Act, 2023. Operational items flagged with <code className="bg-amber-950/60 px-1 py-0.5 rounded text-amber-300 font-mono">[OWNER ACTION REQUIRED]</code> designate verified details (such as communication address and monitored email channels) to be finalized before commercial deployment.
             </p>
           </div>
         </div>
@@ -336,7 +336,7 @@ export const LegalCenterPage: React.FC<LegalCenterPageProps> = ({
               {/* Document Footer */}
               <div className="pt-8 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9AA4B2]">
                 <div>
-                  InterviewBro AI Governance • Updated {activeDoc.lastUpdated}
+                  InterviewBro Governance • Updated {activeDoc.lastUpdated}
                 </div>
                 <div className="flex items-center gap-3">
                   <button

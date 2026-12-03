@@ -1567,7 +1567,7 @@ export const api = {
         },
         {
           dayOrPhase: 'Phase 3 (Days 5-7): Full Mock Interview Simulation',
-          focus: 'Live video interview room practice on InterviewBro AI',
+          focus: 'Live video interview room practice on InterviewBro',
           actionItems: ['Complete 2 full-length simulated interviews with video and audio enabled', 'Review question-by-question feedback and refine weaker topics']
         }
       ],
@@ -1907,7 +1907,7 @@ export const api = {
       if (res.ok && data) {
         return {
           success: true,
-          message: data.message || 'Thank you so much! Your feedback helps make InterviewBro AI better for everyone.',
+          message: data.message || 'Thank you so much! Your feedback helps make InterviewBro better for everyone.',
           feedbackId: data.feedbackId || feedbackRecord.id
         };
       }

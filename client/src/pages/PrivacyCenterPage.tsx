@@ -167,7 +167,7 @@ export const PrivacyCenterPage: React.FC<PrivacyCenterPageProps> = ({ onNavigate
             <div>
               <h2 className="text-base sm:text-lg font-bold text-[#F5F7FA] flex items-center gap-2">
                 <Database className="w-4 h-4 text-[#C5F36B]" />
-                <span>Your Data Breakdown on InterviewBro AI</span>
+                <span>Your Data Breakdown on InterviewBro</span>
               </h2>
               <p className="text-xs text-[#9AA4B2] mt-1">
                 Data linked to your authenticated identity (<span className="text-[#F5F7FA] font-mono">{user?.email || 'Guest / Local Session'}</span>)
@@ -345,7 +345,7 @@ export const PrivacyCenterPage: React.FC<PrivacyCenterPageProps> = ({ onNavigate
                   </span>
                 </div>
                 <p className="text-[11px] text-[#9AA4B2] max-w-xl leading-relaxed">
-                  Permits anonymous error logs without identifying account credentials to help improve platform stability. Note: InterviewBro AI uses zero advertising cookies and zero third-party marketing pixels.
+                  Permits anonymous error logs without identifying account credentials to help improve platform stability. Note: InterviewBro uses zero advertising cookies and zero third-party marketing pixels.
                 </p>
               </div>
 
@@ -375,7 +375,7 @@ export const PrivacyCenterPage: React.FC<PrivacyCenterPageProps> = ({ onNavigate
             <span>DPDP Grievance Redressal & Right to Correction</span>
           </div>
           <p className="text-xs text-[#9AA4B2] leading-relaxed">
-            InterviewBro AI is operated by an individual developer as an educational platform. Under the Digital Personal Data Protection Act, 2023, you have the right to grievance redressal, correction, and erasure. All data export and account erasure requests can be completed instantly using the self-service controls above and below.
+            InterviewBro is operated by an individual developer as an educational platform. Under the Digital Personal Data Protection Act, 2023, you have the right to grievance redressal, correction, and erasure. All data export and account erasure requests can be completed instantly using the self-service controls above and below.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 pt-1">

@@ -1,5 +1,5 @@
 /**
- * InterviewBro AI — Central Student & Candidate Interview Eligibility Policy
+ * InterviewBro — Central Student & Candidate Interview Eligibility Policy
  * 
  * Supports:
  * - Intermediate students (MPC, BiPC, CEC, MEC, HEC, MBiPC, Vocational)
@@ -21,7 +21,7 @@ export const INCOMPLETE_PROFILE_EXPLANATION =
 /**
  * Evaluates whether a candidate profile or session configuration is eligible for AI mock interviews.
  * 
- * In InterviewBro AI, all legitimate students (Intermediate, Diploma, UG, PG, Working Professionals, Freshers)
+ * In InterviewBro, all legitimate students (Intermediate, Diploma, UG, PG, Working Professionals, Freshers)
  * are eligible to access AI mock interviews with calibrated stream-specific questioning.
  * 
  * @param {Object} profile - User profile or session config object

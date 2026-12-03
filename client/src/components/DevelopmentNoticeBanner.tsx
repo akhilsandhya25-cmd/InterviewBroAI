@@ -69,7 +69,7 @@ export const DevelopmentNoticeBanner: React.FC<DevelopmentNoticeBannerProps> = (
             </div>
 
             <p className="text-amber-900 text-[11px] sm:text-xs leading-relaxed">
-              <strong className="text-amber-950">Notice:</strong> InterviewBro AI is an educational project currently under active development. Mock interview simulations, voice synthesis, question generation, and ATS scoring algorithms are continuously evolving.
+              <strong className="text-amber-950">Notice:</strong> InterviewBro is an educational project currently under active development. Mock interview simulations, voice synthesis, question generation, and ATS scoring algorithms are continuously evolving.
             </p>
 
             <button
@@ -119,7 +119,7 @@ export const DevelopmentNoticeBanner: React.FC<DevelopmentNoticeBannerProps> = (
                     </span>
                   </h3>
                   <p className="text-xs text-slate-500">
-                    What we're actively building and refining in InterviewBro AI
+                    What we're actively building and refining in InterviewBro
                   </p>
                 </div>
               </div>

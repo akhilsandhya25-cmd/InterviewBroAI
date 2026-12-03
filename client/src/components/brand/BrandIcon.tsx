@@ -32,7 +32,7 @@ export const BrandIcon: React.FC<BrandIconProps> = ({
         xmlns="http://www.w3.org/2000/svg"
         className="relative w-full h-full drop-shadow-sm"
         role="img"
-        aria-label="InterviewBro AI Official Logo"
+        aria-label="InterviewBro Official Logo"
       >
         {/* Navy Suit Jacket Outer Frame */}
         <rect

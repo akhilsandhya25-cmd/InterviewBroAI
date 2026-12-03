@@ -266,7 +266,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         } else {
           // Instant session (local sandbox or auto-confirm)
           setMode('signup_success');
-          setSuccessMsg(`Welcome to InterviewBro AI, ${fullName.trim()}! Your account has been created successfully.`);
+          setSuccessMsg(`Welcome to InterviewBro, ${fullName.trim()}! Your account has been created successfully.`);
           setTimeout(() => {
             onClose();
             if (onSuccess) onSuccess();
@@ -455,7 +455,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {mode === 'login' && 'Sign in to access your dashboard, reports & history.'}
               {mode === 'forgot_password' && 'Enter your registered email to receive reset instructions.'}
               {mode === 'reset_code' && 'Enter your reset verification code and set a new password.'}
-              {mode === 'update_password' && 'Enter your new password to regain access to your InterviewBro AI account.'}
+              {mode === 'update_password' && 'Enter your new password to regain access to your InterviewBro account.'}
               {mode === 'signup_success' && 'Preparing your AI interview studio...'}
               {mode === 'verify_email_notice' && 'Check your inbox to verify your email before logging in.'}
             </p>

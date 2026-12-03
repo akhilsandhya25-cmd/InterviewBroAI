@@ -125,7 +125,7 @@ authRouter.post('/signup', async (req: Request, res: Response) => {
         email: cleanEmail,
         message: requiresEmailVerification
           ? "Account created! Please check your inbox to confirm your email before logging in."
-          : `Welcome to InterviewBro AI, ${user.full_name}!`
+          : `Welcome to InterviewBro, ${user.full_name}!`
       });
     }
 

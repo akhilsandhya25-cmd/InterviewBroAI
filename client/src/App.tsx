@@ -513,7 +513,7 @@ const AppContent: React.FC = () => {
             >
               <nav className="space-y-1.5">
                 <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Explore InterviewBro AI
+                  Explore InterviewBro
                 </div>
                 <button
                   type="button"

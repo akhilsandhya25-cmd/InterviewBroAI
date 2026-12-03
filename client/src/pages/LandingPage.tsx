@@ -22,11 +22,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
 
   const faqs = [
     {
-      q: "Is InterviewBro AI free for college students and freshers?",
+      q: "Is InterviewBro free for college students and freshers?",
       a: "Yes. Every student receives 5 full-length, AI-evaluated mock interview sessions complete with speech recognition, dynamic follow-up questions, and comprehensive STAR feedback reports. No credit card is required."
     },
     {
-      q: "Does InterviewBro AI scan my facial expressions or eye contact?",
+      q: "Does InterviewBro scan my facial expressions or eye contact?",
       a: "No. We focus strictly on the substantive qualities engineering hiring managers evaluate: technical correctness, system architecture choices, trade-offs, structured communication (STAR format), and clarity."
     },
     {
@@ -182,7 +182,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
             Clear 3-Step Methodology
           </span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white mt-1 mb-3">
-            How InterviewBro AI Works
+            How InterviewBro Works
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
             A structured preparation routine designed to build authentic technical fluency and eliminate placement anxiety.

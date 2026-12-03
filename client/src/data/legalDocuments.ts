@@ -1,12 +1,12 @@
 /**
- * InterviewBro AI - Comprehensive Legal, Privacy & Compliance Documents
+ * InterviewBro - Comprehensive Legal, Privacy & Compliance Documents
  * Version: 1.2
  * Effective Date: October 19, 2026
  * Compliance Baseline: Digital Personal Data Protection Act, 2023 (India), 
  * Digital Personal Data Protection Rules, 2025, and Information Technology Act, 2000.
  *
  * OPERATIONAL STATUS & LEGAL NOTICE:
- * InterviewBro AI is an educational technology simulation platform operated by an individual developer in India.
+ * InterviewBro is an educational technology simulation platform operated by an individual developer in India.
  * It is not currently incorporated as a corporate entity (Private Limited Company, LLP, or partnership).
  * Placeholders enclosed in brackets marked [OWNER ACTION REQUIRED: ...] designate operational information
  * (such as verified communication address, monitored contact channels, and court jurisdiction)
@@ -34,19 +34,19 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
     shortTitle: 'Terms',
     version: '1.2',
     lastUpdated: 'October 19, 2026',
-    summary: 'Governs your use of InterviewBro AI, an educational mock interview simulation platform operated by an individual developer for placement practice and career readiness.',
+    summary: 'Governs your use of InterviewBro, an educational mock interview simulation platform operated by an individual developer for placement practice and career readiness.',
     sections: [
       {
         heading: '1. Acceptance of Terms',
         content: [
-          'Welcome to InterviewBro AI (the "Platform", "we", "us", or "our"), an educational career preparation platform operated by an individual developer [OWNER ACTION REQUIRED: Specify Individual Operator Legal Name or Registered Business Name upon formation] ("Operator"). By registering for an account, accessing, or using our mock interview studio, resume analyzer, feedback reports, and voice simulation services, you agree to be bound by these Terms of Service ("Terms") and our Privacy Policy.',
+          'Welcome to InterviewBro (the "Platform", "we", "us", or "our"), an educational career preparation platform operated by an individual developer [OWNER ACTION REQUIRED: Specify Individual Operator Legal Name or Registered Business Name upon formation] ("Operator"). By registering for an account, accessing, or using our mock interview studio, resume analyzer, feedback reports, and voice simulation services, you agree to be bound by these Terms of Service ("Terms") and our Privacy Policy.',
           'If you do not agree to these Terms, you must not access or use the Platform. If you are using the Platform on behalf of an educational institution, college placement cell, or employer, you represent and warrant that you have authority to bind that entity to these Terms.'
         ]
       },
       {
         heading: '2. Educational Purpose & Nature of Service',
         content: [
-          'InterviewBro AI is an educational simulation tool designed to assist college students, recent graduates, and software job seekers in practicing mock interviews and analyzing resume keywords.',
+          'InterviewBro is an educational simulation tool designed to assist college students, recent graduates, and software job seekers in practicing mock interviews and analyzing resume keywords.',
           'ACTIVE DEVELOPMENT PREVIEW NOTICE: The Platform is currently under active development. Core capabilities including generative AI question generation, audio speech recognition, natural voice synthesis, and ATS resume scoring are actively evolving and subject to iterative enhancements.',
           'THE PLATFORM IS NOT AN EMPLOYER, RECRUITER, OR EMPLOYMENT AGENCY. WE DO NOT GUARANTEE INTERVIEW CALLS, JOB OFFERS, SALARY LEVELS, OR HIRING OUTCOMES AT ANY COMPANY (INCLUDING COMPANIES FEATURED IN PRACTICE BLUEPRINTS LIKE FLIPKART, SWIGGY, GOOGLE, INFOSYS, OR TCS).',
           'Company names, brand blueprints, and interview round formats are utilized solely for contextual educational role-play and preparation purposes and do not imply sponsorship, affiliation, endorsement, or partnership with those companies.'
@@ -62,7 +62,7 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
       {
         heading: '4. Acceptable Use Policy',
         content: [
-          'You agree to use InterviewBro AI exclusively for lawful personal career preparation. You agree NOT to:',
+          'You agree to use InterviewBro exclusively for lawful personal career preparation. You agree NOT to:',
           '• Interrogate the AI models to extract underlying system prompts, proprietary question banks, or API credentials.',
           '• Use automated scrapers, bots, or spiders to extract interview questions, transcripts, or benchmarks.',
           '• Upload malicious payloads, corrupted files, or materials that infringe third-party intellectual property or privacy rights.',
@@ -73,8 +73,8 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
       {
         heading: '5. Intellectual Property Rights',
         content: [
-          'All software, design systems, algorithms, audio processing pipelines, branding, logos, and curated blueprint rubrics are the exclusive intellectual property of InterviewBro AI and its licensors.',
-          'You retain ownership of the original text of your uploaded resumes and spoken answers. You grant InterviewBro AI a limited, revocable, non-exclusive license to process your answers and resume text solely for the purpose of generating your real-time interview questions, evaluations, and feedback reports.'
+          'All software, design systems, algorithms, audio processing pipelines, branding, logos, and curated blueprint rubrics are the exclusive intellectual property of InterviewBro and its licensors.',
+          'You retain ownership of the original text of your uploaded resumes and spoken answers. You grant InterviewBro a limited, revocable, non-exclusive license to process your answers and resume text solely for the purpose of generating your real-time interview questions, evaluations, and feedback reports.'
         ]
       },
       {
@@ -87,7 +87,7 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
       {
         heading: '7. Limitation of Liability',
         content: [
-          'TO THE MAXIMUM EXTENT PERMITTED UNDER APPLICABLE LAW (INCLUDING APPLICABLE INDIAN LAWS), INTERVIEWBRO AI AND ITS OPERATORS SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, CONSEQUENTIAL, SPECIAL, OR PUNITIVE DAMAGES, INCLUDING LOSS OF EMPLOYMENT OPPORTUNITIES, ANTICIPATED SALARY, CAREER DELAYS, OR DATA LOSS.',
+          'TO THE MAXIMUM EXTENT PERMITTED UNDER APPLICABLE LAW (INCLUDING APPLICABLE INDIAN LAWS), INTERVIEWBRO AND ITS OPERATORS SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, CONSEQUENTIAL, SPECIAL, OR PUNITIVE DAMAGES, INCLUDING LOSS OF EMPLOYMENT OPPORTUNITIES, ANTICIPATED SALARY, CAREER DELAYS, OR DATA LOSS.',
           'OUR TOTAL AGGREGATE LIABILITY ARISING OUT OF OR RELATING TO THESE TERMS SHALL NOT EXCEED THE TOTAL AMOUNT PAID BY YOU TO US IN THE TWELVE (12) MONTHS PRECEDING THE CLAIM (OR INR 1,000 IF YOU USED THE FREE TIER EXCLUSIVELY).'
         ]
       },
@@ -107,12 +107,12 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
     shortTitle: 'Privacy',
     version: '1.2',
     lastUpdated: 'October 19, 2026',
-    summary: 'Explains how InterviewBro AI collects, uses, protects, and discloses personal data in accordance with the Digital Personal Data Protection Act, 2023 (India).',
+    summary: 'Explains how InterviewBro collects, uses, protects, and discloses personal data in accordance with the Digital Personal Data Protection Act, 2023 (India).',
     sections: [
       {
         heading: '1. Introduction & Data Fiduciary Details',
         content: [
-          'InterviewBro AI acts as a Data Fiduciary under the Digital Personal Data Protection Act, 2023 (DPDP Act) for the personal data collected from candidates practicing on our platform.',
+          'InterviewBro acts as a Data Fiduciary under the Digital Personal Data Protection Act, 2023 (DPDP Act) for the personal data collected from candidates practicing on our platform.',
           'This Privacy Policy describes what information we collect, the lawful basis for processing, how long data is retained, and how you can exercise your statutory rights to access, correct, and delete your data.',
           'Data Fiduciary: Platform Operator (Individual Developer) [OWNER ACTION REQUIRED: Specify Individual Operator Legal Name or Registered Business Name upon formation]',
           'Operational Status: Pre-incorporation educational project operated by an individual developer in India [Interim / Pre-Incorporation Draft]',
@@ -211,9 +211,9 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
       {
         heading: '1. Educational Simulation & Non-Binding Nature',
         content: [
-          'InterviewBro AI utilizes large language models (Google Gemini API) and probabilistic heuristic scoring engines to generate simulated mock interview questions, follow-up probes, candidate answer evaluations, and ATS resume keyword match estimates.',
+          'InterviewBro utilizes large language models (Google Gemini API) and probabilistic heuristic scoring engines to generate simulated mock interview questions, follow-up probes, candidate answer evaluations, and ATS resume keyword match estimates.',
           'ALL SCORES, COMPETENCY RATINGS (TECHNICAL ACCURACY, COMMUNICATION CLARITY, STAR DELIVERY), ATS MATCH PERCENTAGES, AND COACH TIPS ARE FOR INFORMATIONAL AND EDUCATIONAL PRACTICE PURPOSES ONLY.',
-          'Scores generated by InterviewBro AI do NOT guarantee placement, hiring success, interview qualification, or performance in real company interviews. Real hiring decisions depend on human interviewers, company-specific rubrics, cultural alignment, and live problem-solving under real recruitment conditions.'
+          'Scores generated by InterviewBro do NOT guarantee placement, hiring success, interview qualification, or performance in real company interviews. Real hiring decisions depend on human interviewers, company-specific rubrics, cultural alignment, and live problem-solving under real recruitment conditions.'
         ]
       },
       {
@@ -229,7 +229,7 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
       {
         heading: '3. Absolute Prohibition of Biometric & Emotion Assessment',
         content: [
-          'InterviewBro AI DOES NOT PERFORM FACIAL EXPRESSION RECOGNITION, EMOTION ANALYSIS, EYE-TRACKING, MICRO-EXPRESSION DETECTION, OR BIOMETRIC SURVEILLANCE.',
+          'InterviewBro DOES NOT PERFORM FACIAL EXPRESSION RECOGNITION, EMOTION ANALYSIS, EYE-TRACKING, MICRO-EXPRESSION DETECTION, OR BIOMETRIC SURVEILLANCE.',
           'We believe that inferring honesty, stress levels, technical aptitude, or employability from facial video feeds is scientifically unsubstantiated and unethical.',
           'The camera feed in the Interview Room is strictly a local client-side mirror designed to help you practice eye contact and posture for remote video calls. No video stream is analyzed by any AI model.'
         ]
@@ -237,7 +237,7 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
       {
         heading: '4. Scoring Rubric Transparency',
         content: [
-          'Evaluations in InterviewBro AI are structured around four objective performance dimensions:',
+          'Evaluations in InterviewBro are structured around four objective performance dimensions:',
           '1. Technical Accuracy (0–100): Correctness of algorithms, architectural trade-offs, language fundamentals, and boundary condition awareness.',
           '2. Communication Clarity (0–100): Composure, concise articulation, structured explanation of engineering decisions, and active vocabulary.',
           '3. STAR Answer Delivery (0–100): Adherence to the Situation, Task, Action, and quantified Result narrative structure.',
@@ -258,7 +258,7 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
       {
         heading: '1. Hardware Permission Scopes',
         content: [
-          'InterviewBro AI requests browser permissions for your microphone and camera solely to power the live interactive interview simulation experience.',
+          'InterviewBro requests browser permissions for your microphone and camera solely to power the live interactive interview simulation experience.',
           'You retain full control over these permissions. You can grant, deny, or revoke access at any time through your web browser\'s site settings (the padlock icon in your browser address bar).'
         ]
       },
@@ -274,7 +274,7 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
         heading: '3. Microphone & Speech Recognition (STT)',
         content: [
           '• Capture Mechanism: When you click "Start Answer" or speak during a session, your microphone audio is processed via your browser\'s native Web Speech API (SpeechRecognition).',
-          '• Audio Storage: Raw audio files (.wav, .mp3) are NOT stored by InterviewBro AI. Audio streams are converted to text in real-time.',
+          '• Audio Storage: Raw audio files (.wav, .mp3) are NOT stored by InterviewBro. Audio streams are converted to text in real-time.',
           '• Browser Speech Processing: In Google Chrome and Microsoft Edge, the Web Speech API may route audio snippets through Google or Microsoft speech recognition servers to generate text transcription in accordance with your browser\'s vendor terms.'
         ]
       },
@@ -299,7 +299,7 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
       {
         heading: '1. Principle of Storage Limitation',
         content: [
-          'In compliance with Section 8(7) of the DPDP Act 2023, InterviewBro AI retains personal data only for as long as necessary to fulfill the educational placement purposes for which it was collected, or as required by applicable law.'
+          'In compliance with Section 8(7) of the DPDP Act 2023, InterviewBro retains personal data only for as long as necessary to fulfill the educational placement purposes for which it was collected, or as required by applicable law.'
         ]
       },
       {
@@ -317,7 +317,7 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
         content: [
           'You have the absolute right to delete your account and all associated personal data at any time without administrative intervention.',
           'How to Delete Your Account:',
-          '1. Log in to your InterviewBro AI account.',
+          '1. Log in to your InterviewBro account.',
           '2. Navigate to Settings & Security or the Privacy Center.',
           '3. Under the "Delete Account & All Personal Data" section, click "Permanently Delete Account".',
           '4. Confirm your decision in the verification modal.',
@@ -337,19 +337,19 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
     shortTitle: 'Cookies & Storage',
     version: '1.2',
     lastUpdated: 'October 19, 2026',
-    summary: 'Discloses the actual web storage technologies utilized on InterviewBro AI — verifying zero third-party advertising cookies.',
+    summary: 'Discloses the actual web storage technologies utilized on InterviewBro — verifying zero third-party advertising cookies.',
     sections: [
       {
         heading: '1. Zero Marketing & Advertising Cookies',
         content: [
-          'INTERVIEWBRO AI DOES NOT USE ADVERTISING COOKIES, CROSS-SITE TRACKERS, GOOGLE ANALYTICS, OR SOCIAL MEDIA TRACKING PIXELS (SUCH AS META PIXEL OR TIKTOK PIXEL).',
+          'INTERVIEWBRO DOES NOT USE ADVERTISING COOKIES, CROSS-SITE TRACKERS, GOOGLE ANALYTICS, OR SOCIAL MEDIA TRACKING PIXELS (SUCH AS META PIXEL OR TIKTOK PIXEL).',
           'We believe student and candidate career preparation should remain private, uninterrupted, and free from surveillance advertising.'
         ]
       },
       {
         heading: '2. Essential Functional Web Storage Technologies',
         content: [
-          'To keep you securely logged in, remember your preferred interviewer voice, and support offline resilience, InterviewBro AI uses browser HTML5 LocalStorage (not HTTP cookies):',
+          'To keep you securely logged in, remember your preferred interviewer voice, and support offline resilience, InterviewBro uses browser HTML5 LocalStorage (not HTTP cookies):',
         ],
         subsections: [
           {
@@ -387,7 +387,7 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
       {
         heading: '1. Current Campus & Placement Free Tier',
         content: [
-          'InterviewBro AI currently offers an Unlimited Free Practice Tier for college students, freshers, and job seekers preparing for campus and off-campus tech placements.',
+          'InterviewBro currently offers an Unlimited Free Practice Tier for college students, freshers, and job seekers preparing for campus and off-campus tech placements.',
           'Under this tier, candidates can practice mock interviews across tech blueprints, scan resumes for ATS keywords, and receive comprehensive STAR feedback reports free of monetary charge.'
         ]
       },
@@ -404,7 +404,7 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
       {
         heading: '3. Future Premium Services & Refund Terms',
         content: [
-          'If InterviewBro AI introduces optional paid tiers (e.g. 1-on-1 human mentor reviews, enterprise placement dashboards, or specialized certifications):',
+          'If InterviewBro introduces optional paid tiers (e.g. 1-on-1 human mentor reviews, enterprise placement dashboards, or specialized certifications):',
           '• Transparent Pricing: All fees will be clearly presented in Indian Rupees (INR) including applicable Goods and Services Tax (GST) before purchase.',
           '• Cancellation & Refunds: Detailed terms regarding cancellation timeframes, prorated refunds, and billing cycles will be published prior to any paid tier launch.',
           '• No Surprise Billing: You will never be charged without explicit, affirmative consent and two-factor payment authorization.'
@@ -437,14 +437,14 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
           'Under the Digital Personal Data Protection Act, 2023, you have the right to request access to, correction of, or erasure of your personal data.',
           'How to Submit a Request:',
           '• Self-Service (Instant): Use our in-app Privacy Center to download your complete data archive in JSON format or delete your account with one click.',
-          '• Email Request: Submit request to [OWNER ACTION REQUIRED: Monitored privacy email, e.g. privacy@interviewbro.ai] with the subject line "DPDP Data Rights Request". Please send the inquiry from the address associated with your InterviewBro AI account for identity verification.',
+          '• Email Request: Submit request to [OWNER ACTION REQUIRED: Monitored privacy email, e.g. privacy@interviewbro.ai] with the subject line "DPDP Data Rights Request". Please send the inquiry from the address associated with your InterviewBro account for identity verification.',
           '• Processing Time: Data access and correction requests are processed within thirty (30) days of receipt.'
         ]
       },
       {
         heading: '3. Statutory Grievance Redressal Officer (India)',
         content: [
-          'In accordance with the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023, the designated Grievance Contact for InterviewBro AI is:',
+          'In accordance with the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023, the designated Grievance Contact for InterviewBro is:',
           '• Operator / Responsible Person: Individual Developer / Platform Operator [OWNER ACTION REQUIRED: Name of designated Grievance Officer / Responsible Individual]',
           '• Capacity / Role: Platform Operator / Candidate Privacy Contact [OWNER ACTION REQUIRED: Confirm statutory designation]',
           '• Operating Entity: Educational platform operated by an individual developer [OWNER ACTION REQUIRED: Registered Entity / Business Name upon incorporation]',

@@ -1,5 +1,5 @@
 // =========================================================================
-// InterviewBro AI - Comprehensive Microphone & Browser Voice Capabilities Service
+// InterviewBro - Comprehensive Microphone & Browser Voice Capabilities Service
 // =========================================================================
 
 export type MicrophoneErrorCode =
@@ -303,7 +303,7 @@ export function parseMicrophoneError(error: any): MicrophoneErrorInfo {
         'Browsers require HTTPS or localhost to access the microphone for privacy and security.',
       technicalDetails: `${errName}: ${errMsg}`,
       canFallbackToText: true,
-      actionHint: 'Please access InterviewBro AI over HTTPS or localhost.'
+      actionHint: 'Please access InterviewBro over HTTPS or localhost.'
     };
   }
 

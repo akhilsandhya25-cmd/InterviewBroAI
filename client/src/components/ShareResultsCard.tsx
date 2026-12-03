@@ -32,7 +32,7 @@ export const ShareResultsCard: React.FC<ShareResultsCardProps> = ({
   // Strictly privacy-safe summary text (no email, no answers, no user/session IDs)
   const buildShareText = (): string => {
     const lines = [
-      `InterviewBro AI Practice Snapshot`,
+      `InterviewBro Practice Snapshot`,
       `Track: ${roleLabel || 'Mock Interview'}${roundLabel ? ` (${roundLabel})` : ''}`,
       hasScore ? `Score: ${Math.round(overallScore!)}/100` : `Completed: ${questionsAnswered}/${totalQuestions} questions`,
     ];
@@ -45,7 +45,7 @@ export const ShareResultsCard: React.FC<ShareResultsCardProps> = ({
     if (topImprovement) {
       lines.push(`Next Focus: ${topImprovement}`);
     }
-    lines.push(`Practicing consistently on InterviewBro AI`);
+    lines.push(`Practicing consistently on InterviewBro`);
     return lines.join('\n');
   };
 
@@ -71,7 +71,7 @@ export const ShareResultsCard: React.FC<ShareResultsCardProps> = ({
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
         await navigator.share({
-          title: 'My InterviewBro AI Practice Snapshot',
+          title: 'My InterviewBro Practice Snapshot',
           text,
         });
         setShareStatus('shared');

@@ -289,7 +289,7 @@ export const authService = {
               email: cleanEmail,
               message: requiresEmailVerification
                 ? "Account created! Please check your inbox to confirm your email before logging in."
-                : `Welcome to InterviewBro AI, ${cleanFullName}!`
+                : `Welcome to InterviewBro, ${cleanFullName}!`
             };
           }
         } catch (directErr: any) {
@@ -364,7 +364,7 @@ export const authService = {
         token,
         requiresEmailVerification,
         email: cleanEmail,
-        message: parsed.data.message || `Welcome to InterviewBro AI, ${cleanFullName}!`
+        message: parsed.data.message || `Welcome to InterviewBro, ${cleanFullName}!`
       };
     }
 

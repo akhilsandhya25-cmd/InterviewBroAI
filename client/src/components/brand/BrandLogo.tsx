@@ -28,12 +28,6 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     ? 'text-xl sm:text-2xl'
     : 'text-2xl sm:text-3xl';
 
-  const badgeSize = size === 'sm'
-    ? 'text-[8px] xs:text-[9px] px-1 py-0.2'
-    : size === 'md'
-    ? 'text-[8px] xs:text-[10px] px-1 xs:px-1.5 py-0.5'
-    : 'text-xs px-2 py-0.5';
-
   if (useOfficialImage) {
     return (
       <div 
@@ -42,7 +36,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       >
         <img 
           src="/interviewbro-logo.png" 
-          alt="InterviewBro AI Official Logo"
+          alt="InterviewBro Official Logo"
           className={`object-contain rounded-2xl drop-shadow-lg transition-transform duration-200 ${
             size === 'sm' ? 'h-10' : size === 'md' ? 'h-14' : size === 'lg' ? 'h-20' : 'h-32'
           } ${onClick ? 'group-hover:scale-105' : ''}`}
@@ -61,7 +55,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         
         <div className="mt-3 flex flex-col items-center">
           <span className={`font-black tracking-tight uppercase text-[#0A2540] dark:text-white ${titleSize} transition-colors`}>
-            INTERVIEW <span className="text-indigo-600 dark:text-indigo-400">BRO</span> AI
+            INTERVIEW<span className="text-indigo-600 dark:text-indigo-400 ml-0.5 sm:ml-1">BRO</span>
           </span>
           {showTagline && (
             <p className="text-[10px] text-slate-500 dark:text-slate-400 tracking-wider uppercase font-semibold mt-1">
@@ -84,9 +78,6 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         <div className="flex items-center gap-1 sm:gap-1.5 leading-none">
           <span className={`font-black tracking-tight text-[#0A2540] dark:text-white uppercase ${titleSize} transition-colors whitespace-nowrap`}>
             INTERVIEW<span className="text-indigo-600 dark:text-indigo-400 ml-0.5 sm:ml-1">BRO</span>
-          </span>
-          <span className={`font-extrabold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 rounded-md shadow-sm shrink-0 ${badgeSize}`}>
-            AI
           </span>
         </div>
         

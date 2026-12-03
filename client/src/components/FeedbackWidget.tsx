@@ -237,7 +237,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({ currentRoute }) 
                     Feedback & Suggestions
                   </h2>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    InterviewBro AI tester reviews & suggestions
+                    InterviewBro tester reviews & suggestions
                   </p>
                 </div>
               </div>
@@ -358,7 +358,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({ currentRoute }) 
                         No feedback notes found yet.
                       </p>
                       <p className="text-[11px] text-slate-400 max-w-xs mx-auto">
-                        Share InterviewBro AI with your friends and ask them to tap the "Feedback" button to leave their thoughts!
+                        Share InterviewBro with your friends and ask them to tap the "Feedback" button to leave their thoughts!
                       </p>
                       <button
                         type="button"
@@ -468,7 +468,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({ currentRoute }) 
                       Feedback Received!
                     </h3>
                     <p className="text-xs text-slate-600 dark:text-slate-300 max-w-sm mx-auto mt-1 leading-relaxed">
-                      Thank you! Your feedback has been safely submitted and recorded. It helps directly in polishing InterviewBro AI.
+                      Thank you! Your feedback has been safely submitted and recorded. It helps directly in polishing InterviewBro.
                     </p>
                   </div>
                   <div className="pt-2 flex items-center justify-center gap-3">

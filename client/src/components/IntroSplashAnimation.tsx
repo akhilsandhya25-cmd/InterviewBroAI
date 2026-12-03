@@ -267,7 +267,7 @@ export const IntroSplashAnimation: React.FC<IntroSplashAnimationProps> = ({
         {/* Wordmark Title */}
         <div className="space-y-1 mb-5">
           <h1 className="text-xl sm:text-2xl font-black tracking-tight uppercase text-[#F5F7FA]">
-            INTERVIEW<span className="text-indigo-400 ml-1">BRO</span> AI
+            INTERVIEW<span className="text-indigo-400 ml-1">BRO</span>
           </h1>
           <p className="text-[11px] font-medium tracking-wider uppercase text-[#9AA4B2]">
             Practice Smarter • Get Hired

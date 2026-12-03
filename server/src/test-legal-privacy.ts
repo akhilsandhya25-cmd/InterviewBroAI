@@ -58,7 +58,7 @@ async function runLegalPrivacyTests() {
   
   const contactDoc = LEGAL_DOCUMENTS['contact'];
   const contactText = JSON.stringify(contactDoc);
-  assert(contactText.includes('[Entity Name]') || contactText.includes('InterviewBro AI'), 'Owner placeholders are clearly identifiable');
+  assert(contactText.includes('[Entity Name]') || contactText.includes('InterviewBro'), 'Owner placeholders are clearly identifiable');
   assert(contactText.includes('grievance@interviewbro.ai'), 'Grievance email configured');
 
   // 4. Data Retention & Permanent Account Deletion Workflow (Phase 5)

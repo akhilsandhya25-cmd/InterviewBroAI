@@ -1,5 +1,5 @@
 /**
- * InterviewBro AI — Central Interview Eligibility Policy (Client)
+ * InterviewBro — Central Interview Eligibility Policy (Client)
  * 
  * POLICY: Only B.Tech/B.E. students and recognised undergraduate/postgraduate
  * degree students can access and participate in AI mock interviews.
@@ -101,7 +101,7 @@ const RECOGNISED_DEGREE_PATTERNS = [
 ];
 
 export const INELIGIBILITY_EXPLANATION =
-  'AI Mock Interviews are currently available for B.Tech and degree students. You can still explore the learning resources and other available features of InterviewBro AI.';
+  'AI Mock Interviews are currently available for B.Tech and degree students. You can still explore the learning resources and other available features of InterviewBro.';
 
 export const INCOMPLETE_PROFILE_EXPLANATION =
   'Please complete your degree and education details in your candidate profile to verify eligibility for AI Mock Interviews.';
@@ -110,7 +110,7 @@ export const INCOMPLETE_PROFILE_EXPLANATION =
  * Evaluates whether a candidate profile or session configuration is eligible
  * for AI mock interviews.
  * 
- * In InterviewBro AI 2.0, all candidates (Students, Freshers, Job Seekers,
+ * In InterviewBro 2.0, all candidates (Students, Freshers, Job Seekers,
  * Working Professionals, Diploma, UG, PG) are 100% eligible to practice mock
  * interviews immediately. Nothing blocks the user from practicing.
  */
