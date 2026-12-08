@@ -2668,3 +2668,322 @@ export {
   getDomainCompetencies,
   classifyAdaptiveDecision
 };
+
+export const VIDEO_OBSERVABLE_DISCLAIMER =
+  'Video presence feedback reflects only observable technical framing, lighting, visibility, and audio-video clarity. It never infers emotion, honesty, intelligence, or personality, and never predicts job performance.';
+
+const FORBIDDEN_INFERENCE_PATTERN =
+  /\b(honest|honesty|dishonest|decepti\w*|lying|intelligence|iq|smartness|personality|introvert|extrovert|neurotic|emotion\w*|anxious|anxiety|nervous\w*|happy|sad|angry|fearful|trustworth\w*|job performance|predicts? job|job success)\b/gi;
+
+function clampVideoMetricScore(val, fallback = null) {
+  if (typeof val !== 'number' || !Number.isFinite(val)) return fallback;
+  return Math.max(0, Math.min(100, Math.round(val)));
+}
+
+function sanitizeObservableStatement(text) {
+  if (!text || typeof text !== 'string') return '';
+  if (FORBIDDEN_INFERENCE_PATTERN.test(text)) {
+    FORBIDDEN_INFERENCE_PATTERN.lastIndex = 0;
+    return '';
+  }
+  FORBIDDEN_INFERENCE_PATTERN.lastIndex = 0;
+  return text.replace(/\s+/g, ' ').trim().slice(0, 260);
+}
+
+/**
+ * Sanitizes and bounds Gemini or local observable video-presence output so no psychological,
+ * biometric, emotional, honesty, or job-prediction claims ever reach the candidate report.
+ */
+export function sanitizeVideoPresenceOutput(rawParsed, localMetrics = null, extra = {}) {
+  const safeParsed = rawParsed && typeof rawParsed === 'object' ? rawParsed : {};
+  const framingScore = clampVideoMetricScore(
+    safeParsed.framingScore,
+    localMetrics?.framingScore ?? null
+  );
+  const lightingScore = clampVideoMetricScore(
+    safeParsed.lightingScore,
+    localMetrics?.lightingScore ?? null
+  );
+  const audioVideoClarityScore = clampVideoMetricScore(
+    safeParsed.audioVideoClarityScore,
+    localMetrics?.audioVideoClarityScore ?? null
+  );
+
+  const rawObs = Array.isArray(safeParsed.observations) ? safeParsed.observations : [];
+  const rawRecs = Array.isArray(safeParsed.recommendations) ? safeParsed.recommendations : [];
+
+  const observations = rawObs
+    .map(sanitizeObservableStatement)
+    .filter(Boolean)
+    .slice(0, 5);
+  const recommendations = rawRecs
+    .map(sanitizeObservableStatement)
+    .filter(Boolean)
+    .slice(0, 4);
+
+  if (observations.length === 0) {
+    observations.push('Camera framing, scene lighting, and audio-video clarity were checked after your session.');
+  }
+  if (recommendations.length === 0) {
+    recommendations.push('Position your camera at eye level with balanced front lighting for clear visibility.');
+  }
+
+  return {
+    isAssessed: framingScore !== null || lightingScore !== null || audioVideoClarityScore !== null,
+    status: extra.status || 'assessed',
+    analysisMethod: extra.analysisMethod || 'gemini_video',
+    reason: extra.reason || undefined,
+    metrics: {
+      framingScore,
+      lightingScore,
+      audioVideoClarityScore,
+      faceVisibilityRatio: localMetrics?.faceVisibilityRatio ?? null,
+      averageBrightness: localMetrics?.averageBrightness ?? null,
+      centerAlignmentScore: framingScore,
+      durationSeconds: extra.durationSeconds ?? localMetrics?.durationSeconds ?? null,
+      fileSizeBytes: extra.fileSizeBytes ?? localMetrics?.fileSizeBytes ?? null
+    },
+    observations,
+    recommendations,
+    cleanupVerified: Boolean(extra.cleanupVerified),
+    disclaimer: VIDEO_OBSERVABLE_DISCLAIMER
+  };
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+/**
+ * Uploads raw video bytes to Gemini Files API using the resumable protocol.
+ */
+export async function uploadFileToGeminiFilesApi(buffer, mimeType, displayName, apiKey) {
+  const startRes = await fetchWithTimeout(
+    `https://generativelanguage.googleapis.com/upload/v1beta/files?key=${apiKey}`,
+    {
+      method: 'POST',
+      headers: {
+        'X-Goog-Upload-Protocol': 'resumable',
+        'X-Goog-Upload-Command': 'start',
+        'X-Goog-Upload-Header-Content-Length': String(buffer.length),
+        'X-Goog-Upload-Header-Content-Type': mimeType,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ file: { display_name: displayName } })
+    },
+    10000
+  );
+
+  if (!startRes.ok) {
+    const errText = await startRes.text().catch(() => '');
+    throw new Error(`Gemini Files upload init failed (${startRes.status}): ${errText.slice(0, 180)}`);
+  }
+
+  const uploadUrl = startRes.headers.get('x-goog-upload-url');
+  if (!uploadUrl) {
+    throw new Error('Gemini Files API did not return an upload URL.');
+  }
+
+  const finalizeRes = await fetchWithTimeout(
+    uploadUrl,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Length': String(buffer.length),
+        'X-Goog-Upload-Offset': '0',
+        'X-Goog-Upload-Command': 'upload, finalize'
+      },
+      body: buffer
+    },
+    15000
+  );
+
+  if (!finalizeRes.ok) {
+    const errText = await finalizeRes.text().catch(() => '');
+    throw new Error(`Gemini Files upload finalize failed (${finalizeRes.status}): ${errText.slice(0, 180)}`);
+  }
+
+  const data = await finalizeRes.json();
+  if (!data?.file?.name || !data?.file?.uri) {
+    throw new Error('Gemini Files API returned incomplete file metadata.');
+  }
+  return data.file;
+}
+
+export async function waitForGeminiFileActive(fileName, apiKey, maxWaitMs = 15000) {
+  const deadline = Date.now() + maxWaitMs;
+  while (Date.now() < deadline) {
+    const statusRes = await fetchWithTimeout(
+      `https://generativelanguage.googleapis.com/v1beta/${fileName}?key=${apiKey}`,
+      { method: 'GET' },
+      5000
+    );
+    if (!statusRes.ok) {
+      throw new Error(`Gemini file status check failed (${statusRes.status}).`);
+    }
+    const meta = await statusRes.json();
+    const state = meta?.state || meta?.file?.state;
+    if (state === 'ACTIVE') {
+      return meta?.uri ? meta : meta?.file || meta;
+    }
+    if (state === 'FAILED') {
+      throw new Error('Gemini temporary video processing failed.');
+    }
+    await new Promise(r => setTimeout(r, 1200));
+  }
+  const timeoutErr = new Error('Gemini temporary video processing timed out before ACTIVE state.');
+  timeoutErr.code = 'AI_TIMEOUT';
+  throw timeoutErr;
+}
+
+/**
+ * Deletes a temporary Gemini File resource and explicitly verifies absence (HTTP 404).
+ */
+export async function deleteGeminiFileAndVerify(fileName, apiKey) {
+  if (!fileName) return { deleted: true, verified: true };
+  try {
+    const delRes = await fetchWithTimeout(
+      `https://generativelanguage.googleapis.com/v1beta/${fileName}?key=${apiKey}`,
+      { method: 'DELETE' },
+      6000
+    );
+    const verifyRes = await fetchWithTimeout(
+      `https://generativelanguage.googleapis.com/v1beta/${fileName}?key=${apiKey}`,
+      { method: 'GET' },
+      5000
+    );
+    const confirmedAbsent = verifyRes.status === 404;
+    return {
+      deleted: delRes.ok || confirmedAbsent,
+      verified: confirmedAbsent
+    };
+  } catch (err) {
+    console.warn('[Gemini Video Cleanup] Verification notice:', err.message);
+    return { deleted: false, verified: false };
+  }
+}
+
+/**
+ * Evaluates observable video/audio presentation via Gemini multimodal Files API,
+ * always deleting and verifying deletion of the temporary Gemini file in finally.
+ */
+export async function analyzeInterviewVideoWithGemini(
+  { buffer, mimeType, role = 'Candidate', durationSeconds = 0, localMetrics = null },
+  deps = {}
+) {
+  const apiKey = (deps.apiKey || process.env.GEMINI_API_KEY || '').trim();
+  const uploadFn = deps.uploadFile || uploadFileToGeminiFilesApi;
+  const waitFn = deps.waitForActive || waitForGeminiFileActive;
+  const deleteFn = deps.deleteAndVerify || deleteGeminiFileAndVerify;
+  const generateFn = deps.generateFromVideo;
+
+  if (!apiKey && !generateFn) {
+    throw new Error('AI_NOT_CONFIGURED');
+  }
+
+  let uploadedFile = null;
+  let geminiCleanup = { deleted: true, verified: true };
+  let parsedJson = null;
+  let caughtErr = null;
+
+  const prompt = `Analyze this practice interview video strictly for observable technical presentation and delivery quality (candidate role: "${sanitizeForPrompt(String(role || 'Candidate').slice(0, 80))}", duration ~${Math.round(durationSeconds || 0)}s).
+
+Evaluate ONLY observable evidence:
+1. Camera framing & upper-body/face visibility stability.
+2. Lighting balance, glare, or dimness.
+3. Audio-video clarity, speaking pace clarity, and audible filler hesitation sounds.
+
+STRICT PROHIBITIONS:
+- Do NOT infer personality, honesty, intelligence, deception, or emotional state (do not say nervous, anxious, trustworthy, confident inside, smart, etc.).
+- Do NOT claim visual presentation predicts job performance.
+- If visibility or audio is unclear, state that limitation factually.
+
+Return valid JSON only:
+{
+  "framingScore": <integer 0-100>,
+  "lightingScore": <integer 0-100>,
+  "audioVideoClarityScore": <integer 0-100>,
+  "observations": ["<factual observable point 1>", "<factual observable point 2>"],
+  "recommendations": ["<practical camera/lighting/audio exercise 1>", "<practical tip 2>"]
+}`;
+
+  try {
+    if (generateFn) {
+      uploadedFile = await uploadFn(buffer, mimeType, `temp-interview-${Date.now()}`, apiKey);
+      await waitFn(uploadedFile.name, apiKey);
+      const rawText = await generateFn(uploadedFile, prompt, apiKey);
+      parsedJson = cleanAndParseJson(rawText, null);
+    } else {
+      uploadedFile = await uploadFn(buffer, mimeType, `temp-interview-${Date.now()}`, apiKey);
+      const activeMeta = await waitFn(uploadedFile.name, apiKey);
+      const fileUri = activeMeta?.uri || uploadedFile.uri;
+      const model = process.env.GEMINI_VIDEO_MODEL || 'gemini-flash-latest';
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 22000);
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [
+                {
+                  role: 'user',
+                  parts: [
+                    { fileData: { mimeType, fileUri } },
+                    { text: prompt }
+                  ]
+                }
+              ],
+              generationConfig: {
+                temperature: 0.2,
+                responseMimeType: 'application/json'
+              }
+            })
+          }
+        );
+        clearTimeout(timeoutId);
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          throw new Error(errJson?.error?.message || `Gemini video generateContent failed (${res.status})`);
+        }
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        parsedJson = cleanAndParseJson(rawText, null);
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+  } catch (err) {
+    caughtErr = err;
+  } finally {
+    if (uploadedFile?.name) {
+      geminiCleanup = await deleteFn(uploadedFile.name, apiKey);
+    }
+  }
+
+  if (caughtErr) {
+    caughtErr.geminiCleanup = geminiCleanup;
+    throw caughtErr;
+  }
+
+  return {
+    report: sanitizeVideoPresenceOutput(parsedJson, localMetrics, {
+      status: 'assessed',
+      analysisMethod: 'gemini_video',
+      durationSeconds,
+      fileSizeBytes: buffer?.length || null,
+      cleanupVerified: geminiCleanup.verified
+    }),
+    geminiCleanup
+  };
+}

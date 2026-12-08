@@ -227,11 +227,11 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
         ]
       },
       {
-        heading: '3. Absolute Prohibition of Biometric & Emotion Assessment',
+        heading: '3. Strict Prohibition of Biometric, Emotion & Personality Inference',
         content: [
-          'InterviewBro DOES NOT PERFORM FACIAL EXPRESSION RECOGNITION, EMOTION ANALYSIS, EYE-TRACKING, MICRO-EXPRESSION DETECTION, OR BIOMETRIC SURVEILLANCE.',
-          'We believe that inferring honesty, stress levels, technical aptitude, or employability from facial video feeds is scientifically unsubstantiated and unethical.',
-          'The camera feed in the Interview Room is strictly a local client-side mirror designed to help you practice eye contact and posture for remote video calls. No video stream is analyzed by any AI model.'
+          'InterviewBro DOES NOT PERFORM FACIAL EXPRESSION RECOGNITION, EMOTION ANALYSIS, PERSONALITY SCORING, HONESTY DETECTION, INTELLIGENCE ESTIMATION, EYE-TRACKING, OR BIOMETRIC SURVEILLANCE.',
+          'We believe that inferring honesty, stress levels, technical aptitude, or job suitability from facial expressions or gaze is scientifically unsubstantiated and unethical.',
+          'When Video Interview mode is used, analysis is strictly limited to objective presentation conditions (face visibility, camera framing, lighting, and audio-video clarity). Visual presentation observations never reduce voice or answer quality scores and are never claimed to predict job performance.'
         ]
       },
       {
@@ -263,11 +263,12 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
         ]
       },
       {
-        heading: '2. Camera & Video Handling',
+        heading: '2. Camera & Temporary Video Handling',
         content: [
-          '• Local Mirror Only: When you enable the camera, your browser creates a local MediaStream rendered directly into the HTML5 video element on your screen.',
-          '• Zero Cloud Video Transmission: Video frames, snapshots, and video recordings are NEVER sent to our servers, Vercel, Supabase, Google, or any third party.',
-          '• Optional Video: Video mode is completely optional. You can practice in Voice-First or Text-Only mode at any time without enabling your camera.'
+          '• Local Mirror Only by Default: When practicing in Voice-Only or Text-Only mode, no camera stream is captured. When viewing your local webcam preview, your browser renders a local MediaStream on your device.',
+          '• Explicit Opt-In Video Processing: Only if you select Video + Voice Interview mode and explicitly check the recording & temporary upload consent box is a short video clip uploaded privately over HTTPS via a short-lived signed URL for post-interview framing, lighting, and audio-video clarity feedback.',
+          '• Immediate Verified Deletion: Video files are never stored permanently, never exposed via public URLs, and are deleted immediately after processing (and on failure) with deletion verification. Expired abandoned uploads are automatically purged.',
+          '• Optional Video: Video mode is always optional. You can practice in Voice-Only or Text-Only mode at any time.'
         ]
       },
       {

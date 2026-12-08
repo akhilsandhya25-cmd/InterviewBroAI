@@ -1,6 +1,6 @@
 import { COMPANY_TRACKS, getCompanyTrack } from './data/companyTracks';
 // @ts-ignore
-import { geminiService } from '../../api/gemini.js';
+import { geminiService } from '../../api/_lib/gemini.js';
 
 console.log('--- TEST SUITE: Company Interview Tracks & Pipeline Verification ---\n');
 

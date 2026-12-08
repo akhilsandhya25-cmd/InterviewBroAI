@@ -4,7 +4,7 @@
 // =========================================================================
 
 // @ts-ignore
-import * as geminiModule from '../../../api/gemini.js';
+import * as geminiModule from '../../../api/_lib/gemini.js';
 
 export const isGeminiConfigured: boolean = (geminiModule as any).isGeminiConfigured;
 export const getIsGeminiConfigured: () => boolean = (geminiModule as any).getIsGeminiConfigured;

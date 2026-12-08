@@ -18,8 +18,10 @@ import {
   ChevronUp,
   Layers,
   Clock,
-  EyeOff
+  EyeOff,
+  Video
 } from 'lucide-react';
+import { FEATURE_FLAGS } from '../config/featureFlags';
 import { getCompanyTrack } from '../data/companyTracks';
 import {
   InterviewConfig,
@@ -255,6 +257,7 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
       questionCount: finalQuestionCount,
       language,
       mode,
+      videoUploadConsent: false,
       timerMode,
       jobDescription: jobDescription.trim() || undefined,
       resumeText: resumeText.trim() || candidateProfile?.resumeText || (user as any)?.resume_text || undefined,
@@ -511,10 +514,14 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
               <Mic className="w-3.5 h-3.5 text-rose-500 dark:text-rose-400" />
               <span>4. Practice Delivery Format</span>
             </label>
-            <span className="text-[11px] text-slate-500 dark:text-[#9AA4B2]">Interactive verbal or silent keyboard</span>
+            <span className="text-[11px] text-slate-500 dark:text-[#9AA4B2]">
+              {FEATURE_FLAGS.videoInterviewIntelligence
+                ? 'Voice (default), optional Video + Voice, or silent Text'
+                : 'Interactive verbal or silent keyboard'}
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className={`grid grid-cols-1 ${FEATURE_FLAGS.videoInterviewIntelligence ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-3`}>
             {/* Interactive Voice Mode */}
             <div
               onClick={() => {
@@ -633,6 +640,43 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
                 Read questions on-screen and type answers. Ideal for libraries, quiet rooms, or non-mic devices.
               </p>
             </div>
+
+            {FEATURE_FLAGS.videoInterviewIntelligence && (
+              <div
+                onClick={() => {
+                  setMode('video');
+                  stopMicTest();
+                  setTestMicError(null);
+                }}
+                data-testid="delivery-mode-video"
+                className={`p-4 rounded-2xl border cursor-pointer transition-all ${
+                  mode === 'video'
+                    ? 'bg-indigo-50/80 dark:bg-indigo-500/15 border-indigo-600 dark:border-indigo-400 ring-1 ring-indigo-600/40 dark:ring-indigo-400/40'
+                    : 'bg-slate-50 dark:bg-[#0F172A] border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-slate-600'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex items-center gap-2">
+                    <div className="p-2 rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-400">
+                      <Video className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <span>Video + Voice</span>
+                        <span className="text-[9px] px-1.5 py-0.2 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300 font-bold">
+                          Optional Beta
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-500 dark:text-[#9AA4B2]">Webcam framing & lighting checks</div>
+                    </div>
+                  </div>
+                  {mode === 'video' && <Check className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />}
+                </div>
+                <p className="text-[11px] text-slate-600 dark:text-[#9AA4B2] mt-2 leading-relaxed">
+                  Practice with camera preview plus voice AI. Temporary video upload requires explicit consent and deletes immediately after post-interview feedback.
+                </p>
+              </div>
+            )}
           </div>
 
           {testMicError && (

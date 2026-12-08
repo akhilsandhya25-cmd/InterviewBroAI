@@ -71,7 +71,13 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
     previousQuestion,
     endInterview,
     isRecordingConsented,
+    isVideoRecording,
+    recordingError,
+    videoProcessingStatus,
     setConsentToRecord,
+    startVideoRecorder,
+    captureLocalVideoSample,
+    switchToVoiceOnlyMode,
     releaseMedia,
     switchToTextMode,
     clearMediaError
@@ -109,9 +115,18 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
     !isTextOnly && 
     (browserCaps.browserName === 'Safari' || browserCaps.browserName === 'Firefox' || !browserCaps.hasSpeechRecognition);
   
-  // Pre-interview check gate - Instant entry into interview room (streamlined transition)
-  const [preflightPassed, setPreflightPassed] = useState<boolean>(true);
-  const [consentAcknowledged, setConsentAcknowledged] = useState<boolean>(true);
+  // Pre-interview check gate: instant entry for voice/text, explicit consent preflight for video mode
+  const [preflightPassed, setPreflightPassed] = useState<boolean>(() => !isVideo);
+  const [consentAcknowledged, setConsentAcknowledged] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (isVideo) {
+      setPreflightPassed(false);
+      setConsentAcknowledged(false);
+    } else {
+      setPreflightPassed(true);
+    }
+  }, [activeSession?.id, isVideo]);
 
   const orbState: OrbState = isEvaluating 
     ? 'thinking' 
@@ -235,7 +250,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
     };
   }, []);
 
-  // Hook up video stream to local HTML video elements (only in video mode)
+  // Hook up video stream to local HTML video elements and run active recorder/checks in video mode
   useEffect(() => {
     if (isVideo) {
       if (videoRef.current && videoStream) {
@@ -246,6 +261,23 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
       }
     }
   }, [videoStream, isCameraOn, preflightPassed, isVideo]);
+
+  useEffect(() => {
+    if (!isVideo || !preflightPassed || isPaused) return;
+    if (isRecordingConsented && videoStream && !isVideoRecording) {
+      startVideoRecorder();
+    }
+    const initialTimer = setTimeout(() => {
+      captureLocalVideoSample(videoRef.current);
+    }, 1200);
+    const interval = setInterval(() => {
+      captureLocalVideoSample(videoRef.current);
+    }, 6000);
+    return () => {
+      clearTimeout(initialTimer);
+      clearInterval(interval);
+    };
+  }, [isVideo, preflightPassed, isPaused, isRecordingConsented, videoStream, isCameraOn]);
 
   // Initialize Speech Recognition & TTS voices, and ensure hardware tracks are released on unmount
   useEffect(() => {
@@ -854,10 +886,43 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
           </div>
         )}
 
+        {/* Explicit Consent & Privacy Safeguard (Video Mode) */}
+        {!isVoiceOnly && (
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 space-y-3">
+            <div className="flex items-start gap-3">
+              <Shield className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <div className="text-xs font-bold text-slate-900 dark:text-white">
+                  Explicit Recording & Temporary Upload Consent
+                </div>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                  With your consent, active interview segments are recorded locally and temporarily uploaded to private storage solely for post-interview framing, lighting, clarity, and answer evaluation. Recordings are <strong>automatically deleted right after processing</strong> and never used to infer personality, honesty, or emotional state.
+                </p>
+              </div>
+            </div>
+            <label className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                data-testid="video-upload-consent-checkbox"
+                checked={consentAcknowledged}
+                onChange={(e) => {
+                  const nextVal = e.target.checked;
+                  setConsentAcknowledged(nextVal);
+                  setConsentToRecord(nextVal);
+                }}
+                className="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              />
+              <span className="text-xs font-medium text-slate-800 dark:text-slate-200 leading-snug">
+                I explicitly consent to temporary video + audio recording and secure post-interview analysis with immediate verified deletion.
+              </span>
+            </label>
+          </div>
+        )}
+
         {/* Start Button & Escape Hatch */}
         <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <div className="text-sm font-bold text-slate-900">
+            <div className="text-sm font-bold text-slate-900 dark:text-white">
               {isVoiceOnly ? 'Ready for your voice interview?' : 'Ready for your video interview?'}
             </div>
             <div className="text-xs text-slate-500 mt-0.5">
@@ -865,14 +930,47 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setPreflightPassed(true)}
-            className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-xs bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center gap-2 shadow-lg shadow-blue-500/15 transition-all"
-          >
-            <span>{isVoiceOnly ? 'Enter Dedicated Voice Room' : 'Enter Live Video Room'}</span>
-            <Check className="w-4 h-4" />
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+            {!isVoiceOnly && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    switchToVoiceOnlyMode();
+                    setPreflightPassed(true);
+                  }}
+                  className="px-4 py-3 rounded-xl font-semibold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition-colors"
+                >
+                  Use Voice-Only Instead
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConsentToRecord(false);
+                    setPreflightPassed(true);
+                  }}
+                  className="px-4 py-3 rounded-xl font-semibold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 transition-colors"
+                >
+                  Continue Local Preview Only
+                </button>
+              </>
+            )}
+
+            <button
+              type="button"
+              disabled={!isVoiceOnly && !consentAcknowledged}
+              onClick={() => {
+                if (!isVoiceOnly) {
+                  setConsentToRecord(consentAcknowledged);
+                }
+                setPreflightPassed(true);
+              }}
+              className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-xs bg-blue-600 hover:bg-blue-700 disabled:opacity-45 disabled:cursor-not-allowed text-white flex items-center justify-center gap-2 shadow-lg shadow-blue-500/15 transition-all"
+            >
+              <span>{isVoiceOnly ? 'Enter Dedicated Voice Room' : 'Enter Live Video Room'}</span>
+              <Check className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Graceful Fallback Link */}
@@ -1310,9 +1408,14 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
                     <span className={`w-2 h-2 rounded-full ${isPaused ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'}`}></span>
                     {isPaused ? 'Paused' : 'Live Interview'}
                   </span>
-                  {isRecordingConsented && (
-                    <span className="px-2 py-0.5 rounded-md bg-rose-500/80 backdrop-blur-md text-white text-[10px] font-bold flex items-center gap-1">
-                      REC
+                  {isVideoRecording && isRecordingConsented ? (
+                    <span className="px-2 py-0.5 rounded-md bg-rose-600/90 backdrop-blur-md text-white text-[10px] font-bold flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                      {isPaused ? 'REC PAUSED' : 'REC'}
+                    </span>
+                  ) : (
+                    <span className="px-2 py-0.5 rounded-md bg-slate-900/75 backdrop-blur-md text-slate-200 text-[10px] font-medium border border-white/10">
+                      Local Preview
                     </span>
                   )}
                 </div>
@@ -1363,6 +1466,31 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
                   {isMicOn ? 'Microphone Active' : 'Microphone Muted'}
                 </span>
               </div>
+
+              {(recordingError || mediaError || videoProcessingStatus) && (
+                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-800 dark:text-amber-200 space-y-1.5">
+                  <div className="flex items-center gap-2 font-semibold">
+                    <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                    <span>{videoProcessingStatus || recordingError || mediaError?.message}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => switchToVoiceOnlyMode()}
+                      className="underline font-semibold text-indigo-600 dark:text-indigo-300"
+                    >
+                      Switch to Voice-Only
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchToTextMode()}
+                      className="underline font-semibold text-emerald-600 dark:text-emerald-300"
+                    >
+                      Switch to Text Mode
+                    </button>
+                  </div>
+                </div>
+              )}
             </>
           )}
         </div>
