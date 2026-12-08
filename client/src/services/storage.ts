@@ -60,7 +60,8 @@ function buildCloudReportPayload(reportToSave: FeedbackReport, uid: string) {
       timingSummary: reportToSave.timingSummary || null,
       interviewCoverage: reportToSave.interviewCoverage || null,
       speechFluency: reportToSave.speechFluency || null,
-      answerQualityScore: reportToSave.answerQualityScore ?? null
+      answerQualityScore: reportToSave.answerQualityScore ?? null,
+      videoPresence: reportToSave.videoPresence || null
     },
     strengths: reportToSave.strengths || [],
     growth_areas: reportToSave.weaknesses || [],
@@ -100,6 +101,7 @@ function parseCloudReportRow(row: any): FeedbackReport {
     interviewCoverage: pillarsObj.interviewCoverage || undefined,
     speechFluency: pillarsObj.speechFluency || undefined,
     answerQualityScore: pillarsObj.answerQualityScore ?? null,
+    videoPresence: pillarsObj.videoPresence || undefined,
     createdAt: row.created_at
   };
 }

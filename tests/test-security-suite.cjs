@@ -484,8 +484,8 @@ async function executeTestSuite() {
   // 9. Client IP Protection in Waitlist and Resend Endpoints (Priority 4 & 5)
   await runAsyncTest('Client IP Extraction', 'Waitlist endpoint discards spoofed X-Forwarded-For and enforces rate limit on edge x-real-ip', async () => {
     const testEmail = `waitlist-spoof-${Date.now()}@example.com`;
-    // Consume allowed requests (3 per minute)
-    for (let i = 0; i < 3; i++) {
+    // Consume allowed requests (5 per minute per LIMITS.ip_waitlist)
+    for (let i = 0; i < 5; i++) {
       await invokeHandler(vercelHandler, {
         url: '/api/waitlist',
         method: 'POST',
@@ -498,7 +498,7 @@ async function executeTestSuite() {
       });
     }
 
-    // 4th request from SAME genuine IP (198.51.100.77) with spoofed X-Forwarded-For must be blocked by rate limit
+    // 6th request from SAME genuine IP (198.51.100.77) with spoofed X-Forwarded-For must be blocked by rate limit
     const spoofedRes = await invokeHandler(vercelHandler, {
       url: '/api/waitlist',
       method: 'POST',
@@ -511,7 +511,7 @@ async function executeTestSuite() {
     });
 
     assert.strictEqual(spoofedRes.statusCode, 429, 'Spoofed X-Forwarded-For must NOT bypass waitlist rate limit');
-    assert.strictEqual(spoofedRes.json?.error, 'Rate limit exceeded');
+    assert.strictEqual(spoofedRes.json?.error, 'RATE_LIMIT_EXCEEDED');
 
     // 5th request from a DIFFERENT genuine IP (198.51.100.78) is not blocked by 198.51.100.77's limit
     const legitRes = await invokeHandler(vercelHandler, {

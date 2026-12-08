@@ -27,13 +27,15 @@ const LIMITS = {
   ip_feedback: 5,    // max 5 feedback submissions per minute per IP
   ip_waitlist: 5,    // max 5 waitlist submissions per minute per IP
   ip_blueprint: 30,  // max 30 blueprint requests per minute per IP
+  ip_video: 10,      // max 10 temporary video upload/analysis calls per minute per IP
   user_ai: 20,       // max 20 AI requests per minute per user
-  user_resume: 3,    // max 3 resume parse requests per minute per user
+  user_resume: 3,    // max 3 resume parse requests per user
   user_coach: 25,    // max 25 practice coach queries per minute per user
   user_auth: 10,     // max 10 auth requests per minute per user
   user_feedback: 5,  // max 5 feedback submissions per minute per user
   user_waitlist: 5,  // max 5 waitlist submissions per minute per user
-  user_blueprint: 30 // max 30 blueprint requests per minute per user
+  user_blueprint: 30, // max 30 blueprint requests per minute per user
+  user_video: 10     // max 10 temporary video upload/analysis calls per minute per user
 };
 
 // Strict list of explicitly authorized origins
@@ -133,6 +135,7 @@ export function checkRateLimit(req, userId, endpointType = 'ai') {
     : endpointType === 'feedback' ? LIMITS.ip_feedback
     : endpointType === 'waitlist' ? LIMITS.ip_waitlist
     : endpointType === 'blueprint' ? LIMITS.ip_blueprint
+    : endpointType === 'video' ? LIMITS.ip_video
     : LIMITS.ip_ai;
 
   const maxUser = endpointType === 'resume' ? LIMITS.user_resume 
@@ -141,6 +144,7 @@ export function checkRateLimit(req, userId, endpointType = 'ai') {
     : endpointType === 'feedback' ? LIMITS.user_feedback
     : endpointType === 'waitlist' ? LIMITS.user_waitlist
     : endpointType === 'blueprint' ? LIMITS.user_blueprint
+    : endpointType === 'video' ? LIMITS.user_video
     : LIMITS.user_ai;
 
   // 1. Check IP rate limit
@@ -462,6 +466,63 @@ export function sanitizeForPrompt(text) {
  */
 export async function consumeQuotaOnSessionStart(_userId, _supaUrl, _supaKey, _serviceRoleKey) {
   return { allowed: true, used: 0, remaining: 9999, limit: 9999 };
+}
+
+/**
+ * Validates temporary recorded video containers via size bounds and binary magic signatures.
+ * Supports WebM (EBML 0x1A45DFA3) and MP4 ('ftyp' at byte offset 4).
+ */
+export function validateVideoMagicBytes(buffer, mimeType, maxBytes = 25 * 1024 * 1024) {
+  if (!buffer || !Buffer.isBuffer(buffer) || buffer.length < 12) {
+    return {
+      valid: false,
+      error: 'INVALID_VIDEO_FILE',
+      message: 'Uploaded video payload is empty or corrupted.'
+    };
+  }
+
+  if (buffer.length > maxBytes) {
+    return {
+      valid: false,
+      error: 'VIDEO_TOO_LARGE',
+      message: `Temporary video exceeds the ${Math.round(maxBytes / (1024 * 1024))} MB limit.`
+    };
+  }
+
+  const normalizedMime = String(mimeType || '').toLowerCase().split(';')[0].trim();
+  if (normalizedMime === 'video/webm') {
+    const isEbml =
+      buffer[0] === 0x1a &&
+      buffer[1] === 0x45 &&
+      buffer[2] === 0xdf &&
+      buffer[3] === 0xa3;
+    if (!isEbml) {
+      return {
+        valid: false,
+        error: 'INVALID_VIDEO_SIGNATURE',
+        message: 'File header does not match a valid WebM video container.'
+      };
+    }
+    return { valid: true, normalizedMime: 'video/webm' };
+  }
+
+  if (normalizedMime === 'video/mp4') {
+    const boxType = buffer.slice(4, 8).toString('ascii');
+    if (boxType !== 'ftyp') {
+      return {
+        valid: false,
+        error: 'INVALID_VIDEO_SIGNATURE',
+        message: 'File header does not match a valid MP4 video container.'
+      };
+    }
+    return { valid: true, normalizedMime: 'video/mp4' };
+  }
+
+  return {
+    valid: false,
+    error: 'UNSUPPORTED_VIDEO_TYPE',
+    message: 'Only video/webm and video/mp4 temporary uploads are supported.'
+  };
 }
 
 /**

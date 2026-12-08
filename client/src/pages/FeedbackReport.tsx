@@ -17,7 +17,10 @@ import {
   Film,
   Shield,
   FileText,
-  Clock
+  Clock,
+  Video,
+  Sun,
+  Eye
 } from 'lucide-react';
 import { useInterview } from '../context/InterviewContext';
 import { useAuth } from '../context/AuthContext';
@@ -649,6 +652,146 @@ export const FeedbackReportView: React.FC<FeedbackReportProps> = ({ report: prop
               </div>
             </div>
           )}
+        </section>
+      )}
+
+      {/* 3.5 Video Presence & Observable Presentation Summary (Shown only for video sessions / reports) */}
+      {report.videoPresence && (
+        <section
+          data-testid="video-presence-section"
+          className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-5"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 text-xs font-semibold mb-1">
+                <Video className="w-3.5 h-3.5 text-violet-600 dark:text-violet-400" />
+                <span>Optional Video Presence Observations</span>
+              </div>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                Separated Delivery Channels: Answer vs. Voice vs. Video Framing
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Video observations reflect camera framing, lighting, and audio-video clarity only — missing or skipped video never lowers your voice or answer quality scores.
+              </p>
+            </div>
+
+            {report.videoPresence.cleanupVerified && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold shrink-0">
+                <Shield className="w-3.5 h-3.5" />
+                <span>Temp Video Deleted & Verified</span>
+              </span>
+            )}
+          </div>
+
+          {/* Separate Score Strip across Answer Quality, Voice Fluency, and Video Observations */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+              <div className="text-[11px] text-slate-500 font-medium">Answer Quality Score</div>
+              <div className="text-xl font-black text-indigo-600 dark:text-indigo-400 mt-0.5">
+                {report.answerQualityScore != null
+                  ? `${report.answerQualityScore}%`
+                  : report.overallScore != null
+                  ? `${report.overallScore}%`
+                  : 'N/A'}
+              </div>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+              <div className="text-[11px] text-slate-500 font-medium">Voice & Speech Fluency</div>
+              <div className="text-xl font-black text-blue-600 dark:text-blue-400 mt-0.5">
+                {report.speechFluency?.overallFluencyScore != null
+                  ? `${report.speechFluency.overallFluencyScore}%`
+                  : 'N/A'}
+              </div>
+            </div>
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+              <div className="text-[11px] text-slate-500 font-medium">Video Analysis Source</div>
+              <div className="text-xs font-bold text-slate-800 dark:text-slate-200 mt-1.5">
+                {report.videoPresence.analysisMethod === 'gemini_video'
+                  ? 'Gemini Observable Video Review'
+                  : report.videoPresence.analysisMethod === 'local_checks'
+                  ? 'On-Device Framing & Lighting Checks'
+                  : 'Skipped / Not Assessed'}
+              </div>
+            </div>
+          </div>
+
+          {report.videoPresence.isAssessed && report.videoPresence.metrics ? (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-1">
+                <div className="text-xs text-slate-500 font-medium flex items-center gap-1.5">
+                  <Eye className="w-3.5 h-3.5 text-violet-500" />
+                  <span>Camera Framing & Visibility</span>
+                </div>
+                <div className="text-2xl font-black text-slate-900 dark:text-white">
+                  {report.videoPresence.metrics.framingScore != null
+                    ? `${report.videoPresence.metrics.framingScore}%`
+                    : 'N/A'}
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-1">
+                <div className="text-xs text-slate-500 font-medium flex items-center gap-1.5">
+                  <Sun className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Lighting & Exposure Balance</span>
+                </div>
+                <div className="text-2xl font-black text-slate-900 dark:text-white">
+                  {report.videoPresence.metrics.lightingScore != null
+                    ? `${report.videoPresence.metrics.lightingScore}%`
+                    : 'N/A'}
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-1">
+                <div className="text-xs text-slate-500 font-medium flex items-center gap-1.5">
+                  <Video className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>Audio-Video Clarity</span>
+                </div>
+                <div className="text-2xl font-black text-slate-900 dark:text-white">
+                  {report.videoPresence.metrics.audioVideoClarityScore != null
+                    ? `${report.videoPresence.metrics.audioVideoClarityScore}%`
+                    : 'N/A'}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 text-xs text-slate-600 dark:text-slate-300">
+              {report.videoPresence.reason || 'Video presence metrics were not assessed for this session.'}
+            </div>
+          )}
+
+          {report.videoPresence.observations && report.videoPresence.observations.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-2">
+                <div className="text-xs font-bold text-slate-900 dark:text-white">Observable Notes</div>
+                <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                  {report.videoPresence.observations.map((obs, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="text-violet-500 font-bold">•</span>
+                      <span>{obs}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              {report.videoPresence.recommendations && report.videoPresence.recommendations.length > 0 && (
+                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-2">
+                  <div className="text-xs font-bold text-slate-900 dark:text-white">Practical Video Framing Exercises</div>
+                  <ul className="space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                    {report.videoPresence.recommendations.map((rec, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <span className="text-emerald-500 font-bold">→</span>
+                        <span>{rec}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+
+          <p className="text-[11px] text-slate-500 leading-relaxed flex items-start gap-2 pt-1">
+            <Shield className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+            <span>{report.videoPresence.disclaimer}</span>
+          </p>
         </section>
       )}
 

@@ -71,7 +71,7 @@ async function runLegalPrivacyTests() {
 
   // 5. Cross-User Isolation & Serverless Authorization Verification (IDOR Protection)
   console.log('\n5. Testing Serverless Deletion Handler Authorization & IDOR Guard:');
-  const deleteHandlerModule = await import('../../api/auth/delete-account.js');
+  const deleteHandlerModule = await import('../../api/_lib/auth/delete-account.js');
   const deleteHandler = deleteHandlerModule.default;
 
   // Mock Request without Bearer token or User ID

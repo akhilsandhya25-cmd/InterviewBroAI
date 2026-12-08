@@ -17,6 +17,13 @@ import { releaseMediaStream, parseMicrophoneError, MicrophoneErrorInfo } from '.
 import { analyticsService } from '../services/analytics';
 import { checkInterviewEligibility } from '../services/interviewEligibility';
 import { buildSessionTimingSummary } from '../utils/interviewTiming';
+import {
+  pickSupportedVideoMimeType,
+  VIDEO_RECORDER_BITRATE_BPS,
+  sampleVideoFramePresence,
+  processPostInterviewVideo,
+  LocalFrameSample
+} from '../services/videoUploadService';
 
 interface InterviewContextType {
   activeSession: InterviewSession | null;
@@ -37,6 +44,9 @@ interface InterviewContextType {
   isMicOn: boolean;
   recordedBlobs: Blob[];
   recordedVideoUrl: string | null;
+  isVideoRecording: boolean;
+  recordingError: string | null;
+  videoProcessingStatus: string | null;
   activeReport: FeedbackReport | null;
   latestAdaptiveDecision: AdaptiveDecisionInfo | null;
   startNewSession: (config: InterviewConfig) => Promise<boolean>;
@@ -49,6 +59,9 @@ interface InterviewContextType {
   togglePause: () => void;
   endInterview: (pendingAnswer?: string, activeQuestionId?: string, answerSource?: 'spoken' | 'typed', timeTakenSeconds?: number) => Promise<FeedbackReport | null>;
   setConsentToRecord: (consent: boolean) => void;
+  startVideoRecorder: () => boolean;
+  captureLocalVideoSample: (videoEl: HTMLVideoElement | null) => void;
+  switchToVoiceOnlyMode: () => Promise<void>;
   toggleCamera: () => Promise<void>;
   toggleMic: () => void;
   setTranscript: (text: string) => void;
@@ -83,7 +96,15 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [isMicOn, setIsMicOn] = useState<boolean>(true);
   const [recordedBlobs, setRecordedBlobs] = useState<Blob[]>([]);
   const [recordedVideoUrl, setRecordedVideoUrl] = useState<string | null>(null);
+  const [isVideoRecording, setIsVideoRecording] = useState<boolean>(false);
+  const [recordingError, setRecordingError] = useState<string | null>(null);
+  const [videoProcessingStatus, setVideoProcessingStatus] = useState<string | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordedChunksRef = useRef<Blob[]>([]);
+  const recorderMimeRef = useRef<string>('video/webm');
+  const localFrameSamplesRef = useRef<LocalFrameSample[]>([]);
+  const videoStreamRef = useRef<MediaStream | null>(null);
+  const recorderOnStopPromiseRef = useRef<(() => void) | null>(null);
 
   // Active Report state
   const [activeReport, setActiveReport] = useState<FeedbackReport | null>(null);
@@ -155,6 +176,7 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   useEffect(() => {
+    videoStreamRef.current = videoStream;
     const handleBeforeUnload = () => {
       if (videoStream) {
         releaseMediaStream(videoStream);
@@ -169,8 +191,174 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     };
   }, [videoStream]);
 
+  const setConsentToRecord = (consent: boolean) => {
+    setIsRecordingConsented(consent);
+    setActiveSession(prev => {
+      if (!prev) return prev;
+      const updated: InterviewSession = {
+        ...prev,
+        config: {
+          ...prev.config,
+          videoUploadConsent: consent
+        }
+      };
+      storage.saveSession(updated, user?.id);
+      return updated;
+    });
+    if (!consent && mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      try {
+        mediaRecorderRef.current.stop();
+      } catch {
+        // Ignore stop errors
+      }
+      recordedChunksRef.current = [];
+      setRecordedBlobs([]);
+      setIsVideoRecording(false);
+    }
+  };
+
+  const captureLocalVideoSample = (videoEl: HTMLVideoElement | null) => {
+    if (!videoEl || isPaused || !isCameraOn) return;
+    const sample = sampleVideoFramePresence(videoEl);
+    if (sample) {
+      localFrameSamplesRef.current = [...localFrameSamplesRef.current.slice(-59), sample];
+    }
+  };
+
+  const startVideoRecorder = (): boolean => {
+    const stream = videoStreamRef.current;
+    if (!isRecordingConsented || activeSession?.config.mode !== 'video') {
+      return false;
+    }
+    if (!stream || typeof (window as any).MediaRecorder === 'undefined') {
+      setRecordingError('This browser does not support video recording. On-device framing checks and voice AI remain active.');
+      return false;
+    }
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+      return true;
+    }
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'paused') {
+      try {
+        mediaRecorderRef.current.resume();
+        setIsVideoRecording(true);
+        return true;
+      } catch {
+        // Fall through to recreate
+      }
+    }
+
+    try {
+      const mimeType = pickSupportedVideoMimeType();
+      const options: MediaRecorderOptions = mimeType
+        ? { mimeType, videoBitsPerSecond: VIDEO_RECORDER_BITRATE_BPS }
+        : { videoBitsPerSecond: VIDEO_RECORDER_BITRATE_BPS };
+
+      const recorder = new MediaRecorder(stream, options);
+      recorderMimeRef.current = mimeType || recorder.mimeType || 'video/webm';
+      recordedChunksRef.current = [];
+      setRecordedBlobs([]);
+      setRecordingError(null);
+
+      recorder.ondataavailable = (e: BlobEvent) => {
+        if (e.data && e.data.size > 0) {
+          recordedChunksRef.current.push(e.data);
+        }
+      };
+
+      recorder.onerror = () => {
+        setIsVideoRecording(false);
+        setRecordingError('Video recorder encountered an interruption. Voice transcription and on-device checks remain active.');
+      };
+
+      recorder.onstop = () => {
+        setIsVideoRecording(false);
+        const chunks = [...recordedChunksRef.current];
+        setRecordedBlobs(chunks);
+        if (recorderOnStopPromiseRef.current) {
+          recorderOnStopPromiseRef.current();
+          recorderOnStopPromiseRef.current = null;
+        }
+      };
+
+      recorder.start(1000);
+      mediaRecorderRef.current = recorder;
+      setIsVideoRecording(true);
+      return true;
+    } catch (recErr: any) {
+      setIsVideoRecording(false);
+      setRecordingError(recErr?.message || 'Unable to start video recording on this device.');
+      return false;
+    }
+  };
+
+  const stopAndCollectRecordedBlob = (): Promise<Blob | null> => {
+    const recorder = mediaRecorderRef.current;
+    if (!recorder || recorder.state === 'inactive') {
+      const chunks = recordedChunksRef.current;
+      if (chunks.length === 0) return Promise.resolve(null);
+      return Promise.resolve(new Blob(chunks, { type: recorderMimeRef.current || 'video/webm' }));
+    }
+
+    return new Promise((resolve) => {
+      const timeoutId = setTimeout(() => {
+        recorderOnStopPromiseRef.current = null;
+        const chunks = recordedChunksRef.current;
+        resolve(chunks.length > 0 ? new Blob(chunks, { type: recorderMimeRef.current || 'video/webm' }) : null);
+      }, 1500);
+
+      recorderOnStopPromiseRef.current = () => {
+        clearTimeout(timeoutId);
+        const chunks = recordedChunksRef.current;
+        resolve(chunks.length > 0 ? new Blob(chunks, { type: recorderMimeRef.current || 'video/webm' }) : null);
+      };
+
+      try {
+        recorder.stop();
+      } catch {
+        clearTimeout(timeoutId);
+        recorderOnStopPromiseRef.current = null;
+        const chunks = recordedChunksRef.current;
+        resolve(chunks.length > 0 ? new Blob(chunks, { type: recorderMimeRef.current || 'video/webm' }) : null);
+      }
+    });
+  };
+
+  const switchToVoiceOnlyMode = async () => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      try {
+        mediaRecorderRef.current.stop();
+      } catch {
+        // Ignore stop errors
+      }
+    }
+    recordedChunksRef.current = [];
+    setRecordedBlobs([]);
+    setIsRecordingConsented(false);
+    setIsVideoRecording(false);
+    setRecordingError(null);
+
+    if (videoStreamRef.current) {
+      videoStreamRef.current.getVideoTracks().forEach(t => t.stop());
+    }
+    setIsCameraOn(false);
+
+    if (activeSession) {
+      const updatedSession: InterviewSession = {
+        ...activeSession,
+        config: {
+          ...activeSession.config,
+          mode: 'voice_only',
+          videoUploadConsent: false
+        }
+      };
+      storage.saveSession(updatedSession, user?.id);
+      setActiveSession(updatedSession);
+    }
+  };
+
   const clearMediaError = () => {
     setMediaError(null);
+    setRecordingError(null);
   };
 
   const switchToTextMode = () => {
@@ -276,6 +464,17 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
       storage.saveSession(session);
       questionSecondsMapRef.current = {};
+      recordedChunksRef.current = [];
+      localFrameSamplesRef.current = [];
+      setRecordedBlobs([]);
+      if (recordedVideoUrl) {
+        try { URL.revokeObjectURL(recordedVideoUrl); } catch {}
+      }
+      setRecordedVideoUrl(null);
+      setIsRecordingConsented(Boolean(config.videoUploadConsent));
+      setIsVideoRecording(false);
+      setRecordingError(null);
+      setVideoProcessingStatus(null);
       setActiveSession(session);
       setLatestAdaptiveDecision(null);
       setCurrentQuestionIndex(0);
@@ -309,39 +508,38 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
                       },
                       video: false
                     }
-                  : { video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true }
+                  : {
+                      video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+                      audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                      }
+                    }
               );
+
+              // Detect interrupted camera/mic devices mid-session cleanly
+              stream.getTracks().forEach(track => {
+                track.onended = () => {
+                  setRecordingError(
+                    track.kind === 'video'
+                      ? 'Webcam stream was interrupted. Re-enable camera or continue in voice/text mode.'
+                      : 'Microphone stream was interrupted. Check your device connection.'
+                  );
+                  if (mediaRecorderRef.current && mediaRecorderRef.current.state === 'recording') {
+                    try {
+                      mediaRecorderRef.current.pause();
+                    } catch {
+                      // Ignore pause error
+                    }
+                  }
+                };
+              });
+
               setVideoStream(stream);
               setIsCameraOn(!isVoiceOnly);
               setIsMicOn(true);
               setMediaError(null);
-
-              // If consented to local recording, initialize MediaRecorder
-              if (isRecordingConsented && (window as any).MediaRecorder) {
-                try {
-                  const recorder = new MediaRecorder(stream);
-                  const chunks: Blob[] = [];
-                  recorder.ondataavailable = (e) => {
-                    if (e.data.size > 0) chunks.push(e.data);
-                  };
-                  recorder.onstop = () => {
-                    setRecordedBlobs(chunks);
-                    if (chunks.length > 0) {
-                      try {
-                        const videoBlob = new Blob(chunks, { type: 'video/webm' });
-                        const url = URL.createObjectURL(videoBlob);
-                        setRecordedVideoUrl(url);
-                      } catch (e) {
-                        console.warn('Could not generate object URL for video:', e);
-                      }
-                    }
-                  };
-                  recorder.start(1000);
-                  mediaRecorderRef.current = recorder;
-                } catch (recErr) {
-                  console.warn('MediaRecorder init notice:', recErr);
-                }
-              }
             }
           } catch (mediaErr: any) {
             const parsed = parseMicrophoneError(mediaErr);
@@ -627,7 +825,22 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   const togglePause = () => {
-    setIsPaused(prev => !prev);
+    setIsPaused(prev => {
+      const nextPaused = !prev;
+      const recorder = mediaRecorderRef.current;
+      if (recorder) {
+        try {
+          if (nextPaused && recorder.state === 'recording') {
+            recorder.pause();
+          } else if (!nextPaused && recorder.state === 'paused' && isRecordingConsented) {
+            recorder.resume();
+          }
+        } catch {
+          // Ignore browser recorder pause/resume quirk
+        }
+      }
+      return nextPaused;
+    });
   };
 
   const endInterview = async (
@@ -640,6 +853,8 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     if (!session) return null;
     
     setIsQuestionTimerStopped(true);
+    // Stop active recording cleanly before releasing camera/mic tracks
+    const finalVideoBlob = session.config.mode === 'video' ? await stopAndCollectRecordedBlob() : null;
     // Stop and release all microphone and camera media tracks
     releaseMedia();
 
@@ -726,6 +941,28 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         session.config.timerMode || 'relaxed'
       );
 
+      // Post-interview Video Presence Evaluation (strictly after interview; zero impact on voice/answer scores)
+      if (session.config.mode === 'video') {
+        setVideoProcessingStatus('Evaluating observable video framing & verifying temporary cleanup...');
+        try {
+          report.videoPresence = await processPostInterviewVideo({
+            sessionId: session.id,
+            recordedBlob: finalVideoBlob,
+            durationSeconds: elapsedSeconds,
+            consentGranted: isRecordingConsented,
+            localSamples: localFrameSamplesRef.current,
+            questionsSummary: mergedQuestionsEvaluated,
+            role: session.config.role
+          });
+        } catch (videoErr) {
+          console.warn('Video post-processing notice:', videoErr);
+        } finally {
+          setVideoProcessingStatus(null);
+          recordedChunksRef.current = [];
+          setRecordedBlobs([]);
+        }
+      }
+
       const completedSession: InterviewSession = {
         ...session,
         questions: mergedQuestionsEvaluated,
@@ -811,6 +1048,9 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         isMicOn,
         recordedBlobs,
         recordedVideoUrl,
+        isVideoRecording,
+        recordingError,
+        videoProcessingStatus,
         activeReport,
         latestAdaptiveDecision,
         startNewSession,
@@ -822,7 +1062,10 @@ export const InterviewProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         previousQuestion,
         togglePause,
         endInterview,
-        setConsentToRecord: setIsRecordingConsented,
+        setConsentToRecord,
+        startVideoRecorder,
+        captureLocalVideoSample,
+        switchToVoiceOnlyMode,
         toggleCamera,
         toggleMic,
         setTranscript: setCurrentTranscript,

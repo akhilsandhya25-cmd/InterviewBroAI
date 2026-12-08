@@ -26,8 +26,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
       a: "Yes. Every student receives 5 full-length, AI-evaluated mock interview sessions complete with speech recognition, dynamic follow-up questions, and comprehensive STAR feedback reports. No credit card is required."
     },
     {
-      q: "Does InterviewBro scan my facial expressions or eye contact?",
-      a: "No. We focus strictly on the substantive qualities engineering hiring managers evaluate: technical correctness, system architecture choices, trade-offs, structured communication (STAR format), and clarity."
+      q: "Does InterviewBro judge my emotions, honesty, or personality from video?",
+      a: "No. InterviewBro never infers emotions, honesty, intelligence, or personality from facial expressions. Voice-Only mode uses no camera at all; optional Video + Voice mode checks only observable framing, lighting, and audio-video clarity with explicit consent, then permanently deletes the temporary recording right after analysis."
     },
     {
       q: "Are the interview tracks aligned with real placement drives?",

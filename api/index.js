@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { getIsGeminiConfigured, geminiService } from './_lib/gemini.js';
 import { resumeParser } from './_lib/resume.js';
 import deleteAccountHandler from './_lib/auth/delete-account.js';
@@ -18,6 +19,12 @@ import {
   verifyBackendEligibility,
   INELIGIBILITY_EXPLANATION
 } from './_lib/eligibility.js';
+import {
+  isVideoFeatureEnabled,
+  createSignedVideoUpload,
+  processAndCleanupTemporaryVideo,
+  runScheduledExpiredVideoCleanup
+} from './_lib/videoAnalysis.js';
 
 export function validateRequiredEnvironment() {
   const missingRequired = [];
@@ -1584,6 +1591,196 @@ export default async function handler(req, res) {
       const isCorrupted = err.code === 'CORRUPTED_PDF' || err.code === 'CORRUPTED_DOCX' || err.code === 'EMPTY_DOCUMENT' || err.code === 'INVALID_TEXT_ENCODING';
       return res.status(isCorrupted ? 400 : 500).json({ error: isCorrupted ? 'DOCUMENT_PARSE_ERROR' : 'PARSE_FAILED', message: err.message || 'Failed to parse resume.' });
     }
+  }
+
+  // 7.5 Temporary Video Upload URL & Post-Interview Video Analysis Routes (Feature-flagged & Unified)
+  if (url.includes('/video/upload-url') || url.includes('/video-upload-url')) {
+    if (req.method !== 'POST') {
+      return res.status(405).json({ error: 'Method Not Allowed' });
+    }
+
+    if (!isVideoFeatureEnabled()) {
+      return res.status(403).json({
+        error: 'FEATURE_DISABLED',
+        message: 'Video interview intelligence is currently disabled by feature flag.'
+      });
+    }
+
+    const { url: supaUrl, key: supaKey } = getSupabaseConfig();
+    const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+    const auth = await authenticateRequest(req, supaUrl, supaKey);
+    if (!auth.authenticated) {
+      return res.status(401).json({ error: 'UNAUTHORIZED', message: auth.message });
+    }
+
+    const rateCheck = checkRateLimit(req, auth.user.id, 'video');
+    if (!rateCheck.allowed) {
+      res.setHeader('Retry-After', String(rateCheck.retryAfter || 60));
+      return res.status(429).json({
+        error: 'RATE_LIMIT_EXCEEDED',
+        message: rateCheck.message,
+        retryAfter: rateCheck.retryAfter
+      });
+    }
+
+    if (!serviceRoleKey) {
+      return res.status(503).json({
+        error: 'STORAGE_NOT_CONFIGURED',
+        message: 'Private temporary video storage service key is not configured.'
+      });
+    }
+
+    const body = await parseBody(req);
+    const result = await createSignedVideoUpload(
+      {
+        userId: auth.user.id,
+        sessionId: body?.sessionId,
+        mimeType: body?.mimeType,
+        fileSizeBytes: body?.fileSizeBytes,
+        durationSeconds: body?.durationSeconds,
+        consentGranted: body?.consentGranted === true
+      },
+      { supaUrl, serviceRoleKey }
+    );
+
+    if (!result.ok) {
+      return res.status(result.status || 400).json({ error: result.error, message: result.message });
+    }
+    return res.status(200).json({
+      success: true,
+      signedUrl: result.signedUrl,
+      storagePath: result.storagePath,
+      bucket: result.bucket,
+      expiresInSeconds: result.expiresInSeconds
+    });
+  }
+
+  if (url.includes('/video/analyze') || url.includes('/video-analyze')) {
+    if (req.method !== 'POST') {
+      return res.status(405).json({ error: 'Method Not Allowed' });
+    }
+
+    if (!isVideoFeatureEnabled()) {
+      return res.status(403).json({
+        error: 'FEATURE_DISABLED',
+        message: 'Video interview intelligence is currently disabled by feature flag.'
+      });
+    }
+
+    const { url: supaUrl, key: supaKey } = getSupabaseConfig();
+    const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+    const auth = await authenticateRequest(req, supaUrl, supaKey);
+    if (!auth.authenticated) {
+      return res.status(401).json({ error: 'UNAUTHORIZED', message: auth.message });
+    }
+
+    const rateCheck = checkRateLimit(req, auth.user.id, 'video');
+    if (!rateCheck.allowed) {
+      res.setHeader('Retry-After', String(rateCheck.retryAfter || 60));
+      return res.status(429).json({
+        error: 'RATE_LIMIT_EXCEEDED',
+        message: rateCheck.message,
+        retryAfter: rateCheck.retryAfter
+      });
+    }
+
+    if (!serviceRoleKey) {
+      return res.status(503).json({
+        error: 'STORAGE_NOT_CONFIGURED',
+        message: 'Private temporary video storage service key is not configured.'
+      });
+    }
+
+    const body = await parseBody(req);
+    const result = await processAndCleanupTemporaryVideo(
+      {
+        userId: auth.user.id,
+        sessionId: body?.sessionId,
+        storagePath: body?.storagePath,
+        mimeType: body?.mimeType,
+        durationSeconds: Number(body?.durationSeconds || 0),
+        consentGranted: body?.consentGranted === true,
+        role: body?.role || 'Candidate',
+        localMetrics: body?.localMetrics || null
+      },
+      { supaUrl, serviceRoleKey }
+    );
+
+    return res.status(result.status || (result.ok ? 200 : 500)).json({
+      success: Boolean(result.ok),
+      error: result.error,
+      message: result.message,
+      videoPresence: result.videoPresence,
+      cleanupVerified: Boolean(result.cleanupVerified)
+    });
+  }
+
+  // Independent Server-Only Scheduled Cleanup Job for Abandoned Temp Videos (>15 minutes)
+  if (url.includes('/video/cleanup') || url.includes('/video-cleanup')) {
+    if (req.method !== 'POST' && req.method !== 'GET') {
+      return res.status(405).json({ error: 'Method Not Allowed' });
+    }
+
+    const expectedSecret = (process.env.CRON_SECRET || '').trim();
+    if (!expectedSecret) {
+      return res.status(503).json({
+        error: 'CRON_SECRET_NOT_CONFIGURED',
+        message: 'Scheduled cleanup authorization secret is not configured on the server.'
+      });
+    }
+
+    const authHeader = String(req.headers['authorization'] || '');
+    const bearerSecret = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const headerSecret = String(req.headers['x-cron-secret'] || '').trim();
+    const providedSecret = bearerSecret || headerSecret;
+
+    let authorized = false;
+    if (providedSecret && providedSecret.length === expectedSecret.length) {
+      try {
+        authorized = crypto.timingSafeEqual(
+          Buffer.from(providedSecret, 'utf8'),
+          Buffer.from(expectedSecret, 'utf8')
+        );
+      } catch {
+        authorized = false;
+      }
+    }
+
+    if (!authorized) {
+      return res.status(401).json({
+        error: 'UNAUTHORIZED',
+        message: 'Valid server cron authorization secret is required.'
+      });
+    }
+
+    const { url: supaUrl } = getSupabaseConfig();
+    const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+    if (!supaUrl || !serviceRoleKey) {
+      return res.status(503).json({
+        error: 'SERVICE_ROLE_KEY_MISSING',
+        message: 'Server-side SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required.'
+      });
+    }
+
+    const cleanupRes = await runScheduledExpiredVideoCleanup(
+      { maxAgeMinutes: 15, batchSize: 50, pageSize: 100 },
+      { supaUrl, serviceRoleKey }
+    );
+
+    return res.status(cleanupRes.status || (cleanupRes.ok ? 200 : 207)).json({
+      success: Boolean(cleanupRes.ok),
+      bucket: cleanupRes.bucket,
+      inspected: cleanupRes.inspected,
+      expiredFound: cleanupRes.expiredFound,
+      recentSkipped: cleanupRes.recentSkipped,
+      cleanedCount: cleanupRes.cleanedCount,
+      verifiedCount: cleanupRes.verifiedCount,
+      retriedCount: cleanupRes.retriedCount,
+      truncated: Boolean(cleanupRes.truncated),
+      failedCount: Array.isArray(cleanupRes.failedPaths) ? cleanupRes.failedPaths.length : 0,
+      failedPaths: cleanupRes.failedPaths || [],
+      errors: cleanupRes.errors || []
+    });
   }
 
   // 8. Generic API Fallback

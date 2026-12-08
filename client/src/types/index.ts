@@ -150,6 +150,7 @@ export interface InterviewConfig {
   language: string;
   mode?: InterviewDeliveryMode;
   timerMode?: InterviewTimerMode;
+  videoUploadConsent?: boolean;
   jobDescription?: string;
   resumeFileName?: string;
   resumeText?: string;
@@ -338,6 +339,7 @@ export interface FeedbackReport {
     deliveryAdvice: string | null;
   };
   answerQualityScore?: number | null;
+  videoPresence?: VideoPresenceReport;
   interviewCoverage?: {
     answeredCount: number;
     totalQuestions: number;
@@ -347,6 +349,29 @@ export interface FeedbackReport {
   };
   timingSummary?: SessionTimingSummary;
   createdAt: string;
+}
+
+export interface VideoPresenceMetrics {
+  framingScore: number | null;
+  lightingScore: number | null;
+  audioVideoClarityScore: number | null;
+  faceVisibilityRatio?: number | null;
+  averageBrightness?: number | null;
+  centerAlignmentScore?: number | null;
+  durationSeconds?: number | null;
+  fileSizeBytes?: number | null;
+}
+
+export interface VideoPresenceReport {
+  isAssessed: boolean;
+  status: 'assessed' | 'local_only' | 'not_assessed' | 'skipped' | 'failed';
+  analysisMethod: 'gemini_video' | 'local_checks' | 'none';
+  reason?: string;
+  metrics?: VideoPresenceMetrics;
+  observations: string[];
+  recommendations: string[];
+  cleanupVerified?: boolean;
+  disclaimer: string;
 }
 
 export interface SessionTimingSummary {
