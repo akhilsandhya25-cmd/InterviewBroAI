@@ -148,22 +148,22 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
       `}</style>
 
       {/* Top Toolbar: Profile-Aware Stream Selector & Actions */}
-      <div className="p-5 rounded-2xl bg-[#121826] border border-white/[0.08] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 no-print shadow-lg">
+      <div className="p-5 rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-white/[0.08] flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 no-print shadow-sm dark:shadow-lg">
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#C5F36B]/15 text-[#C5F36B] border border-[#C5F36B]/30">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-[#C5F36B]/15 dark:text-[#C5F36B] dark:border-[#C5F36B]/30">
               Universal Resume Builder
             </span>
-            <span className="text-xs font-semibold text-[#F5F7FA]">
+            <span className="text-xs font-semibold text-slate-900 dark:text-[#F5F7FA]">
               {currentConfig.title}
             </span>
             {saveStatus && (
-              <span className="text-[10px] text-emerald-400 font-medium animate-pulse">
+              <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium animate-pulse">
                 • {saveStatus}
               </span>
             )}
           </div>
-          <p className="text-xs text-[#9AA4B2] max-w-xl">
+          <p className="text-xs text-slate-600 dark:text-[#9AA4B2] max-w-xl">
             {currentConfig.description}
           </p>
         </div>
@@ -173,27 +173,27 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
           <button
             type="button"
             onClick={handlePrint}
-            className="px-3 py-2 rounded-xl text-xs font-bold bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F7FA] border border-white/[0.08] flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 dark:bg-white/[0.08] dark:hover:bg-white/[0.14] dark:text-[#F5F7FA] dark:border-white/[0.08] flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Print or Save as PDF"
           >
-            <Printer className="w-3.5 h-3.5 text-cyan-400" />
+            <Printer className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400" />
             <span>Print / PDF</span>
           </button>
 
           <button
             type="button"
             onClick={handleDownloadText}
-            className="px-3 py-2 rounded-xl text-xs font-bold bg-white/[0.08] hover:bg-white/[0.14] text-[#F5F7FA] border border-white/[0.08] flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 dark:bg-white/[0.08] dark:hover:bg-white/[0.14] dark:text-[#F5F7FA] dark:border-white/[0.08] flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Download Plain Text"
           >
-            <Download className="w-3.5 h-3.5 text-emerald-400" />
+            <Download className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
             <span>Export Text</span>
           </button>
 
           <button
             type="button"
             onClick={handlePracticeInterview}
-            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#C5F36B] hover:bg-[#b0df57] text-[#080B11] shadow-md shadow-[#C5F36B]/20 flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white dark:bg-[#C5F36B] dark:hover:bg-[#b0df57] dark:text-[#080B11] shadow-md shadow-indigo-500/20 dark:shadow-[#C5F36B]/20 flex items-center gap-1.5 transition-all cursor-pointer"
             title="Practice Interview based on this resume"
           >
             <Video className="w-3.5 h-3.5" />
@@ -203,7 +203,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
           <button
             type="button"
             onClick={handleReset}
-            className="p-2 rounded-xl text-xs font-bold text-[#9AA4B2] hover:text-rose-400 hover:bg-rose-500/10 border border-white/[0.06] transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-xs font-bold text-slate-600 hover:text-rose-700 hover:bg-rose-50 border border-slate-300 dark:text-[#9AA4B2] dark:hover:text-rose-400 dark:hover:bg-rose-500/10 dark:border-white/[0.06] transition-colors cursor-pointer"
             title="Reset to defaults"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -212,9 +212,9 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
       </div>
 
       {/* Stream Type Pills Selector */}
-      <div className="p-4 rounded-2xl bg-[#0B0F19] border border-white/[0.06] space-y-2 no-print">
-        <div className="flex items-center justify-between text-xs text-[#9AA4B2] px-1">
-          <span className="font-semibold text-[#F5F7FA]">Select Resume Qualification Profile:</span>
+      <div className="p-4 rounded-2xl bg-white dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.06] shadow-sm space-y-2 no-print">
+        <div className="flex items-center justify-between text-xs text-slate-600 dark:text-[#9AA4B2] px-1">
+          <span className="font-semibold text-slate-900 dark:text-[#F5F7FA]">Select Resume Qualification Profile:</span>
           <span>7 Stream Architectures Available</span>
         </div>
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
@@ -227,12 +227,12 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                 onClick={() => handleTypeChange(cfg.id)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
                   isSelected
-                    ? 'bg-[#C5F36B] text-[#080B11] shadow-md shadow-[#C5F36B]/20'
-                    : 'bg-[#121826] text-[#9AA4B2] hover:text-[#F5F7FA] border border-white/[0.06]'
+                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20 dark:bg-[#C5F36B] dark:text-[#080B11] dark:shadow-[#C5F36B]/20'
+                    : 'bg-slate-100 text-slate-700 hover:text-slate-950 border border-slate-200 dark:bg-[#121826] dark:text-[#9AA4B2] dark:hover:text-[#F5F7FA] dark:border-white/[0.06]'
                 }`}
               >
                 <span>{cfg.title}</span>
-                <span className={`text-[10px] ${isSelected ? 'text-[#080B11]/70' : 'text-[#9AA4B2]/70'}`}>
+                <span className={`text-[10px] ${isSelected ? 'text-white/80 dark:text-[#080B11]/70' : 'text-slate-500 dark:text-[#9AA4B2]/70'}`}>
                   ({cfg.badge})
                 </span>
               </button>
@@ -242,11 +242,11 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
       </div>
 
       {/* Ethical Guidance Notice */}
-      <div className="p-3.5 rounded-xl bg-cyan-950/20 border border-cyan-500/30 text-xs text-cyan-200 flex items-start gap-2.5 no-print">
-        <Sparkles className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+      <div className="p-3.5 rounded-xl bg-cyan-50 dark:bg-cyan-950/20 border border-cyan-200 dark:border-cyan-500/30 text-xs text-cyan-900 dark:text-cyan-200 flex items-start gap-2.5 no-print">
+        <Sparkles className="w-4 h-4 text-cyan-700 dark:text-cyan-400 shrink-0 mt-0.5" />
         <div className="space-y-0.5">
-          <div className="font-bold text-[#F5F7FA]">Honest Profile Guidance:</div>
-          <p className="text-cyan-300/80 leading-relaxed text-[11px]">
+          <div className="font-bold text-slate-900 dark:text-[#F5F7FA]">Honest Profile Guidance:</div>
+          <p className="text-cyan-800 dark:text-cyan-300/80 leading-relaxed text-[11px]">
             {currentConfig.guidanceTip}
           </p>
         </div>
@@ -274,8 +274,8 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                 onClick={() => setActiveSection(tab.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-all ${
                   activeSection === tab.id
-                    ? 'bg-cyan-500 text-[#080B11] font-bold'
-                    : 'bg-[#121826] text-[#9AA4B2] hover:text-[#F5F7FA] border border-white/[0.04]'
+                    ? 'bg-cyan-600 text-white dark:bg-cyan-500 dark:text-[#080B11] font-bold'
+                    : 'bg-slate-100 text-slate-700 hover:text-slate-950 border border-slate-200 dark:bg-[#121826] dark:text-[#9AA4B2] dark:hover:text-[#F5F7FA] dark:border-white/[0.04]'
                 }`}
               >
                 {tab.label}
@@ -285,63 +285,63 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
 
           {/* Section 1: Contact Information */}
           {activeSection === 'contact' && (
-            <div className="p-5 rounded-2xl bg-[#121826] border border-white/[0.08] space-y-4 animate-in fade-in duration-150">
-              <h3 className="text-sm font-bold text-[#F5F7FA]">Personal & Contact Details</h3>
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-4 animate-in fade-in duration-150">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-[#F5F7FA]">Personal & Contact Details</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label className="block text-[#9AA4B2] mb-1 font-medium">Full Name</label>
+                  <label className="block text-slate-700 dark:text-[#9AA4B2] mb-1 font-medium">Full Name</label>
                   <input
                     type="text"
                     value={draft.fullName}
                     onChange={e => setDraft({ ...draft, fullName: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#080B11] border border-white/[0.08] text-[#F5F7FA] focus-visible:outline-none focus-visible:border-[#C5F36B]"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#080B11] border border-slate-300 dark:border-white/[0.08] text-slate-900 dark:text-[#F5F7FA] focus-visible:outline-none focus-visible:border-indigo-500 dark:focus-visible:border-[#C5F36B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#9AA4B2] mb-1 font-medium">Email Address</label>
+                  <label className="block text-slate-700 dark:text-[#9AA4B2] mb-1 font-medium">Email Address</label>
                   <input
                     type="email"
                     value={draft.email}
                     onChange={e => setDraft({ ...draft, email: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#080B11] border border-white/[0.08] text-[#F5F7FA] focus-visible:outline-none focus-visible:border-[#C5F36B]"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#080B11] border border-slate-300 dark:border-white/[0.08] text-slate-900 dark:text-[#F5F7FA] focus-visible:outline-none focus-visible:border-indigo-500 dark:focus-visible:border-[#C5F36B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#9AA4B2] mb-1 font-medium">Phone Number</label>
+                  <label className="block text-slate-700 dark:text-[#9AA4B2] mb-1 font-medium">Phone Number</label>
                   <input
                     type="text"
                     value={draft.phone}
                     onChange={e => setDraft({ ...draft, phone: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#080B11] border border-white/[0.08] text-[#F5F7FA] focus-visible:outline-none focus-visible:border-[#C5F36B]"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#080B11] border border-slate-300 dark:border-white/[0.08] text-slate-900 dark:text-[#F5F7FA] focus-visible:outline-none focus-visible:border-indigo-500 dark:focus-visible:border-[#C5F36B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#9AA4B2] mb-1 font-medium">City, State</label>
+                  <label className="block text-slate-700 dark:text-[#9AA4B2] mb-1 font-medium">City, State</label>
                   <input
                     type="text"
                     value={draft.location}
                     onChange={e => setDraft({ ...draft, location: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#080B11] border border-white/[0.08] text-[#F5F7FA] focus-visible:outline-none focus-visible:border-[#C5F36B]"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#080B11] border border-slate-300 dark:border-white/[0.08] text-slate-900 dark:text-[#F5F7FA] focus-visible:outline-none focus-visible:border-indigo-500 dark:focus-visible:border-[#C5F36B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#9AA4B2] mb-1 font-medium">LinkedIn / Portfolio Link (Optional)</label>
+                  <label className="block text-slate-700 dark:text-[#9AA4B2] mb-1 font-medium">LinkedIn / Portfolio Link (Optional)</label>
                   <input
                     type="text"
                     value={draft.linkedinOrPortfolio || ''}
                     onChange={e => setDraft({ ...draft, linkedinOrPortfolio: e.target.value })}
                     placeholder="linkedin.com/in/username"
-                    className="w-full px-3 py-2 rounded-xl bg-[#080B11] border border-white/[0.08] text-[#F5F7FA] focus-visible:outline-none focus-visible:border-[#C5F36B]"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#080B11] border border-slate-300 dark:border-white/[0.08] text-slate-900 dark:text-[#F5F7FA] focus-visible:outline-none focus-visible:border-indigo-500 dark:focus-visible:border-[#C5F36B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[#9AA4B2] mb-1 font-medium">GitHub / Work URL (Optional)</label>
+                  <label className="block text-slate-700 dark:text-[#9AA4B2] mb-1 font-medium">GitHub / Work URL (Optional)</label>
                   <input
                     type="text"
                     value={draft.githubUrl || ''}
                     onChange={e => setDraft({ ...draft, githubUrl: e.target.value })}
                     placeholder="github.com/username"
-                    className="w-full px-3 py-2 rounded-xl bg-[#080B11] border border-white/[0.08] text-[#F5F7FA] focus-visible:outline-none focus-visible:border-[#C5F36B]"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#080B11] border border-slate-300 dark:border-white/[0.08] text-slate-900 dark:text-[#F5F7FA] focus-visible:outline-none focus-visible:border-indigo-500 dark:focus-visible:border-[#C5F36B]"
                   />
                 </div>
               </div>
@@ -350,17 +350,17 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
 
           {/* Section 2: Career / Academic Objective */}
           {activeSection === 'objective' && (
-            <div className="p-5 rounded-2xl bg-[#121826] border border-white/[0.08] space-y-4 animate-in fade-in duration-150">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-4 animate-in fade-in duration-150">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#F5F7FA]">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-[#F5F7FA]">
                   {draft.resumeType === 'student_intermediate' ? 'Academic Statement / Objective' : 'Professional Summary / Objective'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => toggleSection('objective')}
-                  className="text-xs text-[#9AA4B2] hover:text-[#F5F7FA] flex items-center gap-1 cursor-pointer"
+                  className="text-xs text-slate-600 hover:text-slate-900 dark:text-[#9AA4B2] dark:hover:text-[#F5F7FA] flex items-center gap-1 cursor-pointer"
                 >
-                  {draft.hiddenSections.includes('objective') ? <EyeOff className="w-3.5 h-3.5 text-rose-400" /> : <Eye className="w-3.5 h-3.5 text-emerald-400" />}
+                  {draft.hiddenSections.includes('objective') ? <EyeOff className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" /> : <Eye className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
                   <span>{draft.hiddenSections.includes('objective') ? 'Section Hidden' : 'Visible'}</span>
                 </button>
               </div>
@@ -368,12 +368,12 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                 rows={4}
                 value={draft.summaryOrObjective}
                 onChange={e => setDraft({ ...draft, summaryOrObjective: e.target.value })}
-                className="w-full p-3 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs text-[#F5F7FA] focus-visible:outline-none focus-visible:border-[#C5F36B] leading-relaxed"
+                className="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#080B11] border border-slate-300 dark:border-white/[0.08] text-xs text-slate-900 dark:text-[#F5F7FA] focus-visible:outline-none focus-visible:border-indigo-500 dark:focus-visible:border-[#C5F36B] leading-relaxed"
               />
               <button
                 type="button"
                 onClick={() => setDraft({ ...draft, summaryOrObjective: currentConfig.defaultObjective })}
-                className="text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-1 cursor-pointer"
+                className="text-[11px] font-semibold text-cyan-700 hover:text-cyan-800 dark:text-cyan-400 dark:hover:text-cyan-300 flex items-center gap-1 cursor-pointer"
               >
                 <Sparkles className="w-3 h-3" />
                 <span>Reset to Stream Recommendation Template</span>
@@ -383,9 +383,9 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
 
           {/* Section 3: Education */}
           {activeSection === 'education' && (
-            <div className="p-5 rounded-2xl bg-[#121826] border border-white/[0.08] space-y-4 animate-in fade-in duration-150">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-4 animate-in fade-in duration-150">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-[#F5F7FA]">Education & Qualifications</h3>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-[#F5F7FA]">Education & Qualifications</h3>
                 <button
                   type="button"
                   onClick={() => {
@@ -398,7 +398,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                     };
                     setDraft({ ...draft, education: [...draft.education, newEntry] });
                   }}
-                  className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#C5F36B]/15 text-[#C5F36B] border border-[#C5F36B]/30 flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-[#C5F36B]/15 dark:text-[#C5F36B] dark:border-[#C5F36B]/30 flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3 h-3" />
                   <span>Add Education</span>
@@ -407,14 +407,14 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
 
               <div className="space-y-3">
                 {draft.education.map((edu, idx) => (
-                  <div key={edu.id} className="p-4 rounded-xl bg-[#080B11] border border-white/[0.06] space-y-3">
-                    <div className="flex items-center justify-between text-xs font-bold text-[#9AA4B2]">
+                  <div key={edu.id} className="p-4 rounded-xl bg-slate-50 dark:bg-[#080B11] border border-slate-200 dark:border-white/[0.06] space-y-3">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-[#9AA4B2]">
                       <span>Entry #{idx + 1}</span>
                       {draft.education.length > 1 && (
                         <button
                           type="button"
                           onClick={() => setDraft({ ...draft, education: draft.education.filter(e => e.id !== edu.id) })}
-                          className="text-rose-400 hover:text-rose-300 p-1 cursor-pointer"
+                          className="text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 p-1 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -422,7 +422,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                       <div>
-                        <label className="text-[10px] text-[#9AA4B2] block mb-0.5">Degree / Course / Group</label>
+                        <label className="text-[10px] text-slate-600 dark:text-[#9AA4B2] block mb-0.5">Degree / Course / Group</label>
                         <input
                           type="text"
                           value={edu.degreeOrGroup}
@@ -431,11 +431,11 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                             updated[idx].degreeOrGroup = e.target.value;
                             setDraft({ ...draft, education: updated });
                           }}
-                          className="w-full px-2.5 py-1.5 rounded-lg bg-[#121826] border border-white/[0.08] text-[#F5F7FA]"
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121826] border border-slate-300 dark:border-white/[0.08] text-slate-900 dark:text-[#F5F7FA]"
                         />
                       </div>
                       <div>
-                        <label className="text-[10px] text-[#9AA4B2] block mb-0.5">School / College / Institution</label>
+                        <label className="text-[10px] text-slate-600 dark:text-[#9AA4B2] block mb-0.5">School / College / Institution</label>
                         <input
                           type="text"
                           value={edu.institution}
@@ -444,11 +444,11 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                             updated[idx].institution = e.target.value;
                             setDraft({ ...draft, education: updated });
                           }}
-                          className="w-full px-2.5 py-1.5 rounded-lg bg-[#121826] border border-white/[0.08] text-[#F5F7FA]"
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121826] border border-slate-300 dark:border-white/[0.08] text-slate-900 dark:text-[#F5F7FA]"
                         />
                       </div>
                       <div>
-                        <label className="text-[10px] text-[#9AA4B2] block mb-0.5">Year of Completion</label>
+                        <label className="text-[10px] text-slate-600 dark:text-[#9AA4B2] block mb-0.5">Year of Completion</label>
                         <input
                           type="text"
                           value={edu.yearOfCompletion}
@@ -457,11 +457,11 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                             updated[idx].yearOfCompletion = e.target.value;
                             setDraft({ ...draft, education: updated });
                           }}
-                          className="w-full px-2.5 py-1.5 rounded-lg bg-[#121826] border border-white/[0.08] text-[#F5F7FA]"
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121826] border border-slate-300 dark:border-white/[0.08] text-slate-900 dark:text-[#F5F7FA]"
                         />
                       </div>
                       <div>
-                        <label className="text-[10px] text-[#9AA4B2] block mb-0.5">Percentage / CGPA / Grade (Optional)</label>
+                        <label className="text-[10px] text-slate-600 dark:text-[#9AA4B2] block mb-0.5">Percentage / CGPA / Grade (Optional)</label>
                         <input
                           type="text"
                           value={edu.scoreOrGrade}
@@ -471,7 +471,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                             setDraft({ ...draft, education: updated });
                           }}
                           placeholder="e.g. 85% or 8.5 CGPA"
-                          className="w-full px-2.5 py-1.5 rounded-lg bg-[#121826] border border-white/[0.08] text-[#F5F7FA] placeholder-[#9AA4B2]/40"
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121826] border border-slate-300 dark:border-white/[0.08] text-slate-900 dark:text-[#F5F7FA] placeholder-slate-500 dark:placeholder-[#9AA4B2]/40"
                         />
                       </div>
                     </div>
@@ -483,18 +483,18 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
 
           {/* Section 4: Core Subjects & Coursework */}
           {activeSection === 'subjects' && (
-            <div className="p-5 rounded-2xl bg-[#121826] border border-white/[0.08] space-y-4 animate-in fade-in duration-150">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-4 animate-in fade-in duration-150">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-[#F5F7FA]">Core Academic Coursework & Subjects</h3>
-                  <p className="text-[11px] text-[#9AA4B2]">Highlight key syllabus chapters or specialized coursework</p>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-[#F5F7FA]">Core Academic Coursework & Subjects</h3>
+                  <p className="text-[11px] text-slate-600 dark:text-[#9AA4B2]">Highlight key syllabus chapters or specialized coursework</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => toggleSection('subjects')}
-                  className="text-xs text-[#9AA4B2] hover:text-[#F5F7FA] flex items-center gap-1 cursor-pointer"
+                  className="text-xs text-slate-600 hover:text-slate-900 dark:text-[#9AA4B2] dark:hover:text-[#F5F7FA] flex items-center gap-1 cursor-pointer"
                 >
-                  {draft.hiddenSections.includes('subjects') ? <EyeOff className="w-3.5 h-3.5 text-rose-400" /> : <Eye className="w-3.5 h-3.5 text-emerald-400" />}
+                  {draft.hiddenSections.includes('subjects') ? <EyeOff className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" /> : <Eye className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
                   <span>{draft.hiddenSections.includes('subjects') ? 'Hidden' : 'Visible'}</span>
                 </button>
               </div>
@@ -502,12 +502,12 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
               {/* Tag Badges */}
               <div className="flex flex-wrap gap-1.5">
                 {draft.subjects.map((sub, idx) => (
-                  <span key={idx} className="px-2.5 py-1 rounded-lg text-xs bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 flex items-center gap-1.5 font-medium">
+                  <span key={idx} className="px-2.5 py-1 rounded-lg text-xs bg-cyan-50 dark:bg-cyan-500/10 border border-cyan-200 dark:border-cyan-500/20 text-cyan-800 dark:text-cyan-300 flex items-center gap-1.5 font-medium">
                     <span>{sub}</span>
                     <button
                       type="button"
                       onClick={() => setDraft({ ...draft, subjects: draft.subjects.filter((_, i) => i !== idx) })}
-                      className="text-cyan-400 hover:text-cyan-100 cursor-pointer"
+                      className="text-cyan-700 hover:text-cyan-950 dark:text-cyan-400 dark:hover:text-cyan-100 cursor-pointer"
                     >
                       ×
                     </button>
@@ -516,8 +516,8 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
               </div>
 
               {/* Quick Add Suggestions */}
-              <div className="pt-2 border-t border-white/[0.04] space-y-1.5">
-                <span className="text-[10px] text-[#9AA4B2] font-semibold uppercase tracking-wider">Stream Suggestions (Click to Add):</span>
+              <div className="pt-2 border-t border-slate-200 dark:border-white/[0.04] space-y-1.5">
+                <span className="text-[10px] text-slate-600 dark:text-[#9AA4B2] font-semibold uppercase tracking-wider">Stream Suggestions (Click to Add):</span>
                 <div className="flex flex-wrap gap-1.5">
                   {currentConfig.suggestedSubjects.map((sub, idx) => {
                     const alreadyAdded = draft.subjects.includes(sub);
@@ -527,7 +527,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                         key={idx}
                         type="button"
                         onClick={() => setDraft({ ...draft, subjects: [...draft.subjects, sub] })}
-                        className="px-2 py-0.5 rounded-md text-[11px] bg-white/[0.04] hover:bg-white/[0.1] text-[#9AA4B2] hover:text-[#F5F7FA] border border-white/[0.06] cursor-pointer"
+                        className="px-2 py-0.5 rounded-md text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-950 border border-slate-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.1] dark:text-[#9AA4B2] dark:hover:text-[#F5F7FA] dark:border-white/[0.06] cursor-pointer"
                       >
                         + {sub}
                       </button>
@@ -540,13 +540,13 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
 
           {/* Section 5: Projects & Practical Work */}
           {activeSection === 'projects' && (
-            <div className="p-5 rounded-2xl bg-[#121826] border border-white/[0.08] space-y-4 animate-in fade-in duration-150">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-4 animate-in fade-in duration-150">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-[#F5F7FA]">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-[#F5F7FA]">
                     {draft.resumeType === 'student_intermediate' ? 'Academic Projects & Exhibition Models' : 'Projects & Capstone Work'}
                   </h3>
-                  <p className="text-[11px] text-[#9AA4B2]">Science fair projects, capstone prototypes, or software builds</p>
+                  <p className="text-[11px] text-slate-600 dark:text-[#9AA4B2]">Science fair projects, capstone prototypes, or software builds</p>
                 </div>
                 <button
                   type="button"
@@ -560,7 +560,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                     };
                     setDraft({ ...draft, projects: [...draft.projects, newProj] });
                   }}
-                  className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#C5F36B]/15 text-[#C5F36B] border border-[#C5F36B]/30 flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-[#C5F36B]/15 dark:text-[#C5F36B] dark:border-[#C5F36B]/30 flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3 h-3" />
                   <span>Add Project</span>
@@ -569,20 +569,20 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
 
               <div className="space-y-3">
                 {draft.projects.map((proj, idx) => (
-                  <div key={proj.id} className="p-4 rounded-xl bg-[#080B11] border border-white/[0.06] space-y-2.5">
-                    <div className="flex items-center justify-between text-xs font-bold text-[#9AA4B2]">
+                  <div key={proj.id} className="p-4 rounded-xl bg-slate-50 dark:bg-[#080B11] border border-slate-200 dark:border-white/[0.06] space-y-2.5">
+                    <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-[#9AA4B2]">
                       <span>Project #{idx + 1}</span>
                       <button
                         type="button"
                         onClick={() => setDraft({ ...draft, projects: draft.projects.filter(p => p.id !== proj.id) })}
-                        className="text-rose-400 hover:text-rose-300 p-1 cursor-pointer"
+                        className="text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 p-1 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                     <div className="space-y-2 text-xs">
                       <div>
-                        <label className="text-[10px] text-[#9AA4B2] block mb-0.5">Project Title</label>
+                        <label className="text-[10px] text-slate-600 dark:text-[#9AA4B2] block mb-0.5">Project Title</label>
                         <input
                           type="text"
                           value={proj.title}
@@ -591,11 +591,11 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                             updated[idx].title = e.target.value;
                             setDraft({ ...draft, projects: updated });
                           }}
-                          className="w-full px-2.5 py-1.5 rounded-lg bg-[#121826] border border-white/[0.08] text-[#F5F7FA]"
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121826] border border-slate-300 dark:border-white/[0.08] text-slate-900 dark:text-[#F5F7FA]"
                         />
                       </div>
                       <div>
-                        <label className="text-[10px] text-[#9AA4B2] block mb-0.5">Tools, Materials or Tech Stack</label>
+                        <label className="text-[10px] text-slate-600 dark:text-[#9AA4B2] block mb-0.5">Tools, Materials or Tech Stack</label>
                         <input
                           type="text"
                           value={proj.toolsOrTech || ''}
@@ -604,11 +604,11 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                             updated[idx].toolsOrTech = e.target.value;
                             setDraft({ ...draft, projects: updated });
                           }}
-                          className="w-full px-2.5 py-1.5 rounded-lg bg-[#121826] border border-white/[0.08] text-[#F5F7FA]"
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121826] border border-slate-300 dark:border-white/[0.08] text-slate-900 dark:text-[#F5F7FA]"
                         />
                       </div>
                       <div>
-                        <label className="text-[10px] text-[#9AA4B2] block mb-0.5">Description & Your Contribution</label>
+                        <label className="text-[10px] text-slate-600 dark:text-[#9AA4B2] block mb-0.5">Description & Your Contribution</label>
                         <textarea
                           rows={2}
                           value={proj.description}
@@ -617,11 +617,11 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                             updated[idx].description = e.target.value;
                             setDraft({ ...draft, projects: updated });
                           }}
-                          className="w-full px-2.5 py-1.5 rounded-lg bg-[#121826] border border-white/[0.08] text-[#F5F7FA]"
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121826] border border-slate-300 dark:border-white/[0.08] text-slate-900 dark:text-[#F5F7FA]"
                         />
                       </div>
                       <div>
-                        <label className="text-[10px] text-[#9AA4B2] block mb-0.5">Quantifiable Outcome / Award (Optional)</label>
+                        <label className="text-[10px] text-slate-600 dark:text-[#9AA4B2] block mb-0.5">Quantifiable Outcome / Award (Optional)</label>
                         <input
                           type="text"
                           value={proj.outcomeMetric || ''}
@@ -631,7 +631,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                             setDraft({ ...draft, projects: updated });
                           }}
                           placeholder="e.g. Won 2nd place in Science Fair, Audited 100+ transactions"
-                          className="w-full px-2.5 py-1.5 rounded-lg bg-[#121826] border border-white/[0.08] text-[#F5F7FA]"
+                          className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121826] border border-slate-300 dark:border-white/[0.08] text-slate-900 dark:text-[#F5F7FA] placeholder-slate-500"
                         />
                       </div>
                     </div>
@@ -643,18 +643,18 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
 
           {/* Section 6: Skills & Tools */}
           {activeSection === 'skills' && (
-            <div className="p-5 rounded-2xl bg-[#121826] border border-white/[0.08] space-y-4 animate-in fade-in duration-150">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-4 animate-in fade-in duration-150">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-[#F5F7FA]">Skills, Tools & Competencies</h3>
-                  <p className="text-[11px] text-[#9AA4B2]">Technical, laboratory, trade, or communication competencies</p>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-[#F5F7FA]">Skills, Tools & Competencies</h3>
+                  <p className="text-[11px] text-slate-600 dark:text-[#9AA4B2]">Technical, laboratory, trade, or communication competencies</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => toggleSection('skills')}
-                  className="text-xs text-[#9AA4B2] hover:text-[#F5F7FA] flex items-center gap-1 cursor-pointer"
+                  className="text-xs text-slate-600 hover:text-slate-900 dark:text-[#9AA4B2] dark:hover:text-[#F5F7FA] flex items-center gap-1 cursor-pointer"
                 >
-                  {draft.hiddenSections.includes('skills') ? <EyeOff className="w-3.5 h-3.5 text-rose-400" /> : <Eye className="w-3.5 h-3.5 text-emerald-400" />}
+                  {draft.hiddenSections.includes('skills') ? <EyeOff className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" /> : <Eye className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
                   <span>{draft.hiddenSections.includes('skills') ? 'Hidden' : 'Visible'}</span>
                 </button>
               </div>
@@ -662,12 +662,12 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
               {/* Tag Badges */}
               <div className="flex flex-wrap gap-1.5">
                 {draft.skills.map((skill, idx) => (
-                  <span key={idx} className="px-2.5 py-1 rounded-lg text-xs bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 flex items-center gap-1.5 font-medium">
+                  <span key={idx} className="px-2.5 py-1 rounded-lg text-xs bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5 font-medium">
                     <span>{skill}</span>
                     <button
                       type="button"
                       onClick={() => setDraft({ ...draft, skills: draft.skills.filter((_, i) => i !== idx) })}
-                      className="text-emerald-400 hover:text-emerald-100 cursor-pointer"
+                      className="text-emerald-700 hover:text-emerald-950 dark:text-emerald-400 dark:hover:text-emerald-100 cursor-pointer"
                     >
                       ×
                     </button>
@@ -676,8 +676,8 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
               </div>
 
               {/* Quick Add Suggestions */}
-              <div className="pt-2 border-t border-white/[0.04] space-y-1.5">
-                <span className="text-[10px] text-[#9AA4B2] font-semibold uppercase tracking-wider">Recommended Skills for Your Stream:</span>
+              <div className="pt-2 border-t border-slate-200 dark:border-white/[0.04] space-y-1.5">
+                <span className="text-[10px] text-slate-600 dark:text-[#9AA4B2] font-semibold uppercase tracking-wider">Recommended Skills for Your Stream:</span>
                 <div className="flex flex-wrap gap-1.5">
                   {currentConfig.suggestedSkills.map((sk, idx) => {
                     const alreadyAdded = draft.skills.includes(sk);
@@ -687,7 +687,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                         key={idx}
                         type="button"
                         onClick={() => setDraft({ ...draft, skills: [...draft.skills, sk] })}
-                        className="px-2 py-0.5 rounded-md text-[11px] bg-white/[0.04] hover:bg-white/[0.1] text-[#9AA4B2] hover:text-[#F5F7FA] border border-white/[0.06] cursor-pointer"
+                        className="px-2 py-0.5 rounded-md text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-950 border border-slate-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.1] dark:text-[#9AA4B2] dark:hover:text-[#F5F7FA] dark:border-white/[0.06] cursor-pointer"
                       >
                         + {sk}
                       </button>
@@ -700,27 +700,27 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
 
           {/* Section 7: Experience / Postings / Apprenticeships */}
           {activeSection === 'experience' && (
-            <div className="p-5 rounded-2xl bg-[#121826] border border-white/[0.08] space-y-4 animate-in fade-in duration-150">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-4 animate-in fade-in duration-150">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-[#F5F7FA]">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-[#F5F7FA]">
                     {draft.resumeType === 'professional' ? 'Clinical Postings / Articleship / Chamber Training' : 'Practical Experience / Apprenticeship'}
                   </h3>
-                  <p className="text-[11px] text-[#9AA4B2]">Optional for freshers and student profiles</p>
+                  <p className="text-[11px] text-slate-600 dark:text-[#9AA4B2]">Optional for freshers and student profiles</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => toggleSection('experience')}
-                  className="text-xs text-[#9AA4B2] hover:text-[#F5F7FA] flex items-center gap-1 cursor-pointer"
+                  className="text-xs text-slate-600 hover:text-slate-900 dark:text-[#9AA4B2] dark:hover:text-[#F5F7FA] flex items-center gap-1 cursor-pointer"
                 >
-                  {draft.hiddenSections.includes('experience') ? <EyeOff className="w-3.5 h-3.5 text-rose-400" /> : <Eye className="w-3.5 h-3.5 text-emerald-400" />}
+                  {draft.hiddenSections.includes('experience') ? <EyeOff className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" /> : <Eye className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
                   <span>{draft.hiddenSections.includes('experience') ? 'Section Hidden (Honest for Students)' : 'Visible'}</span>
                 </button>
               </div>
 
               {draft.hiddenSections.includes('experience') ? (
-                <div className="p-4 rounded-xl bg-cyan-950/20 border border-cyan-500/20 text-xs text-[#9AA4B2] space-y-1">
-                  <div className="font-bold text-cyan-300">Notice for Students & Freshers:</div>
+                <div className="p-4 rounded-xl bg-cyan-50 dark:bg-cyan-950/20 border border-cyan-200 dark:border-cyan-500/20 text-xs text-slate-700 dark:text-[#9AA4B2] space-y-1">
+                  <div className="font-bold text-cyan-800 dark:text-cyan-300">Notice for Students & Freshers:</div>
                   <p className="text-[11px]">
                     This section is intentionally hidden for your profile. Academic recruiters do not expect high school or junior college students to have employment history. Toggle visibility above only if you have a genuine internship, apprenticeship, or clinical posting.
                   </p>
@@ -740,27 +740,27 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                       };
                       setDraft({ ...draft, experience: [...draft.experience, newExp] });
                     }}
-                    className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#C5F36B]/15 text-[#C5F36B] border border-[#C5F36B]/30 flex items-center gap-1 cursor-pointer"
+                    className="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-[#C5F36B]/15 dark:text-[#C5F36B] dark:border-[#C5F36B]/30 flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3 h-3" />
                     <span>Add Experience / Training Record</span>
                   </button>
 
                   {draft.experience.map((exp, idx) => (
-                    <div key={exp.id} className="p-4 rounded-xl bg-[#080B11] border border-white/[0.06] space-y-2 text-xs">
-                      <div className="flex items-center justify-between font-bold text-[#9AA4B2]">
+                    <div key={exp.id} className="p-4 rounded-xl bg-slate-50 dark:bg-[#080B11] border border-slate-200 dark:border-white/[0.06] space-y-2 text-xs">
+                      <div className="flex items-center justify-between font-bold text-slate-600 dark:text-[#9AA4B2]">
                         <span>Record #{idx + 1}</span>
                         <button
                           type="button"
                           onClick={() => setDraft({ ...draft, experience: draft.experience.filter(e => e.id !== exp.id) })}
-                          className="text-rose-400 hover:text-rose-300 p-1 cursor-pointer"
+                          className="text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 p-1 cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <div>
-                          <label className="text-[10px] text-[#9AA4B2] block mb-0.5">Role / Position Title</label>
+                          <label className="text-[10px] text-slate-600 dark:text-[#9AA4B2] block mb-0.5">Role / Position Title</label>
                           <input
                             type="text"
                             value={exp.roleTitle}
@@ -769,11 +769,11 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                               updated[idx].roleTitle = e.target.value;
                               setDraft({ ...draft, experience: updated });
                             }}
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-[#121826] border border-white/[0.08] text-[#F5F7FA]"
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121826] border border-slate-300 dark:border-white/[0.08] text-slate-900 dark:text-[#F5F7FA]"
                           />
                         </div>
                         <div>
-                          <label className="text-[10px] text-[#9AA4B2] block mb-0.5">Organization / Company</label>
+                          <label className="text-[10px] text-slate-600 dark:text-[#9AA4B2] block mb-0.5">Organization / Company</label>
                           <input
                             type="text"
                             value={exp.organization}
@@ -782,7 +782,7 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
                               updated[idx].organization = e.target.value;
                               setDraft({ ...draft, experience: updated });
                             }}
-                            className="w-full px-2.5 py-1.5 rounded-lg bg-[#121826] border border-white/[0.08] text-[#F5F7FA]"
+                            className="w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#121826] border border-slate-300 dark:border-white/[0.08] text-slate-900 dark:text-[#F5F7FA]"
                           />
                         </div>
                       </div>
@@ -795,29 +795,29 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
 
           {/* Section 8: Achievements & Extracurricular */}
           {activeSection === 'achievements' && (
-            <div className="p-5 rounded-2xl bg-[#121826] border border-white/[0.08] space-y-4 animate-in fade-in duration-150">
-              <h3 className="text-sm font-bold text-[#F5F7FA]">Achievements, Honors & Activities</h3>
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#121826] border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-4 animate-in fade-in duration-150">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-[#F5F7FA]">Achievements, Honors & Activities</h3>
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#9AA4B2] mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-[#9AA4B2] mb-1">
                     Academic Achievements & Awards (One per line)
                   </label>
                   <textarea
                     rows={3}
                     value={draft.achievements.join('\n')}
                     onChange={e => setDraft({ ...draft, achievements: e.target.value.split('\n').filter(Boolean) })}
-                    className="w-full p-2.5 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs text-[#F5F7FA]"
+                    className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-[#080B11] border border-slate-300 dark:border-white/[0.08] text-xs text-slate-900 dark:text-[#F5F7FA]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#9AA4B2] mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-[#9AA4B2] mb-1">
                     Extracurricular Activities & Leadership (Sports, NCC, NSS, Clubs)
                   </label>
                   <textarea
                     rows={3}
                     value={draft.extracurricular.join('\n')}
                     onChange={e => setDraft({ ...draft, extracurricular: e.target.value.split('\n').filter(Boolean) })}
-                    className="w-full p-2.5 rounded-xl bg-[#080B11] border border-white/[0.08] text-xs text-[#F5F7FA]"
+                    className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-[#080B11] border border-slate-300 dark:border-white/[0.08] text-xs text-slate-900 dark:text-[#F5F7FA]"
                   />
                 </div>
               </div>
@@ -827,9 +827,9 @@ export const ResumeBuilderView: React.FC<ResumeBuilderViewProps> = ({ user, onNa
 
         {/* RIGHT COLUMN: LIVE RESUME DOCUMENT PREVIEW */}
         <div className="lg:col-span-6 space-y-3">
-          <div className="flex items-center justify-between text-xs text-[#9AA4B2] px-1 no-print">
-            <span className="font-bold text-[#F5F7FA]">Real-Time A4 Document Preview</span>
-            <span className="text-[11px] text-cyan-400">Updates instantly as you type</span>
+          <div className="flex items-center justify-between text-xs text-slate-600 dark:text-[#9AA4B2] px-1 no-print">
+            <span className="font-bold text-slate-900 dark:text-[#F5F7FA]">Real-Time A4 Document Preview</span>
+            <span className="text-[11px] text-cyan-700 dark:text-cyan-400">Updates instantly as you type</span>
           </div>
 
           {/* DOCUMENT PAPER CANVAS */}

@@ -52,9 +52,9 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
           ) : (
             <Moon className="w-3.5 h-3.5 text-slate-600" />
           )}
-          <span>{isDark ? 'Dark Mode' : 'Light Mode'}</span>
+          <span>Dark Mode</span>
         </div>
-        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
           {isDark ? 'ON' : 'OFF'}
         </span>
       </button>

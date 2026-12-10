@@ -254,7 +254,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
               >
                 <div className="flex items-center justify-between mb-3">
                   <CompanyBadge name={preset.name} code={preset.code} companyId={preset.id} size="sm" showCategory={false} />
-                  <span className="text-[10px] uppercase font-bold text-slate-400">
+                  <span className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-400">
                     {preset.category}
                   </span>
                 </div>
@@ -305,7 +305,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
       </section>
 
       {/* 6. Bottom CTA Strip */}
-      <section className="py-16 bg-[#0A2540] text-white border-t border-slate-200">
+      <section className="preserve-dark py-16 bg-[#0A2540] text-white border-t border-slate-200 dark:border-slate-800">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-5">
           <h2 className="text-2xl sm:text-4xl font-extrabold text-white">
             Ready to Ace Your Next Technical Interview?

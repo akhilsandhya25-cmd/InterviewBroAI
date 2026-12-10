@@ -124,7 +124,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <span className="hidden md:block text-xs font-semibold text-slate-800 dark:text-slate-200 max-w-[130px] truncate">
                     {user.full_name || user.email.split('@')[0]}
                   </span>
-                  <ChevronDown className={`w-3.5 h-3.5 text-slate-400 hidden xs:block transition-transform duration-150 ${isUserMenuOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-3.5 h-3.5 text-slate-600 dark:text-slate-400 hidden xs:block transition-transform duration-150 ${isUserMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {/* Dropdown Menu */}
@@ -171,7 +171,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         }}
                         className="w-full flex items-center gap-2.5 px-4 py-2 text-xs text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-indigo-50/50 dark:hover:bg-indigo-500/10 transition-colors text-left"
                       >
-                        <SettingsIcon className="w-4 h-4 text-slate-400" />
+                        <SettingsIcon className="w-4 h-4 text-slate-600 dark:text-slate-400" />
                         <span>Settings & Privacy</span>
                       </button>
 

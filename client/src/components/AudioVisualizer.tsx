@@ -98,8 +98,8 @@ export const AudioVisualizer: React.FC<AudioVisualizerProps> = ({ stream, isActi
   }, [stream, isActive]);
 
   return (
-    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800">
-      <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500">
+    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800">
+      <span className="text-[10px] uppercase font-bold tracking-wider text-slate-600 dark:text-slate-400">
         Audio In
       </span>
       <canvas

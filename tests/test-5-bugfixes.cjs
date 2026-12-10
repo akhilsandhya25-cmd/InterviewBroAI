@@ -162,8 +162,17 @@ async function runTests() {
   // --- ISSUE 4 TESTS ---
   console.log('[Issue 4] Testing Low-Contrast Button Fixes...');
   const authModalSrc = fs.readFileSync(path.resolve('client/src/components/AuthModal.tsx'), 'utf8');
-  assert.ok(authModalSrc.includes('bg-[#182132] hover:bg-[#223049] text-white'), 'Google auth button must have high-contrast white text on dark background');
-  assert.ok(authModalSrc.includes('bg-[#121826] px-3 text-[10px] font-semibold text-slate-300'), 'Auth modal divider must be centered with crisp contrast matching modal surface');
+  assert.ok(
+    (authModalSrc.includes('bg-[#182132] hover:bg-[#223049] text-white') ||
+      (authModalSrc.includes('bg-white hover:bg-slate-50 dark:bg-[#182132] dark:hover:bg-[#223049]') &&
+        authModalSrc.includes('text-slate-900 dark:text-white'))),
+    'Google auth button must have high-contrast text in both light and dark themes'
+  );
+  assert.ok(
+    (authModalSrc.includes('bg-[#121826] px-3 text-[10px] font-semibold text-slate-300') ||
+      authModalSrc.includes('bg-white dark:bg-[#121826] px-3 text-[10px] font-semibold text-slate-600 dark:text-slate-300')),
+    'Auth modal divider must be centered with crisp contrast matching modal surface in both themes'
+  );
 
   const roomSrc = fs.readFileSync(path.resolve('client/src/pages/InterviewRoom.tsx'), 'utf8');
   const badRoomContrastMatches = roomSrc.match(/bg-slate-100(?:\s+hover:bg-slate-200)?(?:\s+border-slate-200\/90)?\s+text-(?:white|slate-200|slate-300)(?!\s*dark:)/g) || [];

@@ -184,38 +184,38 @@ export const InterviewAcademy: React.FC<InterviewAcademyProps> = ({ onNavigate, 
   return (
     <div className="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8 space-y-8 pb-16">
       {/* 1. HERO & WELCOME BANNER */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#0B0F19] border border-white/[0.08] shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#C5F36B]/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#0B0F19] border border-slate-200 dark:border-white/[0.08] shadow-sm dark:shadow-xl relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/5 dark:bg-[#C5F36B]/5 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C5F36B]/10 text-[#C5F36B] border border-[#C5F36B]/25 text-xs font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-[#C5F36B]/10 dark:text-[#C5F36B] dark:border-[#C5F36B]/25 text-xs font-bold uppercase tracking-wider">
               <GraduationCap className="w-4 h-4" />
               <span>Interview Academy • Universal Preparation for Every Stream</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#F5F7FA] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 dark:text-[#F5F7FA] tracking-tight">
               Master Admissions, Vivas & Job Interviews
             </h1>
 
-            <p className="text-xs sm:text-sm text-[#9AA4B2] leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9AA4B2] leading-relaxed">
               Designed for all academic levels: Intermediate (MPC, BiPC, MEC, CEC, HEC), Diploma, Polytechnic, Undergraduate, Postgraduate, Professional degrees (Medicine, Law, CA), and ITI trades. Learn how to articulate subject knowledge, defend lab experiments, master STAR answers, and conquer interview anxiety.
             </p>
           </div>
 
           {/* Primary CTA: Continue Learning Card */}
-          <div className="p-5 rounded-2xl bg-[#121826] border border-white/[0.08] shrink-0 lg:w-80 space-y-4 shadow-lg">
+          <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#121826] border border-slate-200 dark:border-white/[0.08] shrink-0 lg:w-80 space-y-4 shadow-sm dark:shadow-lg">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold uppercase tracking-wider text-[#9AA4B2] text-[10px]">
+              <span className="font-bold uppercase tracking-wider text-slate-600 dark:text-[#9AA4B2] text-[10px]">
                 Your Progress
               </span>
-              <span className="font-bold text-[#C5F36B]">
+              <span className="font-bold text-indigo-700 dark:text-[#C5F36B]">
                 {overallPercent}% Completed
               </span>
             </div>
 
             {/* Progress Bar */}
-            <div className="w-full h-2 rounded-full bg-white/[0.06] overflow-hidden">
+            <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-white/[0.06] overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-500"
                 style={{ width: `${overallPercent}%` }}
@@ -415,78 +415,78 @@ export const InterviewAcademy: React.FC<InterviewAcademyProps> = ({ onNavigate, 
                 }}
                 className={`p-5 sm:p-6 rounded-3xl border transition-all cursor-pointer flex flex-col justify-between space-y-4 group ${
                   isLessonDone
-                    ? 'bg-[#0B0F19] border-emerald-500/30 hover:border-emerald-500/60 shadow-lg'
-                    : 'bg-[#0B0F19] border-white/[0.08] hover:border-white/[0.18] hover:bg-[#0c111e] shadow-md'
+                    ? 'bg-white dark:bg-[#0B0F19] border-emerald-300 dark:border-emerald-500/30 hover:border-emerald-500/60 shadow-sm dark:shadow-lg'
+                    : 'bg-white dark:bg-[#0B0F19] border-slate-200 dark:border-white/[0.08] hover:border-indigo-300 dark:hover:border-white/[0.18] hover:bg-slate-50/70 dark:hover:bg-[#0c111e] shadow-sm dark:shadow-md'
                 }`}
               >
                 {/* Header: Lesson # + Category Badge + Target Audience */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="w-7 h-7 rounded-lg bg-white/[0.06] text-[#F5F7FA] text-xs font-bold flex items-center justify-center border border-white/[0.08]">
+                      <span className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/[0.06] text-slate-900 dark:text-[#F5F7FA] text-xs font-bold flex items-center justify-center border border-slate-200 dark:border-white/[0.08]">
                         {lesson.number}
                       </span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#9AA4B2] bg-white/[0.03] px-2 py-0.5 rounded-md border border-white/[0.04]">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-[#9AA4B2] bg-slate-100 dark:bg-white/[0.03] px-2 py-0.5 rounded-md border border-slate-200 dark:border-white/[0.04]">
                         {module.category === 'Trade & Vocational' ? 'ITI & Technical Trades' : module.category}
                       </span>
                       {module.targetAudience && (
-                        <span className="text-[10px] font-medium text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded-md border border-cyan-500/20">
+                        <span className="text-[10px] font-medium text-cyan-800 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-500/10 px-2 py-0.5 rounded-md border border-cyan-200 dark:border-cyan-500/20">
                           {module.targetAudience}
                         </span>
                       )}
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] text-[#9AA4B2] flex items-center gap-1 font-medium">
-                        <Clock className="w-3 h-3 text-cyan-400" />
+                      <span className="text-[11px] text-slate-600 dark:text-[#9AA4B2] flex items-center gap-1 font-medium">
+                        <Clock className="w-3 h-3 text-cyan-700 dark:text-cyan-400" />
                         <span>{lesson.estimatedMinutes}m</span>
                       </span>
 
                       {lesson.videoUrl && (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-500/15 text-red-300 border border-red-500/30 flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-500/30 flex items-center gap-1">
                           <Play className="w-2.5 h-2.5 fill-current" />
                           <span>Video</span>
                         </span>
                       )}
 
                       {isLessonDone ? (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 flex items-center gap-1">
                           <CheckCircle2 className="w-3 h-3" />
                           <span>Done</span>
                         </span>
                       ) : (
-                        <span className="w-2 h-2 rounded-full bg-white/20" />
+                        <span className="w-2 h-2 rounded-full bg-slate-300 dark:bg-white/20" />
                       )}
                     </div>
                   </div>
 
                   {/* Title & Subtitle */}
                   <div>
-                    <h3 className="text-base font-bold text-[#F5F7FA] group-hover:text-[#C5F36B] transition-colors flex items-center gap-2">
-                      <Icon className="w-4 h-4 text-[#C5F36B] shrink-0" />
+                    <h3 className="text-base font-bold text-slate-900 dark:text-[#F5F7FA] group-hover:text-indigo-700 dark:group-hover:text-[#C5F36B] transition-colors flex items-center gap-2">
+                      <Icon className="w-4 h-4 text-indigo-600 dark:text-[#C5F36B] shrink-0" />
                       <span>{lesson.title}</span>
                     </h3>
-                    <p className="text-xs text-[#9AA4B2] mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-slate-600 dark:text-[#9AA4B2] mt-1 line-clamp-2 leading-relaxed">
                       {lesson.subtitle}
                     </p>
                   </div>
                 </div>
 
                 {/* Footer: Tags & Action */}
-                <div className="pt-3 border-t border-white/[0.04] flex items-center justify-between text-xs">
+                <div className="pt-3 border-t border-slate-200 dark:border-white/[0.04] flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
                     {isQuizPassed && typeof quizScore === 'number' ? (
-                      <span className="text-[11px] font-semibold text-emerald-400">
+                      <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                         Quiz: {quizScore}%
                       </span>
                     ) : (
-                      <span className="text-[11px] text-[#9AA4B2]/70">
+                      <span className="text-[11px] text-slate-600 dark:text-[#9AA4B2]/70">
                         {lesson.quiz?.length || 4} Quiz Questions • Practice Lab
                       </span>
                     )}
                   </div>
 
-                  <span className="font-bold text-xs text-[#C5F36B] flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                  <span className="font-bold text-xs text-indigo-700 dark:text-[#C5F36B] flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                     <span>{isLessonDone ? 'Review Lesson' : 'Start Lesson'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>

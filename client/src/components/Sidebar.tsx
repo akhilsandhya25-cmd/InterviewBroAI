@@ -80,7 +80,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentRoute, onNavigate, isOp
         <div className="p-4 space-y-6 overflow-y-auto flex-1">
           {/* Studio Navigation Group */}
           <div>
-            <div className="px-3 pb-2 text-[10px] font-bold tracking-wider uppercase text-slate-400 dark:text-slate-500">
+            <div className="px-3 pb-2 text-[10px] font-bold tracking-wider uppercase text-slate-600 dark:text-slate-400">
               Interview Studio
             </div>
 
@@ -99,7 +99,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentRoute, onNavigate, isOp
                     } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`} />
+                      <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'}`} />
                       <span>{item.label}</span>
                     </div>
                     {item.badge && (
@@ -119,7 +119,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentRoute, onNavigate, isOp
 
           {/* Account & Trust Navigation Group */}
           <div>
-            <div className="px-3 pb-2 text-[10px] font-bold tracking-wider uppercase text-slate-400 dark:text-slate-500">
+            <div className="px-3 pb-2 text-[10px] font-bold tracking-wider uppercase text-slate-600 dark:text-slate-400">
               Account & Governance
             </div>
 
@@ -138,7 +138,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentRoute, onNavigate, isOp
                     } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`} />
+                      <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'}`} />
                       <span>{item.label}</span>
                     </div>
                   </button>
@@ -190,7 +190,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentRoute, onNavigate, isOp
               />
             </div>
 
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed mb-2.5">
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed mb-2.5">
               Every student gets 5 free AI evaluation sessions. No credit card required.
             </p>
 

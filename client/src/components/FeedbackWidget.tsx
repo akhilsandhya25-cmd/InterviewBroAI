@@ -357,7 +357,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({ currentRoute }) 
                       <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                         No feedback notes found yet.
                       </p>
-                      <p className="text-[11px] text-slate-400 max-w-xs mx-auto">
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 max-w-xs mx-auto">
                         Share InterviewBro with your friends and ask them to tap the "Feedback" button to leave their thoughts!
                       </p>
                       <button
@@ -413,26 +413,26 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({ currentRoute }) 
                           <div className="flex items-center justify-between pt-2 border-t border-slate-200/60 dark:border-slate-700/60 text-[10px] text-slate-500 dark:text-slate-400">
                             <div className="flex items-center gap-2">
                               <span className="flex items-center gap-1 font-semibold text-slate-700 dark:text-slate-300">
-                                <User className="w-3 h-3 text-slate-400" />
+                                <User className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                                 {item.name || 'Anonymous Friend'}
                               </span>
                               {item.email && (
-                                <span className="flex items-center gap-1 text-slate-400">
-                                  <Mail className="w-3 h-3 text-slate-400" />
+                                <span className="flex items-center gap-1 text-slate-600 dark:text-slate-400">
+                                  <Mail className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                                   {item.email}
                                 </span>
                               )}
                             </div>
                             <div className="flex items-center gap-3">
                               <span className="flex items-center gap-1">
-                                <Calendar className="w-3 h-3 text-slate-400" />
+                                <Calendar className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                                 {new Date(item.createdAt).toLocaleDateString()}
                               </span>
                               <button
                                 type="button"
                                 onClick={(e) => handleDeleteFeedback(item.id, e)}
                                 disabled={deletingId === item.id}
-                                className="text-[10px] font-semibold text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:underline flex items-center gap-1 transition-colors"
+                                className="text-[10px] font-semibold text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:underline flex items-center gap-1 transition-colors"
                                 title="Delete this review"
                               >
                                 <Trash2 className="w-3 h-3" />
@@ -557,7 +557,7 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({ currentRoute }) 
                       <label htmlFor="feedback-message" className="block text-xs font-bold text-slate-700 dark:text-slate-300">
                         Your Feedback or Suggestions <span className="text-red-500">*</span>
                       </label>
-                      <span className="text-[11px] text-slate-400">
+                      <span className="text-[11px] text-slate-600 dark:text-slate-400">
                         {message.length}/3000
                       </span>
                     </div>

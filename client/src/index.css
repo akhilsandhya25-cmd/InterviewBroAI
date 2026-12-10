@@ -253,53 +253,38 @@
   box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--primary-blue);
 }
 
-/* Universal Palette Normalization — White Background, Blue & Red Accents */
-:root:not(.dark) [class*="bg-[#080B11]"],
-:root:not(.dark) [class*="bg-[#080b11]"],
-:root:not(.dark) [class*="bg-[#0B0F19]"],
-:root:not(.dark) [class*="bg-[#0b101c]"],
-:root:not(.dark) [class*="bg-[#0c111e]"],
-:root:not(.dark) [class*="bg-[#0c111c]"],
-:root:not(.dark) [class*="bg-[#060911]"] {
+/* Universal Palette Normalization — White Background, Blue & Red Accents
+   Uses space/start-of-class boundaries ([class^="x"], [class*=" x"]) so dark:-prefixed utilities never collide in Light Mode,
+   and skips explicit .preserve-dark containers and their descendants. */
+:root:not(.dark) :is([class^="bg-[#080B11]"], [class*=" bg-[#080B11]"], [class^="bg-[#080b11]"], [class*=" bg-[#080b11]"], [class^="bg-[#070B14]"], [class*=" bg-[#070B14]"], [class^="bg-[#0B0F19]"], [class*=" bg-[#0B0F19]"], [class^="bg-[#0b101c]"], [class*=" bg-[#0b101c]"], [class^="bg-[#0c111e]"], [class*=" bg-[#0c111e]"], [class^="bg-[#0c111c]"], [class*=" bg-[#0c111c]"], [class^="bg-[#060911]"], [class*=" bg-[#060911]"], [class^="bg-[#0F172A]"], [class*=" bg-[#0F172A]"], [class^="bg-[#0B1120]"], [class*=" bg-[#0B1120]"], [class^="bg-[#141D33]"], [class*=" bg-[#141D33]"], [class^="bg-[#121826]"], [class*=" bg-[#121826]"], [class^="bg-[#161F32]"], [class*=" bg-[#161F32]"], [class^="bg-[#182132]"], [class*=" bg-[#182132]"], [class^="bg-[#0B0F17]"], [class*=" bg-[#0B0F17]"]):not(.preserve-dark):not(.preserve-dark *) {
   background-color: #FFFFFF !important;
 }
 
-:root:not(.dark) [class*="bg-[#121826]"],
-:root:not(.dark) [class*="bg-[#161F32]"],
-:root:not(.dark) [class*="bg-[#0B0F17]"] {
-  background-color: #FFFFFF !important;
-}
-
-:root:not(.dark) [class*="text-[#F5F7FA]"],
-:root:not(.dark) [class*="text-[#f5f7fa]"] {
+:root:not(.dark) :is([class^="text-[#F5F7FA]"], [class*=" text-[#F5F7FA]"], [class^="text-[#f5f7fa]"], [class*=" text-[#f5f7fa]"]):not(.preserve-dark):not(.preserve-dark *) {
   color: #0F172A !important;
 }
 
-:root:not(.dark) [class*="text-[#9AA4B2]"],
-:root:not(.dark) [class*="text-[#9aa4b2]"],
-:root:not(.dark) [class*="bg-[#121826]"] [class*="text-slate-300"],
-:root:not(.dark) [class*="bg-[#121826]"] [class*="text-slate-200"] {
+:root:not(.dark) :is([class^="text-[#9AA4B2]"], [class*=" text-[#9AA4B2]"], [class^="text-[#9aa4b2]"], [class*=" text-[#9aa4b2]"]):not(.preserve-dark):not(.preserve-dark *) {
   color: #475569 !important;
 }
 
-:root:not(.dark) [class*="border-white/"] {
+:root:not(.dark) :is([class^="border-white/"], [class*=" border-white/"]):not(.preserve-dark):not(.preserve-dark *) {
   border-color: #E2E8F0 !important;
 }
 
-:root:not(.dark) [class*="hover:bg-white/"]:hover {
+:root:not(.dark) [class*=" hover:bg-white/"]:hover:not(.preserve-dark):not(.preserve-dark *) {
   background-color: #F1F5F9 !important;
 }
 
-:root:not(.dark) [class*="hover:text-[#F5F7FA]"]:hover {
+:root:not(.dark) [class*=" hover:text-[#F5F7FA]"]:hover:not(.preserve-dark):not(.preserve-dark *) {
   color: #0F172A !important;
 }
 
-:root:not(.dark) [class*="text-[#C5F36B]"],
-:root:not(.dark) [class*="text-lime"] {
+:root:not(.dark) :is([class^="text-[#C5F36B]"], [class*=" text-[#C5F36B]"], [class^="text-lime"], [class*=" text-lime"]):not(.preserve-dark):not(.preserve-dark *) {
   color: #1D4ED8 !important;
 }
 
-:root:not(.dark) [class*="border-[#C5F36B]"] {
+:root:not(.dark) :is([class^="border-[#C5F36B]"], [class*=" border-[#C5F36B]"]):not(.preserve-dark):not(.preserve-dark *) {
   border-color: #1D4ED8 !important;
 }
 
@@ -307,51 +292,73 @@
   --tw-ring-color: #1D4ED8 !important;
 }
 
+/* Light-mode readable contrast fallbacks for un-prefixed pastel status & neutral text */
+:root:not(.dark) .text-slate-300:not(.preserve-dark):not(.preserve-dark *),
+:root:not(.dark) .text-slate-400:not(.preserve-dark):not(.preserve-dark *) {
+  color: #475569;
+}
+:root:not(.dark) .text-slate-200:not(.preserve-dark):not(.preserve-dark *) {
+  color: #334155;
+}
+:root:not(.dark) .text-amber-200:not(.preserve-dark):not(.preserve-dark *),
+:root:not(.dark) .text-amber-300:not(.preserve-dark):not(.preserve-dark *) {
+  color: #92400E;
+}
+:root:not(.dark) .text-emerald-300:not(.preserve-dark):not(.preserve-dark *),
+:root:not(.dark) .text-emerald-400:not(.preserve-dark):not(.preserve-dark *) {
+  color: #047857;
+}
+:root:not(.dark) .text-rose-200:not(.preserve-dark):not(.preserve-dark *),
+:root:not(.dark) .text-rose-300:not(.preserve-dark):not(.preserve-dark *) {
+  color: #9F1239;
+}
+:root:not(.dark) .text-cyan-300:not(.preserve-dark):not(.preserve-dark *),
+:root:not(.dark) .text-cyan-400:not(.preserve-dark):not(.preserve-dark *) {
+  color: #0E7490;
+}
+:root:not(.dark) .text-violet-300:not(.preserve-dark):not(.preserve-dark *),
+:root:not(.dark) .text-violet-400:not(.preserve-dark):not(.preserve-dark *) {
+  color: #6D28D9;
+}
+
 /* Form controls & typography safety fallbacks in light mode */
 :root:not(.dark) input:not([type="checkbox"]):not([type="radio"]),
 :root:not(.dark) textarea,
 :root:not(.dark) select {
   color: #0F172A !important;
+  border-color: #CBD5E1;
 }
 :root:not(.dark) input::placeholder,
 :root:not(.dark) textarea::placeholder {
-  color: #94A3B8 !important;
+  color: #64748B !important;
+  opacity: 1;
 }
 
 /* Guard against legacy dark-theme text-white becoming invisible on white surfaces */
-:root:not(.dark) [class*="bg-white"] .text-white:not(button):not(button *):not(a):not(a *),
-:root:not(.dark) [class*="bg-slate-50"] .text-white:not(button):not(button *):not(a):not(a *),
-:root:not(.dark) [class*="bg-[#0B0F19]"] .text-white:not(button):not(button *):not(a):not(a *),
-:root:not(.dark) [class*="bg-[#080B11]"] .text-white:not(button):not(button *):not(a):not(a *) {
+:root:not(.dark) :is([class*="bg-white"], [class*="bg-slate-50"]) .text-white:not(.preserve-dark):not(.preserve-dark *):not(button):not(button *):not(a):not(a *) {
   color: #0F172A !important;
 }
 
-:root:not(.dark) [class*="bg-white"] label.text-white,
-:root:not(.dark) [class*="bg-slate-50"] label.text-white,
-:root:not(.dark) [class*="bg-[#0B0F19]"] label.text-white,
-:root:not(.dark) [class*="bg-[#080B11]"] label.text-white,
-:root:not(.dark) label[class*="text-white"],
-:root:not(.dark) label {
+:root:not(.dark) label:not(.preserve-dark):not(.preserve-dark *) {
   color: #0F172A;
 }
 
-:root:not(.dark) [class*="bg-white"] h1.text-white,
-:root:not(.dark) [class*="bg-white"] h2.text-white,
-:root:not(.dark) [class*="bg-white"] h3.text-white,
-:root:not(.dark) [class*="bg-white"] h4.text-white,
-:root:not(.dark) [class*="bg-[#0B0F19]"] h1.text-white,
-:root:not(.dark) [class*="bg-[#0B0F19]"] h2.text-white,
-:root:not(.dark) [class*="bg-[#0B0F19]"] h3.text-white,
-:root:not(.dark) [class*="bg-[#0B0F19]"] h4.text-white,
-:root:not(.dark) h1[class*="text-white"],
-:root:not(.dark) h2[class*="text-white"],
-:root:not(.dark) h3[class*="text-white"],
-:root:not(.dark) h4[class*="text-white"] {
+:root:not(.dark) :is(h1, h2, h3, h4):is([class^="text-white"], [class*=" text-white"]):not(.preserve-dark):not(.preserve-dark *) {
   color: #0F172A !important;
 }
 
-:root:not(.dark) [class*="bg-white/["] {
-  background-color: #F8FAFC !important;
+/* Explicitly preserve light text inside intentional dark surfaces (.preserve-dark) even in Light Mode */
+:root:not(.dark) .preserve-dark .text-white {
+  color: #FFFFFF !important;
+}
+:root:not(.dark) .preserve-dark .text-slate-200 {
+  color: #E2E8F0 !important;
+}
+:root:not(.dark) .preserve-dark .text-slate-300 {
+  color: #CBD5E1 !important;
+}
+:root:not(.dark) .preserve-dark .text-slate-400 {
+  color: #94A3B8 !important;
 }
 
 /* Native select & option contrast in light vs dark mode */
@@ -367,25 +374,17 @@
   color: #F8FAFC;
 }
 
-/* Ensure vibrant colored buttons and chips keep crisp, legible text */
-:root:not(.dark) [class*="bg-blue-600"],
-:root:not(.dark) [class*="bg-blue-600"] *,
-:root:not(.dark) [class*="bg-indigo-600"],
-:root:not(.dark) [class*="bg-indigo-600"] *,
-:root:not(.dark) [class*="bg-indigo-500"]:not([class*="bg-indigo-500/"]),
-:root:not(.dark) [class*="bg-indigo-500"]:not([class*="bg-indigo-500/"]) *,
-:root:not(.dark) [class*="bg-violet-600"],
-:root:not(.dark) [class*="bg-violet-600"] *,
-:root:not(.dark) [class*="bg-emerald-600"],
-:root:not(.dark) [class*="bg-emerald-600"] *,
-:root:not(.dark) [class*="bg-rose-600"],
-:root:not(.dark) [class*="bg-rose-600"] *,
-:root:not(.dark) [class*="bg-orange-500"]:not([class*="bg-orange-500/"]),
-:root:not(.dark) [class*="bg-orange-500"]:not([class*="bg-orange-500/"]) * {
+/* Ensure solid light-mode colored buttons keep crisp text (exclude dark:-prefixed and translucent bg-*\/NN) */
+:root:not(.dark) :is([class^="bg-blue-600"], [class*=" bg-blue-600"], [class^="bg-indigo-600"], [class*=" bg-indigo-600"], [class^="bg-indigo-500"], [class*=" bg-indigo-500"], [class^="bg-violet-600"], [class*=" bg-violet-600"], [class^="bg-emerald-600"], [class*=" bg-emerald-600"], [class^="bg-rose-600"], [class*=" bg-rose-600"], [class^="bg-orange-500"], [class*=" bg-orange-500"]):not([class*="bg-indigo-500/"]):not([class*="bg-violet-600/"]):not([class*="bg-orange-500/"]) {
   color: #FFFFFF !important;
 }
-:root:not(.dark) [class*="bg-[#C5F36B]"],
-:root:not(.dark) [class*="bg-[#C5F36B]"] * {
+:root:not(.dark) :is([class^="bg-blue-600"], [class*=" bg-blue-600"], [class^="bg-indigo-600"], [class*=" bg-indigo-600"], [class^="bg-indigo-500"], [class*=" bg-indigo-500"], [class^="bg-violet-600"], [class*=" bg-violet-600"], [class^="bg-emerald-600"], [class*=" bg-emerald-600"], [class^="bg-rose-600"], [class*=" bg-rose-600"], [class^="bg-orange-500"], [class*=" bg-orange-500"]):not([class*="bg-indigo-500/"]):not([class*="bg-violet-600/"]):not([class*="bg-orange-500/"]) * {
+  color: #FFFFFF !important;
+}
+:root:not(.dark) :is([class^="bg-[#C5F36B]"], [class*=" bg-[#C5F36B]"]):not([class*="bg-[#C5F36B]/"]) {
+  color: #080B11 !important;
+}
+:root:not(.dark) :is([class^="bg-[#C5F36B]"], [class*=" bg-[#C5F36B]"]):not([class*="bg-[#C5F36B]/"]) * {
   color: #080B11 !important;
 }
 

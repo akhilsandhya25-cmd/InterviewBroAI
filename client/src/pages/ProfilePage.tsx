@@ -489,7 +489,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ onNavigate }) => {
                     <button
                       type="button"
                       onClick={() => handleRemoveSkill(skill)}
-                      className="text-slate-400 hover:text-rose-600 ml-1 cursor-pointer font-bold p-1 touch-manipulation"
+                      className="text-slate-600 dark:text-slate-400 hover:text-rose-600 ml-1 cursor-pointer font-bold p-1 touch-manipulation"
                       aria-label={`Remove ${skill}`}
                     >
                       ×

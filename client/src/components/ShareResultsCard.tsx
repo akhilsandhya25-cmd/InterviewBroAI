@@ -93,7 +93,7 @@ export const ShareResultsCard: React.FC<ShareResultsCardProps> = ({
   return (
     <section
       aria-label="Results Overview and Shareable Summary"
-      className="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-indigo-950 via-[#0F172A] to-violet-950/80 border border-indigo-500/30 p-5 sm:p-7 text-white shadow-xl space-y-5 print:hidden"
+      className="preserve-dark rounded-2xl sm:rounded-3xl bg-gradient-to-br from-indigo-950 via-[#0F172A] to-violet-950/80 border border-indigo-500/30 p-5 sm:p-7 text-white shadow-xl space-y-5 print:hidden"
       data-testid="shareable-results-card"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

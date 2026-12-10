@@ -282,20 +282,20 @@ const AppContent: React.FC = () => {
   const renderInterviewEligibilityBarrier = (eligibility: any) => {
     return (
       <div className="max-w-3xl mx-auto px-4 py-12">
-        <div className="p-8 sm:p-10 rounded-3xl bg-[#0F172A] border border-slate-800 shadow-2xl text-center space-y-6">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-400">
-            <GraduationCap className="w-8 h-8 text-indigo-400" />
+        <div className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-2xl text-center space-y-6">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-400/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+            <GraduationCap className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
           </div>
 
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs font-semibold text-[#9AA4B2]">
-              <Info className="w-3.5 h-3.5 text-indigo-400" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-xs font-semibold text-slate-700 dark:text-[#9AA4B2]">
+              <Info className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
               <span>Mock Interview Policy</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#F5F7FA]">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-[#F5F7FA]">
               {eligibility.status === 'incomplete' ? 'Candidate Details Verification' : 'AI Mock Interview Access'}
             </h2>
-            <p className="text-xs sm:text-sm text-[#9AA4B2] max-w-xl mx-auto leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9AA4B2] max-w-xl mx-auto leading-relaxed">
               {eligibility.reason}
             </p>
           </div>
@@ -304,15 +304,15 @@ const AppContent: React.FC = () => {
             <button
               type="button"
               onClick={() => navigateTo('academy')}
-              className="p-4 rounded-2xl bg-[#0B1120] border border-slate-800 hover:border-indigo-400/40 hover:bg-indigo-500/5 transition-all group cursor-pointer"
+              className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0B1120] border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-400/40 hover:bg-indigo-50/70 dark:hover:bg-indigo-500/5 transition-all group cursor-pointer"
             >
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-indigo-500/15 text-indigo-400 shrink-0">
+                <div className="p-2.5 rounded-xl bg-indigo-100 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 shrink-0">
                   <BookOpen className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-[#F5F7FA] group-hover:text-indigo-300">Interview Academy</div>
-                  <div className="text-[10px] text-[#9AA4B2]">Interactive masterclasses & quizzes</div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-[#F5F7FA] group-hover:text-indigo-700 dark:group-hover:text-indigo-300">Interview Academy</div>
+                  <div className="text-[10px] text-slate-600 dark:text-[#9AA4B2]">Interactive masterclasses & quizzes</div>
                 </div>
               </div>
             </button>
@@ -320,15 +320,15 @@ const AppContent: React.FC = () => {
             <button
               type="button"
               onClick={() => navigateTo('builder')}
-              className="p-4 rounded-2xl bg-[#0B0F17] border border-white/[0.08] hover:border-emerald-400/40 hover:bg-emerald-400/5 transition-all group cursor-pointer"
+              className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/[0.08] hover:border-emerald-400 dark:hover:border-emerald-400/40 hover:bg-emerald-50/70 dark:hover:bg-emerald-400/5 transition-all group cursor-pointer"
             >
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 shrink-0">
+                <div className="p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 shrink-0">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-[#F5F7FA] group-hover:text-emerald-400">Resume Builder</div>
-                  <div className="text-[10px] text-[#9AA4B2]">Stream-tailored resume creator</div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-[#F5F7FA] group-hover:text-emerald-700 dark:group-hover:text-emerald-400">Resume Builder</div>
+                  <div className="text-[10px] text-slate-600 dark:text-[#9AA4B2]">Stream-tailored resume creator</div>
                 </div>
               </div>
             </button>
@@ -336,15 +336,15 @@ const AppContent: React.FC = () => {
             <button
               type="button"
               onClick={() => navigateTo('resume')}
-              className="p-4 rounded-2xl bg-[#0B0F17] border border-white/[0.08] hover:border-cyan-400/40 hover:bg-cyan-400/5 transition-all group cursor-pointer"
+              className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/[0.08] hover:border-cyan-500 dark:hover:border-cyan-400/40 hover:bg-cyan-50/70 dark:hover:bg-cyan-400/5 transition-all group cursor-pointer"
             >
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-cyan-500/15 text-cyan-400 shrink-0">
+                <div className="p-2.5 rounded-xl bg-cyan-100 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 shrink-0">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-[#F5F7FA] group-hover:text-cyan-400">Resume Analyzer</div>
-                  <div className="text-[10px] text-[#9AA4B2]">ATS scan & rubric score</div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-[#F5F7FA] group-hover:text-cyan-700 dark:group-hover:text-cyan-400">Resume Analyzer</div>
+                  <div className="text-[10px] text-slate-600 dark:text-[#9AA4B2]">ATS scan & rubric score</div>
                 </div>
               </div>
             </button>
@@ -352,25 +352,25 @@ const AppContent: React.FC = () => {
             <button
               type="button"
               onClick={() => navigateTo('profile')}
-              className="p-4 rounded-2xl bg-[#0B0F17] border border-white/[0.08] hover:border-amber-400/40 hover:bg-amber-400/5 transition-all group cursor-pointer"
+              className="p-4 rounded-2xl bg-slate-50 dark:bg-[#0B0F17] border border-slate-200 dark:border-white/[0.08] hover:border-amber-400 dark:hover:border-amber-400/40 hover:bg-amber-50/70 dark:hover:bg-amber-400/5 transition-all group cursor-pointer"
             >
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-amber-500/15 text-amber-400 shrink-0">
+                <div className="p-2.5 rounded-xl bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400 shrink-0">
                   <Users className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-[#F5F7FA] group-hover:text-amber-400">Profile Settings</div>
-                  <div className="text-[10px] text-[#9AA4B2]">Update your degree and education</div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-[#F5F7FA] group-hover:text-amber-700 dark:group-hover:text-amber-400">Profile Settings</div>
+                  <div className="text-[10px] text-slate-600 dark:text-[#9AA4B2]">Update your degree and education</div>
                 </div>
               </div>
             </button>
           </div>
 
-          <div className="pt-4 border-t border-white/[0.06] flex items-center justify-center gap-4">
+          <div className="pt-4 border-t border-slate-200 dark:border-white/[0.06] flex items-center justify-center gap-4">
             <button
               type="button"
               onClick={() => navigateTo('dashboard')}
-              className="text-xs text-[#9AA4B2] hover:text-[#F5F7FA] transition-colors cursor-pointer"
+              className="text-xs text-slate-600 hover:text-slate-900 dark:text-[#9AA4B2] dark:hover:text-[#F5F7FA] transition-colors cursor-pointer"
             >
               ← Return to Dashboard
             </button>
@@ -512,7 +512,7 @@ const AppContent: React.FC = () => {
               className="relative z-10 w-72 max-w-[82vw] h-full bg-white dark:bg-[#0B1120] border-r border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between shadow-2xl"
             >
               <nav className="space-y-1.5">
-                <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                   Explore InterviewBro
                 </div>
                 <button
