@@ -147,7 +147,7 @@ export const PrivacyCenterPage: React.FC<PrivacyCenterPageProps> = ({ onNavigate
             <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-slate-700 dark:text-[#9AA4B2]">
               <div className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>Client-Side Local Video Mirror</span>
+                <span>Opt-In Temporary Video Analysis</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -219,7 +219,7 @@ export const PrivacyCenterPage: React.FC<PrivacyCenterPageProps> = ({ onNavigate
               <span>Media & Biometrics Disclosure:</span>
             </div>
             <p className="text-slate-600 dark:text-[#9AA4B2] leading-relaxed text-[11px]">
-              During live mock interviews, camera feed is attached directly to your local HTML5 video element mirror via <code className="text-indigo-700 bg-indigo-50 dark:text-[#C5F36B] dark:bg-white/[0.06] px-1 py-0.5 rounded">srcObject</code>. No video frames, video recordings, or facial scans are ever uploaded to our servers or AI providers. We do not perform facial-expression recognition, emotion detection, or biometric profiling.
+              In default Voice-Only mode, zero camera video is captured or uploaded. If you choose optional Video + Voice mode and check the explicit upload consent box, a temporary recording is sent privately over HTTPS via a short-lived signed URL for post-interview framing, lighting, and audio-video clarity feedback, then deleted immediately after processing with deletion verification. We never retain permanent video or perform facial-expression, emotion, honesty, or biometric profiling.
             </p>
           </div>
         </div>

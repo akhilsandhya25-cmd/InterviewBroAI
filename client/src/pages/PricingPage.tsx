@@ -154,7 +154,9 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
           Fair, Accessible Interview Preparation
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-[#9AA4B2] leading-relaxed font-medium">
-          InterviewBro offers 5 full-length mock interviews completely free for every candidate. No hidden trials, no mandatory credit card.
+          {quota.freeInterviewsTotal >= 100
+            ? 'InterviewBro currently offers unrestricted AI mock interviews for students during open preview — no hidden trials, no mandatory credit card.'
+            : `InterviewBro offers ${quota.freeInterviewsTotal} full-length mock interviews completely free for every candidate. No hidden trials, no mandatory credit card.`}
         </p>
       </div>
 
@@ -167,7 +169,11 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-[#F5F7FA]">Your Current Quota Allowance</h3>
             <p className="text-xs text-slate-600 dark:text-[#9AA4B2] mt-0.5">
-              You have <strong className="text-slate-900 dark:text-[#F5F7FA]">{quota.interviewsRemaining} of {quota.freeInterviewsTotal}</strong> free full-length mock interviews remaining.
+              {quota.freeInterviewsTotal >= 100 ? (
+                <>You have <strong className="text-slate-900 dark:text-[#F5F7FA]">Unlimited Practice</strong> enabled during open student preview.</>
+              ) : (
+                <>You have <strong className="text-slate-900 dark:text-[#F5F7FA]">{quota.interviewsRemaining} of {quota.freeInterviewsTotal}</strong> free full-length mock interviews remaining.</>
+              )}
             </p>
           </div>
         </div>
@@ -199,7 +205,9 @@ export const PricingPage: React.FC<PricingPageProps> = ({ onNavigate }) => {
             <ul className="space-y-2.5 text-xs text-slate-700 dark:text-[#9AA4B2] mb-6">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                <span className="text-slate-900 dark:text-[#F5F7FA]"><strong>5 Full Mock Interviews</strong></span>
+                <span className="text-slate-900 dark:text-[#F5F7FA]">
+                  <strong>{quota.freeInterviewsTotal >= 100 ? 'Unlimited AI Mock Interviews (Preview)' : `${quota.freeInterviewsTotal} Full Mock Interviews`}</strong>
+                </span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />

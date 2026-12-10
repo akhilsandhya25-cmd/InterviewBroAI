@@ -23,7 +23,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
   const faqs = [
     {
       q: "Is InterviewBro free for college students and freshers?",
-      a: "Yes. Every student receives 5 full-length, AI-evaluated mock interview sessions complete with speech recognition, dynamic follow-up questions, and comprehensive STAR feedback reports. No credit card is required."
+      a: "Yes. During our open student preview, every candidate receives unrestricted AI-evaluated mock interview sessions complete with speech recognition, dynamic follow-up questions, and STAR feedback reports. No credit card is required."
     },
     {
       q: "Does InterviewBro judge my emotions, honesty, or personality from video?",
@@ -39,7 +39,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
     },
     {
       q: "Where is my microphone and video data processed?",
-      a: "All audio and video streams run locally in your web browser. Audio recordings are never hoarded or sold, and you have complete control to review or delete your session history at any time."
+      a: "In Voice-Only mode, speech transcription runs in your browser and zero video is captured or uploaded. If you opt into Video + Voice mode and grant recording consent, a temporary clip is uploaded over HTTPS to private encrypted storage solely for post-interview delivery analysis and permanently deleted right after processing."
     }
   ];
 
@@ -86,11 +86,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
           <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-8 text-xs font-medium text-slate-600 dark:text-slate-400">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-indigo-500" />
-              <span>5 Free Full Sessions</span>
+              <span>Free AI Mock Sessions</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-indigo-500" />
-              <span>In-Browser Speech & Video</span>
+              <span>Voice & Optional Video Mode</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-indigo-500" />
@@ -105,7 +105,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
       </section>
 
       {/* 2. Interactive Product Preview */}
-      <section className="py-16 bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800">
+      <section id="features" className="py-16 bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="rounded-3xl bg-white dark:bg-slate-900 p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-md">
             {/* Preview Header */}

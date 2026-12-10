@@ -161,8 +161,8 @@ export const LEGAL_DOCUMENTS: Record<string, LegalDocument> = {
           {
             title: 'Hardware & Media Access (Camera & Microphone)',
             bullets: [
-              'Camera Feed: Rendered strictly locally on your own screen via HTML5 video element to simulate an authentic video call. Video frames are NEVER recorded, streamed, uploaded, or analyzed.',
-              'Microphone Audio: Captured via browser Web Speech API for real-time speech-to-text conversion. Raw audio waveforms are never saved to our servers; only the transcribed text of your answer is logged.'
+              'Camera Feed: Voice-Only mode captures zero camera frames. When optional Video + Voice mode is enabled with your explicit consent, a short temporary recording is uploaded via a private short-lived signed URL for observable framing, lighting, and clarity feedback and deleted immediately after analysis with verified deletion.',
+              'Microphone Audio: Captured via browser Web Speech API for speech-to-text conversion (or muxed briefly in opt-in Video + Voice mode before immediate deletion). Voice-Only mode never saves raw audio on our servers.'
             ]
           }
         ]

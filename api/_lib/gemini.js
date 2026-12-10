@@ -175,27 +175,53 @@ export async function callGemini(prompt, temperature = 0.4, systemInstruction = 
     throw err;
   }
 
-  // Fast models with resilient tiered failover - prioritize verified sub-second lightweight models
+  // Fast models with resilient tiered failover - prioritize verified lightweight models
   const candidateModels = [
     process.env.GEMINI_MODEL,
     'gemini-flash-lite-latest',
-    'gemini-3.5-flash-lite',
-    'gemini-flash-latest'
+    'gemini-2.5-flash-lite',
+    'gemini-flash-latest',
+    'gemini-2.5-flash'
   ];
   const uniqueModels = Array.from(new Set(candidateModels.filter(Boolean)));
 
-  const MAX_ROUNDS = 2; // Up to 2 rounds across models
+  const MAX_ROUNDS = 2; // Up to 2 rounds across models within strict wall-clock budget
+  const TOTAL_TIMEOUT_MS = 24000; // Aggregate cap strictly inside Vercel maxDuration & 25s route SLA
+  const startTime = Date.now();
   let lastError = null;
 
   for (let round = 0; round < MAX_ROUNDS; round++) {
     for (let i = 0; i < uniqueModels.length; i++) {
       const model = uniqueModels[i];
-      if (round > 0 || i > 0) {
-        // 800ms backoff if previous attempt hit a 503 demand spike or failure
-        await new Promise(r => setTimeout(r, 800));
+      const remainingBeforeSleep = TOTAL_TIMEOUT_MS - (Date.now() - startTime);
+      if (remainingBeforeSleep <= 1500) {
+        if (!lastError || lastError.code !== 'AI_TIMEOUT') {
+          lastError = new Error('AI_TIMEOUT: Gemini request budget (24s) exhausted');
+          lastError.code = 'AI_TIMEOUT';
+        }
+        break;
       }
+
+      if (round > 0 || i > 0) {
+        // Bounded backoff if previous attempt hit a demand spike or failure
+        const sleepMs = Math.min(400, Math.max(0, remainingBeforeSleep - 2000));
+        if (sleepMs > 0) {
+          await new Promise(r => setTimeout(r, sleepMs));
+        }
+      }
+
+      const remainingMs = TOTAL_TIMEOUT_MS - (Date.now() - startTime);
+      if (remainingMs <= 1500) {
+        if (!lastError || lastError.code !== 'AI_TIMEOUT') {
+          lastError = new Error('AI_TIMEOUT: Gemini request budget (24s) exhausted');
+          lastError.code = 'AI_TIMEOUT';
+        }
+        break;
+      }
+
+      const perAttemptTimeoutMs = Math.min(9500, remainingMs);
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 14000); // 14s per-model timeout guard
+      const timeoutId = setTimeout(() => controller.abort(), perAttemptTimeoutMs); // Strictly bounded per-model timeout guard
 
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
@@ -239,7 +265,7 @@ export async function callGemini(prompt, temperature = 0.4, systemInstruction = 
         clearTimeout(timeoutId);
         console.warn(`[Gemini Call] Model [${model}] exception: ${err.message}`);
         if (err.name === 'AbortError') {
-          lastError = new Error(`AI_TIMEOUT on model [${model}] after 8s`);
+          lastError = new Error(`AI_TIMEOUT on model [${model}] after ${Math.round(perAttemptTimeoutMs / 1000)}s`);
           lastError.code = 'AI_TIMEOUT';
           continue;
         }
@@ -248,6 +274,10 @@ export async function callGemini(prompt, temperature = 0.4, systemInstruction = 
           throw err;
         }
       }
+    }
+
+    if (TOTAL_TIMEOUT_MS - (Date.now() - startTime) <= 1500) {
+      break;
     }
   }
 
@@ -2094,6 +2124,8 @@ ${formattedHistory}`;
       }));
 
       return {
+        id: `rep-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        createdAt: new Date().toISOString(),
         candidateName: safeCandidateName || 'Candidate',
         role: cleanRole || '',
         company: cleanCompany || '',
@@ -2460,6 +2492,8 @@ ${transcriptSummary}
     }
 
     if (parsed) {
+      parsed.id = parsed.id || `rep-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      parsed.createdAt = parsed.createdAt || new Date().toISOString();
       parsed.candidateName = parsed.candidateName || safeCandidateName || 'Candidate';
       parsed.role = parsed.role || cleanRole || '';
       parsed.company = parsed.company || cleanCompany || '';

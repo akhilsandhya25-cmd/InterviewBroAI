@@ -266,6 +266,7 @@ create policy "Anyone can join waitlist" on public.waitlist for insert with chec
 -- =========================================================================
 create table if not exists public.user_feedback (
   id text primary key,
+  user_id uuid references auth.users(id) on delete set null,
   rating integer not null default 5,
   category text not null default 'General Feedback',
   message text not null,
@@ -277,12 +278,16 @@ create table if not exists public.user_feedback (
 );
 
 create index if not exists idx_user_feedback_created_at on public.user_feedback(created_at desc);
+create index if not exists idx_user_feedback_user_id on public.user_feedback(user_id);
 
 alter table public.user_feedback enable row level security;
 drop policy if exists "Anyone can submit feedback" on public.user_feedback;
 drop policy if exists "Anyone can read feedback" on public.user_feedback;
+drop policy if exists "Users can view own feedback" on public.user_feedback;
+drop policy if exists "Users can delete own feedback" on public.user_feedback;
 create policy "Anyone can submit feedback" on public.user_feedback for insert with check (message is not null and length(trim(message)) > 0);
 create policy "Users can view own feedback" on public.user_feedback for select using (auth.uid() is not null and auth.uid() = user_id);
+create policy "Users can delete own feedback" on public.user_feedback for delete using (auth.uid() is not null and auth.uid() = user_id);
 
 -- =========================================================================
 -- 10. PERMISSIONS & ROLE GRANTS
@@ -296,7 +301,7 @@ grant select, insert, update, delete on public.resume_analyses to authenticated,
 grant insert on public.waitlist to authenticated, anon;
 grant select on public.waitlist to service_role;
 grant insert on public.user_feedback to authenticated, anon;
-grant select on public.user_feedback to authenticated, service_role;
+grant select, delete on public.user_feedback to authenticated, service_role;
 
 grant execute on function public.consume_interview_quota(uuid) to authenticated, anon, service_role;
 grant execute on function public.increment_interview_usage(uuid, integer) to authenticated, anon, service_role;

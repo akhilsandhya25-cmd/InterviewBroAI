@@ -162,48 +162,158 @@ async function runFeedbackTests() {
     failed++;
   }
 
-  // Test 5: GET /api/feedback returns list
-  let testItemId = null;
-  try {
-    const res = await invokeHandler(vercelHandler, {
-      url: '/api/feedback',
-      method: 'GET'
-    });
-    assert.strictEqual(res.statusCode, 200);
-    assert.strictEqual(res.body.success, true);
-    assert(Array.isArray(res.body.data), 'Data should be an array');
-    assert(res.body.data.length > 0, 'Should have feedback entries');
-    testItemId = res.body.data[0].id;
-    console.log('✅ PASS [GET /api/feedback returns feedback list, count: ' + res.body.data.length + ']');
-    passed++;
-  } catch (err) {
-    console.error('❌ FAIL [GET /api/feedback returns feedback list]', err);
-    failed++;
-  }
+  // Stub global.fetch so auth + Supabase requests are deterministic and isolated locally
+  const originalFetch = global.fetch;
+  global.fetch = async (url, init) => {
+    const strUrl = String(url);
+    if (strUrl.includes('/auth/v1/user')) {
+      const authHeader = (init?.headers?.Authorization || init?.headers?.authorization || '');
+      if (authHeader === 'Bearer token-user-a') {
+        return new Response(JSON.stringify({ id: 'user-a-uuid', email: 'usera@example.com' }), { status: 200 });
+      }
+      if (authHeader === 'Bearer token-user-b') {
+        return new Response(JSON.stringify({ id: 'user-b-uuid', email: 'userb@example.com' }), { status: 200 });
+      }
+      if (authHeader === 'Bearer token-admin') {
+        return new Response(JSON.stringify({ id: 'admin-uuid', email: 'admin@example.com', app_metadata: { role: 'admin' } }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ error: 'invalid_token' }), { status: 401 });
+    }
+    if (strUrl.includes('/rest/v1/user_feedback')) {
+      if ((init?.method || 'GET').toUpperCase() === 'GET') {
+        return new Response(JSON.stringify([]), { status: 200 });
+      }
+      return new Response('', { status: 201 });
+    }
+    return originalFetch(url, init);
+  };
 
-  // Test 6: DELETE /api/feedback?id=... deletes the review
   try {
-    assert(testItemId, 'Must have a test item to delete');
-    const deleteRes = await invokeHandler(vercelHandler, {
-      url: `/api/feedback?id=${encodeURIComponent(testItemId)}`,
-      method: 'DELETE'
-    });
-    assert.strictEqual(deleteRes.statusCode, 200);
-    assert.strictEqual(deleteRes.body.success, true);
-    assert.strictEqual(deleteRes.body.deletedId, testItemId);
+    // Test 5: Unauthenticated GET /api/feedback is rejected with 401
+    try {
+      const res = await invokeHandler(vercelHandler, {
+        url: '/api/feedback',
+        method: 'GET'
+      });
+      assert.strictEqual(res.statusCode, 401);
+      assert.strictEqual(res.body.error, 'UNAUTHORIZED');
+      console.log('✅ PASS [Unauthenticated GET /api/feedback rejected with HTTP 401]');
+      passed++;
+    } catch (err) {
+      console.error('❌ FAIL [Unauthenticated GET /api/feedback]', err);
+      failed++;
+    }
 
-    // Verify it is no longer in memory
-    const verifyGet = await invokeHandler(vercelHandler, {
-      url: '/api/feedback',
-      method: 'GET'
-    });
-    const stillPresent = verifyGet.body.data.some(item => item.id === testItemId);
-    assert.strictEqual(stillPresent, false, 'Deleted feedback should not be present');
-    console.log('✅ PASS [DELETE /api/feedback deletes review safely]');
-    passed++;
-  } catch (err) {
-    console.error('❌ FAIL [DELETE /api/feedback]', err);
-    failed++;
+    // Test 6: Unauthenticated DELETE /api/feedback is rejected with 401
+    try {
+      const res = await invokeHandler(vercelHandler, {
+        url: '/api/feedback?id=fb-any-id',
+        method: 'DELETE'
+      });
+      assert.strictEqual(res.statusCode, 401);
+      assert.strictEqual(res.body.error, 'UNAUTHORIZED');
+      console.log('✅ PASS [Unauthenticated DELETE /api/feedback rejected with HTTP 401]');
+      passed++;
+    } catch (err) {
+      console.error('❌ FAIL [Unauthenticated DELETE /api/feedback]', err);
+      failed++;
+    }
+
+    // Test 7: Authenticated POST binds user_id; owner GET returns only owner's entries (not User B's)
+    let userAFeedbackId = null;
+    try {
+      const postA = await invokeHandler(vercelHandler, {
+        url: '/api/feedback',
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'authorization': 'Bearer token-user-a',
+          'x-real-ip': '10.0.0.10'
+        },
+        body: { rating: 5, category: 'UI Design', message: 'User A feedback item' }
+      });
+      assert.strictEqual(postA.statusCode, 200);
+      userAFeedbackId = postA.body.feedbackId;
+
+      const postB = await invokeHandler(vercelHandler, {
+        url: '/api/feedback',
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'authorization': 'Bearer token-user-b',
+          'x-real-ip': '10.0.0.11'
+        },
+        body: { rating: 4, category: 'UI Design', message: 'User B feedback item' }
+      });
+      assert.strictEqual(postB.statusCode, 200);
+      const userBFeedbackId = postB.body.feedbackId;
+
+      const getA = await invokeHandler(vercelHandler, {
+        url: '/api/feedback',
+        method: 'GET',
+        headers: { 'authorization': 'Bearer token-user-a' }
+      });
+      assert.strictEqual(getA.statusCode, 200);
+      assert(getA.body.data.some((d) => d.id === userAFeedbackId), 'User A must see own feedback');
+      assert(!getA.body.data.some((d) => d.id === userBFeedbackId), 'User A must NOT see User B feedback');
+      console.log('✅ PASS [Authenticated GET /api/feedback enforces owner isolation]');
+      passed++;
+    } catch (err) {
+      console.error('❌ FAIL [Authenticated GET isolation]', err);
+      failed++;
+    }
+
+    // Test 8: Cross-user DELETE returns 403 FORBIDDEN; Owner DELETE succeeds with 200
+    try {
+      assert(userAFeedbackId, 'Must have User A feedback item');
+      const crossDeleteRes = await invokeHandler(vercelHandler, {
+        url: `/api/feedback?id=${encodeURIComponent(userAFeedbackId)}`,
+        method: 'DELETE',
+        headers: { 'authorization': 'Bearer token-user-b' }
+      });
+      assert.strictEqual(crossDeleteRes.statusCode, 403);
+      assert.strictEqual(crossDeleteRes.body.error, 'FORBIDDEN');
+
+      const ownerDeleteRes = await invokeHandler(vercelHandler, {
+        url: `/api/feedback?id=${encodeURIComponent(userAFeedbackId)}`,
+        method: 'DELETE',
+        headers: { 'authorization': 'Bearer token-user-a' }
+      });
+      assert.strictEqual(ownerDeleteRes.statusCode, 200);
+      assert.strictEqual(ownerDeleteRes.body.success, true);
+      assert.strictEqual(ownerDeleteRes.body.deletedId, userAFeedbackId);
+
+      const verifyGet = await invokeHandler(vercelHandler, {
+        url: '/api/feedback',
+        method: 'GET',
+        headers: { 'authorization': 'Bearer token-user-a' }
+      });
+      const stillPresent = verifyGet.body.data.some(item => item.id === userAFeedbackId);
+      assert.strictEqual(stillPresent, false, 'Deleted feedback should not be present');
+      console.log('✅ PASS [DELETE /api/feedback blocks cross-user IDOR (403) and lets owner delete (200)]');
+      passed++;
+    } catch (err) {
+      console.error('❌ FAIL [DELETE /api/feedback auth/IDOR]', err);
+      failed++;
+    }
+
+    // Test 9: Admin GET can inspect feedback entries
+    try {
+      const adminGet = await invokeHandler(vercelHandler, {
+        url: '/api/feedback',
+        method: 'GET',
+        headers: { 'authorization': 'Bearer token-admin' }
+      });
+      assert.strictEqual(adminGet.statusCode, 200);
+      assert(adminGet.body.data.length > 0, 'Admin should see stored entries');
+      console.log('✅ PASS [Admin GET /api/feedback can inspect entries]');
+      passed++;
+    } catch (err) {
+      console.error('❌ FAIL [Admin GET /api/feedback]', err);
+      failed++;
+    }
+  } finally {
+    global.fetch = originalFetch;
   }
 
   console.log(`\nFeedback Tests Complete: ${passed} passed, ${failed} failed.`);

@@ -83,7 +83,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             <a href="#how-it-works" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">How It Works</a>
             <a href="#features" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Features</a>
             <a href="#company-tracks" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Company Tracks</a>
-            <a href="#pricing" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">Pricing</a>
+            <button
+              type="button"
+              onClick={() => onNavigate('pricing')}
+              className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+            >
+              Pricing
+            </button>
             <a href="#faq" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">FAQ</a>
             <button
               onClick={() => window.dispatchEvent(new CustomEvent('open_feedback_modal'))}

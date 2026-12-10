@@ -178,7 +178,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentRoute, onNavigate, isOp
                 <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> Free Tier Access
               </span>
               <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
-                {quota.interviewsRemaining} of {quota.freeInterviewsTotal} left
+                {quota.freeInterviewsTotal >= 100
+                  ? 'Unlimited'
+                  : `${quota.interviewsRemaining} of ${quota.freeInterviewsTotal} left`}
               </span>
             </div>
 
@@ -186,12 +188,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentRoute, onNavigate, isOp
             <div className="w-full bg-slate-200 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden mb-2">
               <div
                 className="bg-gradient-to-r from-indigo-500 to-violet-500 h-full rounded-full transition-all duration-300"
-                style={{ width: `${Math.min(100, Math.max(10, (quota.interviewsRemaining / quota.freeInterviewsTotal) * 100))}%` }}
+                style={{
+                  width: quota.freeInterviewsTotal >= 100
+                    ? '100%'
+                    : `${Math.min(100, Math.max(10, (quota.interviewsRemaining / quota.freeInterviewsTotal) * 100))}%`
+                }}
               />
             </div>
 
             <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed mb-2.5">
-              Every student gets 5 free AI evaluation sessions. No credit card required.
+              {quota.freeInterviewsTotal >= 100
+                ? 'Unrestricted AI evaluation sessions included in open student preview. No credit card required.'
+                : `Every student gets ${quota.freeInterviewsTotal} free AI evaluation sessions. No credit card required.`}
             </p>
 
             <button

@@ -649,11 +649,15 @@ export const storage = {
 
     // Check candidate privacy preferences for Ephemeral Practice Mode (Zero Transcript Retention)
     const prefs = this.getPrivacyPreferences(uid);
-    let reportToSave = report;
+    let reportToSave: FeedbackReport = {
+      ...report,
+      id: report.id || `rep-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      createdAt: report.createdAt || new Date().toISOString()
+    };
     if (prefs.ephemeralPracticeMode) {
       reportToSave = {
-        ...report,
-        questionsEvaluated: (report.questionsEvaluated || []).map((q: any) => ({
+        ...reportToSave,
+        questionsEvaluated: (reportToSave.questionsEvaluated || []).map((q: any) => ({
           ...q,
           userAnswer: '[Scrubbed under Ephemeral Practice Mode]',
           transcript: '[Scrubbed under Ephemeral Practice Mode]'

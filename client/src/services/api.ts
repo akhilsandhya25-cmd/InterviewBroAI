@@ -1412,6 +1412,8 @@ export const api = {
           });
           return {
             ...data.report,
+            id: data.report.id || `rep-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+            createdAt: data.report.createdAt || new Date().toISOString(),
             candidateName: data.report.candidateName || candidateName || 'Candidate',
             role: data.report.role || config.role || '',
             company: data.report.company || config.companyName || '',
@@ -1918,8 +1920,10 @@ export const api = {
     // Direct Supabase fallback if configured
     if (isSupabaseConfigured && supabase) {
       try {
+        const { data: userData } = await supabase.auth.getUser();
         await supabase.from('user_feedback').insert({
           id: feedbackRecord.id,
+          user_id: userData?.user?.id || null,
           rating: feedbackRecord.rating,
           category: feedbackRecord.category,
           message: feedbackRecord.message,
@@ -1947,7 +1951,7 @@ export const api = {
         headers: getAuthHeaders()
       });
       const json = await safeJson(res);
-      if (res.ok && json && Array.isArray(json.data) && json.data.length > 0) {
+      if (res.ok && json && Array.isArray(json.data)) {
         return {
           success: true,
           source: json.source || 'server',
@@ -1963,11 +1967,18 @@ export const api = {
           }))
         };
       }
+      if (res.status === 401) {
+        return {
+          success: true,
+          source: 'local',
+          data: storage.getUserFeedbackList()
+        };
+      }
     } catch (e) {
       console.warn('[API] /feedback GET fetch failed, falling back to local storage:', e);
     }
 
-    // Direct Supabase Client fallback if configured
+    // Direct Supabase Client fallback if configured (RLS isolates by auth.uid() = user_id)
     if (isSupabaseConfigured && supabase) {
       try {
         const { data, error } = await supabase
@@ -2005,24 +2016,30 @@ export const api = {
   },
 
   async deleteFeedback(id: string): Promise<{ success: boolean; message?: string }> {
-    // 1. Remove from local browser cache immediately
-    storage.deleteUserFeedback(id);
-
-    // 2. Call backend DELETE endpoint
+    // 1. Call backend DELETE endpoint first so authorization failures are respected
     try {
       const res = await fetch(`${API_BASE}/feedback?id=${encodeURIComponent(id)}`, {
         method: 'DELETE',
         headers: getAuthHeaders()
       });
       const data = await safeJson(res);
+      if (res.status === 403) {
+        return {
+          success: false,
+          message: data?.message || 'You are not authorized to delete this feedback entry.'
+        };
+      }
       if (res.ok && data?.success) {
+        storage.deleteUserFeedback(id);
         return { success: true, message: 'Feedback removed successfully' };
       }
     } catch (e) {
       console.warn('[API] /feedback DELETE fetch failed:', e);
     }
 
-    // 3. Fallback to direct Supabase client if configured
+    storage.deleteUserFeedback(id);
+
+    // 2. Fallback to direct Supabase client if configured (RLS enforces auth.uid() = user_id)
     if (isSupabaseConfigured && supabase) {
       try {
         await supabase.from('user_feedback').delete().eq('id', id);

@@ -639,17 +639,24 @@ ${sanitizeForPrompt(resumeText).slice(0, 15000)}
         const candidateModels = [
           process.env.GEMINI_MODEL || 'gemini-flash-lite-latest',
           'gemini-flash-lite-latest',
+          'gemini-2.5-flash-lite',
           'gemini-flash-latest',
-          'gemini-2.5-flash',
-          'gemini-2.0-flash'
+          'gemini-2.5-flash'
         ];
         const uniqueModels = Array.from(new Set(candidateModels.filter(Boolean)));
+        const TOTAL_RESUME_TIMEOUT_MS = 45000; // Aggregate cap strictly inside Vercel 60s maxDuration
+        const startTime = Date.now();
 
         for (const model of uniqueModels) {
+          const remainingMs = TOTAL_RESUME_TIMEOUT_MS - (Date.now() - startTime);
+          if (remainingMs <= 3000) {
+            console.warn('[Resume AI] Stopping fallback loop; aggregate timeout budget exhausted.');
+            break;
+          }
           try {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
             const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 50000); // 50s timeout guard (within Vercel 60s maxDuration)
+            const timeoutId = setTimeout(() => controller.abort(), Math.min(20000, remainingMs));
 
             const res = await fetch(url, {
               method: 'POST',

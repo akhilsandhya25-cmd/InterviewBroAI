@@ -152,7 +152,7 @@ export const LegalCenterPage: React.FC<LegalCenterPageProps> = ({
             <div className="pt-2 flex flex-wrap items-center gap-4 text-xs text-slate-700 dark:text-[#9AA4B2]">
               <span className="inline-flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>Zero webcam recording to server</span>
+                <span>Opt-in temporary video only (verified deletion)</span>
               </span>
               <span className="inline-flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { InterviewProvider, useInterview } from './context/InterviewContext';
@@ -7,18 +7,6 @@ import { Sidebar } from './components/Sidebar';
 import { AuthModal } from './components/AuthModal';
 
 import { LandingPage } from './pages/LandingPage';
-import { Dashboard } from './pages/Dashboard';
-import { InterviewSetup } from './pages/InterviewSetup';
-import { InterviewRoom } from './pages/InterviewRoom';
-import { FeedbackReportView } from './pages/FeedbackReport';
-import { ResumeAnalyzer } from './pages/ResumeAnalyzer';
-import { HistoryPage } from './pages/HistoryPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { PricingPage } from './pages/PricingPage';
-import { SettingsPage } from './pages/SettingsPage';
-import { LegalCenterPage } from './pages/LegalCenterPage';
-import { PrivacyCenterPage } from './pages/PrivacyCenterPage';
-import { InterviewAcademy } from './pages/InterviewAcademy';
 import { IntroSplashAnimation } from './components/IntroSplashAnimation';
 import { FeedbackWidget } from './components/FeedbackWidget';
 import { Shield, Lock, ArrowRight, Sparkles, Loader2, GraduationCap, Info, BookOpen, FileText, Users } from 'lucide-react';
@@ -26,6 +14,19 @@ import { checkInterviewEligibility } from './services/interviewEligibility';
 import { BrandIcon } from './components/brand/BrandIcon';
 import { storage } from './services/storage';
 import { UserProfile } from './types';
+
+const Dashboard = lazy(() => import('./pages/Dashboard').then(m => ({ default: m.Dashboard })));
+const InterviewSetup = lazy(() => import('./pages/InterviewSetup').then(m => ({ default: m.InterviewSetup })));
+const InterviewRoom = lazy(() => import('./pages/InterviewRoom').then(m => ({ default: m.InterviewRoom })));
+const FeedbackReportView = lazy(() => import('./pages/FeedbackReport').then(m => ({ default: m.FeedbackReportView })));
+const ResumeAnalyzer = lazy(() => import('./pages/ResumeAnalyzer').then(m => ({ default: m.ResumeAnalyzer })));
+const HistoryPage = lazy(() => import('./pages/HistoryPage').then(m => ({ default: m.HistoryPage })));
+const ProfilePage = lazy(() => import('./pages/ProfilePage').then(m => ({ default: m.ProfilePage })));
+const PricingPage = lazy(() => import('./pages/PricingPage').then(m => ({ default: m.PricingPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then(m => ({ default: m.SettingsPage })));
+const LegalCenterPage = lazy(() => import('./pages/LegalCenterPage').then(m => ({ default: m.LegalCenterPage })));
+const PrivacyCenterPage = lazy(() => import('./pages/PrivacyCenterPage').then(m => ({ default: m.PrivacyCenterPage })));
+const InterviewAcademy = lazy(() => import('./pages/InterviewAcademy').then(m => ({ default: m.InterviewAcademy })));
 
 
 const PROTECTED_ROUTES = new Set([
@@ -527,21 +528,39 @@ const AppContent: React.FC = () => {
                   <span>Interview Academy</span>
                 </button>
                 {[
-                  { href: '#how-it-works', label: 'How It Works' },
-                  { href: '#features', label: 'Features' },
-                  { href: '#company-tracks', label: 'Company Tracks' },
-                  { href: '#pricing', label: 'Pricing' },
-                  { href: '#faq', label: 'FAQ' },
+                  { id: 'how-it-works', label: 'How It Works' },
+                  { id: 'features', label: 'Features' },
+                  { id: 'company-tracks', label: 'Company Tracks' },
+                  { id: 'faq', label: 'FAQ' },
                 ].map((link) => (
                   <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setIsSidebarOpen(false)}
+                    key={link.id}
+                    href={`#${link.id}`}
+                    onClick={(e) => {
+                      setIsSidebarOpen(false);
+                      if (currentRoute !== 'landing') {
+                        e.preventDefault();
+                        navigateTo('landing');
+                        setTimeout(() => {
+                          document.getElementById(link.id)?.scrollIntoView({ behavior: 'smooth' });
+                        }, 100);
+                      }
+                    }}
                     className="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"
                   >
                     {link.label}
                   </a>
                 ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSidebarOpen(false);
+                    navigateTo('pricing');
+                  }}
+                  className="w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/70"
+                >
+                  Pricing
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -599,7 +618,16 @@ const AppContent: React.FC = () => {
               key={`page-${currentRoute}-${currentRoute === 'legal' ? activeLegalDoc : 'view'}`}
               className="page-transition-enter w-full"
             >
-              {renderPage()}
+              <Suspense
+                fallback={
+                  <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3">
+                    <Loader2 className="w-7 h-7 text-indigo-500 animate-spin" />
+                    <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">Loading workspace...</p>
+                  </div>
+                }
+              >
+                {renderPage()}
+              </Suspense>
             </div>
           )}
         </main>

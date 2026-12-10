@@ -68,7 +68,11 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({ currentRoute }) 
     if (e) e.stopPropagation();
     setDeletingId(id);
     try {
-      await api.deleteFeedback(id);
+      const result = await api.deleteFeedback(id);
+      if (result && result.success === false) {
+        setErrorMessage(result.message || 'Not authorized to delete this feedback entry.');
+        return;
+      }
       setFeedbackList(prev => prev.filter(item => item.id !== id));
     } catch (err) {
       console.warn('Failed to delete feedback item:', err);

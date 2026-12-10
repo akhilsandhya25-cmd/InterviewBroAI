@@ -290,8 +290,28 @@ export default async function handler(req, res) {
     const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
     const authKey = serviceRoleKey || supaKey;
 
-    // Handle GET: Fetch submitted feedback for developer / admin review (with PII masking)
+    const isFeedbackAdmin = (user) => {
+      if (!user) return false;
+      if (user.app_metadata?.role === 'admin' || user.user_metadata?.role === 'admin') return true;
+      const adminList = (process.env.FEEDBACK_ADMIN_EMAILS || '')
+        .split(',')
+        .map((e) => e.trim().toLowerCase())
+        .filter(Boolean);
+      const userEmail = String(user.email || '').trim().toLowerCase();
+      return Boolean(userEmail && adminList.includes(userEmail));
+    };
+
+    // Handle GET: Authenticated user sees only their own feedback (admins may view recent list)
     if (req.method === 'GET') {
+      const auth = await authenticateRequest(req, supaUrl, supaKey);
+      if (!auth.authenticated || !auth.user?.id) {
+        return res.status(401).json({
+          error: auth.error || 'UNAUTHORIZED',
+          message: 'Authentication required to view feedback entries.'
+        });
+      }
+
+      const isAdmin = isFeedbackAdmin(auth.user);
       const maskFeedbackPii = (items) => {
         return (items || []).map(item => ({
           ...item,
@@ -300,9 +320,15 @@ export default async function handler(req, res) {
         }));
       };
 
+      const filterMemoryForUser = () =>
+        isAdmin
+          ? feedbackMemoryStore
+          : feedbackMemoryStore.filter((item) => item.user_id && item.user_id === auth.user.id);
+
       try {
         if (supaUrl && authKey) {
-          const supaRes = await fetch(`${supaUrl}/rest/v1/user_feedback?select=*&order=created_at.desc&limit=50`, {
+          const ownerFilter = isAdmin ? '' : `&user_id=eq.${encodeURIComponent(auth.user.id)}`;
+          const supaRes = await fetch(`${supaUrl}/rest/v1/user_feedback?select=*${ownerFilter}&order=created_at.desc&limit=50`, {
             method: 'GET',
             headers: {
               'apikey': authKey,
@@ -320,23 +346,41 @@ export default async function handler(req, res) {
                 data: maskFeedbackPii(data)
               });
             }
+            const memItems = filterMemoryForUser();
+            if (memItems.length === 0) {
+              return res.status(200).json({
+                success: true,
+                count: 0,
+                source: 'database',
+                data: []
+              });
+            }
           }
         }
       } catch (err) {
         console.warn('[Feedback API] Supabase fetch notice:', err.message);
       }
 
-      // Return server in-memory feedback store fallback with PII masking
+      // Return scoped server in-memory feedback store fallback with PII masking
+      const scopedMemory = filterMemoryForUser();
       return res.status(200).json({
         success: true,
-        count: feedbackMemoryStore.length,
+        count: scopedMemory.length,
         source: 'memory',
-        data: maskFeedbackPii(feedbackMemoryStore)
+        data: maskFeedbackPii(scopedMemory)
       });
     }
 
-    // Handle DELETE: Remove a feedback entry by ID
+    // Handle DELETE: Authenticated owner or admin can remove a feedback entry by ID
     if (req.method === 'DELETE') {
+      const auth = await authenticateRequest(req, supaUrl, supaKey);
+      if (!auth.authenticated || !auth.user?.id) {
+        return res.status(401).json({
+          error: auth.error || 'UNAUTHORIZED',
+          message: 'Authentication required to delete feedback entries.'
+        });
+      }
+
       const parsedUrl = new URL(req.url, 'http://localhost');
       let targetId = parsedUrl.searchParams.get('id');
       if (!targetId) {
@@ -352,17 +396,78 @@ export default async function handler(req, res) {
         });
       }
 
-      // 1. Remove from in-memory cache
-      for (let i = feedbackMemoryStore.length - 1; i >= 0; i--) {
-        if (feedbackMemoryStore[i].id === targetId) {
-          feedbackMemoryStore.splice(i, 1);
+      const isAdmin = isFeedbackAdmin(auth.user);
+      const memIndex = feedbackMemoryStore.findIndex((item) => item.id === targetId);
+      const memEntry = memIndex >= 0 ? feedbackMemoryStore[memIndex] : null;
+
+      if (memEntry && !isAdmin && memEntry.user_id !== auth.user.id) {
+        return res.status(403).json({
+          error: 'FORBIDDEN',
+          message: 'You are not authorized to delete this feedback entry.'
+        });
+      }
+
+      let dbChecked = false;
+      let dbFound = false;
+      let dbAuthorized = false;
+
+      if (supaUrl && authKey) {
+        try {
+          const lookupRes = await fetch(
+            `${supaUrl}/rest/v1/user_feedback?id=eq.${encodeURIComponent(targetId)}&select=id,user_id`,
+            {
+              method: 'GET',
+              headers: {
+                'apikey': authKey,
+                'Authorization': `Bearer ${authKey}`
+              }
+            }
+          );
+          if (lookupRes.ok) {
+            dbChecked = true;
+            const rows = await lookupRes.json();
+            if (Array.isArray(rows) && rows.length > 0) {
+              dbFound = true;
+              const ownerId = rows[0].user_id;
+              if (!isAdmin && ownerId !== auth.user.id) {
+                return res.status(403).json({
+                  error: 'FORBIDDEN',
+                  message: 'You are not authorized to delete this feedback entry.'
+                });
+              }
+              dbAuthorized = true;
+            }
+          }
+        } catch (err) {
+          console.warn('[Feedback API] Supabase ownership check notice:', err.message);
         }
       }
 
-      // 2. Remove from Supabase if configured
+      if (!memEntry && !dbFound) {
+        if (!memEntry && dbChecked) {
+          return res.status(404).json({
+            error: 'NOT_FOUND',
+            message: 'Feedback entry not found.'
+          });
+        }
+        if (!memEntry && !dbChecked && !isAdmin) {
+          return res.status(404).json({
+            error: 'NOT_FOUND',
+            message: 'Feedback entry not found.'
+          });
+        }
+      }
+
+      // 1. Remove authorized entry from in-memory cache
+      if (memIndex >= 0 && (isAdmin || memEntry.user_id === auth.user.id)) {
+        feedbackMemoryStore.splice(memIndex, 1);
+      }
+
+      // 2. Remove authorized entry from Supabase if configured
       try {
-        if (supaUrl && authKey) {
-          await fetch(`${supaUrl}/rest/v1/user_feedback?id=eq.${encodeURIComponent(targetId)}`, {
+        if (supaUrl && authKey && (dbAuthorized || isAdmin)) {
+          const ownerClause = isAdmin ? '' : `&user_id=eq.${encodeURIComponent(auth.user.id)}`;
+          await fetch(`${supaUrl}/rest/v1/user_feedback?id=eq.${encodeURIComponent(targetId)}${ownerClause}`, {
             method: 'DELETE',
             headers: {
               'apikey': authKey,
@@ -423,9 +528,17 @@ export default async function handler(req, res) {
     }
 
     const clientIp = getClientIp(req);
+    let authUserId = null;
+    if (req.headers['authorization']) {
+      const optionalAuth = await authenticateRequest(req, supaUrl, supaKey);
+      if (optionalAuth.authenticated && optionalAuth.user?.id) {
+        authUserId = optionalAuth.user.id;
+      }
+    }
 
     const feedbackEntry = {
       id: `fb-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+      user_id: authUserId,
       rating: cleanRating,
       category: cleanCategory,
       message: cleanMessage,
@@ -461,6 +574,7 @@ export default async function handler(req, res) {
           },
           body: JSON.stringify({
             id: feedbackEntry.id,
+            user_id: authUserId,
             rating: cleanRating,
             category: cleanCategory,
             message: cleanMessage,
@@ -1441,7 +1555,12 @@ export default async function handler(req, res) {
 
     try {
       const report = await geminiService.generateComprehensiveReport(safeQuestions, config || {}, candidateName || 'Candidate');
-      const finalReport = { ...report, source: 'ai' };
+      const finalReport = {
+        id: report?.id || `rep-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        createdAt: report?.createdAt || new Date().toISOString(),
+        ...report,
+        source: 'ai'
+      };
       return res.status(200).json({ success: true, report: finalReport, source: 'ai' });
     } catch (err) {
       if (err.code === 'AI_TIMEOUT' || err.name === 'AbortError') {
