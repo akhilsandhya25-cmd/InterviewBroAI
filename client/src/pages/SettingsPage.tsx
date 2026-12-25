@@ -148,7 +148,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* Appearance & Color Mode Selector */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+      <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0C0E18]/85 dark:backdrop-blur-xl border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-400">
             <Palette className="w-5 h-5" />
@@ -172,7 +172,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* Interviewer Voice Engine & Personas (5 Woman & Man Voices) */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+      <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0C0E18]/85 dark:backdrop-blur-xl border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-400 shrink-0">
@@ -301,7 +301,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* Hardware / Media Permissions Test */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+      <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0C0E18]/85 dark:backdrop-blur-xl border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-4">
         <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <Camera className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
           <span>Webcam & Microphone Hardware Check</span>
@@ -327,7 +327,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* Trust, Legal & Compliance */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+      <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0C0E18]/85 dark:backdrop-blur-xl border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -385,7 +385,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* Tester & Friend Feedback Management */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+      <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0C0E18]/85 dark:backdrop-blur-xl border border-slate-200 dark:border-white/[0.08] shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -408,7 +408,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
       </div>
 
       {/* Reset, Data Export & Account Deletion */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0F172A] border border-rose-200 dark:border-rose-500/25 shadow-sm space-y-4">
+      <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0C0E18]/85 dark:backdrop-blur-xl border border-rose-200 dark:border-rose-500/30 shadow-sm space-y-4">
         <h2 className="text-sm font-bold text-rose-700 dark:text-rose-400 flex items-center gap-2">
           <Trash2 className="w-4 h-4" />
           <span>Data Export & Account Erasure</span>

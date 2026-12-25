@@ -472,7 +472,7 @@ const AppContent: React.FC = () => {
   const isFullWidth = currentRoute === 'landing' || (!isAuthenticated && (currentRoute === 'legal' || currentRoute === 'privacy-center'));
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#070B14] text-slate-900 dark:text-slate-100 flex flex-col font-sans overflow-x-hidden transition-colors duration-150">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#05050A] text-slate-900 dark:text-slate-100 flex flex-col font-sans overflow-x-hidden transition-colors duration-150">
       {/* Subtle Top Route Progress Indicator on Navigation */}
       <div
         key={`route-bar-${currentRoute}-${activeLegalDoc}`}

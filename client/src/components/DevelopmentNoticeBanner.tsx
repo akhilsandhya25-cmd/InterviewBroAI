@@ -102,23 +102,23 @@ export const DevelopmentNoticeBanner: React.FC<DevelopmentNoticeBannerProps> = (
           onClick={() => setShowDetailsModal(false)}
         >
           <div 
-            className="w-full max-w-lg p-6 sm:p-7 rounded-3xl bg-white border border-slate-200 shadow-2xl space-y-5 text-slate-900 relative"
+            className="w-full max-w-lg p-6 sm:p-7 rounded-3xl bg-white dark:bg-[#0C0E18] border border-slate-200 dark:border-white/[0.10] shadow-2xl space-y-5 text-slate-900 dark:text-slate-100 relative"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-white/[0.08] pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
+                <div className="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-300">
                   <Construction className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-950 flex items-center gap-2">
+                  <h3 className="text-base font-bold text-slate-950 dark:text-white flex items-center gap-2">
                     <span>Platform Development Status</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 font-bold uppercase">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-500/30 font-bold uppercase">
                       Beta Preview
                     </span>
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     What we're actively building and refining in InterviewBro
                   </p>
                 </div>
@@ -127,7 +127,7 @@ export const DevelopmentNoticeBanner: React.FC<DevelopmentNoticeBannerProps> = (
               <button
                 type="button"
                 onClick={() => setShowDetailsModal(false)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors"
+                className="p-2 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06] transition-colors"
                 aria-label="Close modal"
               >
                 <X className="w-4 h-4" />
@@ -136,53 +136,53 @@ export const DevelopmentNoticeBanner: React.FC<DevelopmentNoticeBannerProps> = (
 
             {/* Status Breakdown Items */}
             <div className="space-y-3 text-xs">
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <div className="font-semibold text-slate-900 flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] space-y-1">
+                <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-violet-400" />
                   <span>AI Mock Interview & Follow-Up Probes</span>
-                  <span className="text-[10px] text-emerald-600 font-semibold ml-auto">Active</span>
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold ml-auto">Active</span>
                 </div>
-                <p className="text-slate-600 text-[11px] leading-relaxed">
+                <p className="text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed">
                   Powered by Google Gemini 2.5 Flash with intelligent follow-up generation based on candidate keywords. Models and prompts are actively tuned for authentic conversational tone.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <div className="font-semibold text-slate-900 flex items-center gap-2">
-                  <Wrench className="w-3.5 h-3.5 text-blue-600" />
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] space-y-1">
+                <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Wrench className="w-3.5 h-3.5 text-indigo-600 dark:text-violet-400" />
                   <span>Voice Simulation & Speech-To-Text</span>
-                  <span className="text-[10px] text-amber-700 font-semibold ml-auto">In Refinement</span>
+                  <span className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold ml-auto">In Refinement</span>
                 </div>
-                <p className="text-slate-600 text-[11px] leading-relaxed">
+                <p className="text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed">
                   Browser-native Web Speech API and ElevenLabs integration are being optimized for low latency, smooth pronunciation of engineering acronyms, and noise handling.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <div className="font-semibold text-slate-900 flex items-center gap-2">
-                  <Info className="w-3.5 h-3.5 text-blue-600" />
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] space-y-1">
+                <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                  <Info className="w-3.5 h-3.5 text-indigo-600 dark:text-violet-400" />
                   <span>Company Blueprints & Rubrics</span>
-                  <span className="text-[10px] text-blue-700 font-semibold ml-auto">Expanding</span>
+                  <span className="text-[10px] text-indigo-700 dark:text-violet-300 font-semibold ml-auto">Expanding</span>
                 </div>
-                <p className="text-slate-600 text-[11px] leading-relaxed">
+                <p className="text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed">
                   Continually expanding question banks across Indian tech campus tracks (TCS, Infosys, Wipro), high-scale product startups (Flipkart, Swiggy, Zomato), and global MNCs.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <div className="font-semibold text-slate-900 flex items-center gap-2">
-                  <ShieldAlert className="w-3.5 h-3.5 text-emerald-600" />
+              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/[0.08] space-y-1">
+                <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                  <ShieldAlert className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>Candidate Privacy & Data Isolation</span>
-                  <span className="text-[10px] text-emerald-600 font-semibold ml-auto">Verified</span>
+                  <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold ml-auto">Verified</span>
                 </div>
-                <p className="text-slate-600 text-[11px] leading-relaxed">
+                <p className="text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed">
                   Strict user row isolation, volatile RAM-only resume parsing, client-side webcam mirrors, zero advertising tracking, and one-click data export and account erasure.
                 </p>
               </div>
             </div>
 
             {/* Modal Footer */}
-            <div className="pt-2 flex items-center justify-between border-t border-slate-100 text-xs text-slate-500">
+            <div className="pt-2 flex items-center justify-between border-t border-slate-100 dark:border-white/[0.08] text-xs text-slate-500 dark:text-slate-400">
               <span className="text-[11px]">Encountered an issue or have feedback?</span>
               <button
                 type="button"

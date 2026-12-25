@@ -802,7 +802,7 @@ export const FeedbackReportView: React.FC<FeedbackReportProps> = ({ report: prop
             <MessageSquare className="w-4 h-4 text-blue-600" />
             <span>Interviewer Debrief & Verbal Feedback</span>
           </h2>
-          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 border border-slate-200/70 font-medium">
+          <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700 font-medium">
             Objective Coaching
           </span>
         </div>

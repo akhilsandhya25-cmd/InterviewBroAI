@@ -44,20 +44,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#070B14] text-slate-900 dark:text-slate-100 flex flex-col">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#05050A] text-slate-900 dark:text-slate-100 flex flex-col">
       {/* 1. Hero Section */}
-      <section className="relative pt-14 pb-16 md:pt-24 md:pb-28 border-b border-slate-200 dark:border-slate-800/80 bg-gradient-to-b from-indigo-50/50 via-white to-white dark:from-indigo-950/30 dark:via-[#070B14] dark:to-[#070B14] overflow-hidden">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+      <section className="relative pt-14 pb-16 md:pt-24 md:pb-28 border-b border-slate-200 dark:border-white/[0.08] bg-gradient-to-b from-indigo-50/50 via-white to-white dark:from-violet-950/25 dark:via-[#05050A] dark:to-[#05050A] overflow-hidden">
+        {/* Ambient Electric Violet Glow (Dark Mode) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden dark:block absolute -top-24 left-1/2 -translate-x-1/2 w-[720px] h-[360px] rounded-full bg-violet-600/20 blur-[120px]"
+        />
+        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 text-center">
           {/* Readiness Mode Micro-Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 text-xs font-semibold text-indigo-700 dark:text-indigo-300 mb-6 shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-violet-500/15 border border-indigo-200 dark:border-violet-400/30 text-xs font-semibold text-indigo-700 dark:text-violet-200 mb-6 shadow-xs backdrop-blur-md">
+            <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-violet-300" />
             <span>Built for Campus Placements & Off-Campus Hiring</span>
           </div>
 
           {/* Main Headline */}
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-slate-950 dark:text-white mb-5 leading-[1.1]">
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-slate-950 dark:text-white mb-5 leading-[1.08]">
             Practice Smarter. <br />
-            <span className="bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-400 bg-clip-text text-transparent">Interview Better.</span>
+            <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 dark:from-violet-300 dark:via-indigo-300 dark:to-purple-400 bg-clip-text text-transparent">Interview Better.</span>
           </h1>
 
           <p className="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed mb-8">
@@ -105,9 +110,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
       </section>
 
       {/* 2. Interactive Product Preview */}
-      <section id="features" className="py-16 bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800">
+      <section id="features" className="py-16 bg-slate-50 dark:bg-[#07080F]/70 border-b border-slate-200 dark:border-white/[0.06]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <div className="rounded-3xl bg-white dark:bg-slate-900 p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-md">
+          <div className="rounded-3xl bg-white dark:bg-[#0C0E18]/85 dark:backdrop-blur-xl p-6 sm:p-8 border border-slate-200 dark:border-white/[0.08] shadow-md dark:shadow-[0_12px_48px_rgba(0,0,0,0.45)]">
             {/* Preview Header */}
             <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-3">
@@ -190,7 +195,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between">
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#0C0E18]/80 dark:backdrop-blur-md border border-slate-200 dark:border-white/[0.08] shadow-xs hover:shadow-lg hover:border-violet-400/40 dark:hover:border-violet-500/40 hover:-translate-y-0.5 transition-all flex flex-col justify-between">
             <div>
               <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-300 font-bold text-sm mb-4">
                 01
@@ -202,7 +207,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between">
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#0C0E18]/80 dark:backdrop-blur-md border border-slate-200 dark:border-white/[0.08] shadow-xs hover:shadow-lg hover:border-violet-400/40 dark:hover:border-violet-500/40 hover:-translate-y-0.5 transition-all flex flex-col justify-between">
             <div>
               <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-300 font-bold text-sm mb-4">
                 02
@@ -214,7 +219,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between">
+          <div className="p-6 rounded-2xl bg-white dark:bg-[#0C0E18]/80 dark:backdrop-blur-md border border-slate-200 dark:border-white/[0.08] shadow-xs hover:shadow-lg hover:border-violet-400/40 dark:hover:border-violet-500/40 hover:-translate-y-0.5 transition-all flex flex-col justify-between">
             <div>
               <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-300 font-bold text-sm mb-4">
                 03
@@ -250,7 +255,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
               <div
                 key={preset.id}
                 onClick={onStartPracticing}
-                className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-md cursor-pointer transition-all group"
+                className="p-4 rounded-xl bg-white dark:bg-[#0C0E18]/80 dark:backdrop-blur-md border border-slate-200 dark:border-white/[0.08] hover:border-violet-500 dark:hover:border-violet-500/60 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer transition-all group"
               >
                 <div className="flex items-center justify-between mb-3">
                   <CompanyBadge name={preset.name} code={preset.code} companyId={preset.id} size="sm" showCategory={false} />
@@ -285,11 +290,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
           {faqs.map((faq, idx) => (
             <div
               key={idx}
-              className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden"
+              className="rounded-2xl bg-white dark:bg-[#0C0E18]/80 dark:backdrop-blur-md border border-slate-200 dark:border-white/[0.08] shadow-xs overflow-hidden transition-colors hover:border-violet-300/60 dark:hover:border-violet-500/30"
             >
               <button
                 onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                className="w-full p-4 sm:p-5 text-left text-xs sm:text-sm font-semibold text-slate-900 dark:text-white flex items-center justify-between gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+                className="w-full p-4 sm:p-5 min-h-[48px] text-left text-xs sm:text-sm font-semibold text-slate-900 dark:text-white flex items-center justify-between gap-4 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors"
               >
                 <span>{faq.q}</span>
                 <ChevronRight className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150 ${openFaq === idx ? 'rotate-90' : ''}`} />
