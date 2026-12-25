@@ -427,6 +427,16 @@ export interface InterviewerVoicePersona {
 
 export const INTERVIEWER_VOICES: InterviewerVoicePersona[] = [
   {
+    voice_id: 'cgSgspJ2msm6clMCkdW9',
+    name: 'Jessica',
+    gender: 'woman',
+    accent: 'Warm English',
+    style: 'Expressive & Natural',
+    description: 'Playful, bright, warm conversational tone — default interviewer voice for all rounds.',
+    webPitch: 1.03,
+    webRate: 0.98
+  },
+  {
     voice_id: '21m00Tcm4TlvDq8ikWAM',
     name: 'Rachel',
     gender: 'woman',
@@ -493,8 +503,8 @@ class NaturalTTS {
   private isSpeakingNow = false;
   private currentAudio: HTMLAudioElement | null = null;
   private activeElevenLabsVoiceId: string = typeof localStorage !== 'undefined'
-    ? localStorage.getItem('interviewbro_voice_id') || '21m00Tcm4TlvDq8ikWAM'
-    : '21m00Tcm4TlvDq8ikWAM';
+    ? localStorage.getItem('interviewbro_voice_id') || 'cgSgspJ2msm6clMCkdW9'
+    : 'cgSgspJ2msm6clMCkdW9';
   private useElevenLabs = false;
   private checkedBackendStatus = false;
 

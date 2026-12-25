@@ -1056,6 +1056,14 @@ export default async function handler(req, res) {
   // 5. Voice endpoints
   const curatedVoices = [
     {
+      voice_id: 'cgSgspJ2msm6clMCkdW9',
+      name: 'Jessica',
+      gender: 'woman',
+      accent: 'Warm English',
+      style: 'Expressive & Natural',
+      description: 'Playful, bright, warm conversational tone — default interviewer voice for all rounds.'
+    },
+    {
       voice_id: '21m00Tcm4TlvDq8ikWAM',
       name: 'Rachel',
       gender: 'woman',
@@ -1124,7 +1132,7 @@ export default async function handler(req, res) {
   if ((url.includes('/voice/tts') || url.includes('/voice-tts')) && req.method === 'POST') {
     const body = await parseBody(req);
     const text = String(body?.text || '').trim();
-    const voiceId = String(body?.voiceId || process.env.ELEVENLABS_VOICE_ID || '21m00Tcm4TlvDq8ikWAM').trim();
+    const voiceId = String(body?.voiceId || process.env.ELEVENLABS_VOICE_ID || 'cgSgspJ2msm6clMCkdW9').trim();
     if (!text || text.length > 3500) {
       return res.status(400).json({ error: 'INVALID_TEXT', message: 'Text must be 1 to 3500 characters.' });
     }
@@ -1154,13 +1162,24 @@ export default async function handler(req, res) {
         }
       );
       if (!ttsResp.ok) {
+        let errorCode = 'UNKNOWN';
+        try {
+          const errJson = await ttsResp.json();
+          const rawCode = errJson?.detail?.status || errJson?.detail?.code || errJson?.error || '';
+          errorCode = String(rawCode).slice(0, 64).replace(/[^a-zA-Z0-9_-]/g, '_') || 'UNKNOWN';
+        } catch {
+          errorCode = 'NON_JSON';
+        }
+        console.warn(`[Voice TTS] ElevenLabs error HTTP ${ttsResp.status} (code=${errorCode})`);
         return res.status(503).json({ fallback: true, error: 'ELEVENLABS_UNAVAILABLE' });
       }
       const audioBuf = Buffer.from(await ttsResp.arrayBuffer());
       res.setHeader('Content-Type', 'audio/mpeg');
       res.setHeader('Cache-Control', 'private, max-age=300');
       return res.status(200).send(audioBuf);
-    } catch {
+    } catch (err) {
+      const errCode = String(err?.code || err?.name || 'NETWORK_ERROR').slice(0, 64).replace(/[^a-zA-Z0-9_-]/g, '_');
+      console.warn(`[Voice TTS] ElevenLabs request failed (code=${errCode})`);
       return res.status(503).json({ fallback: true, error: 'ELEVENLABS_UNAVAILABLE' });
     }
   }
