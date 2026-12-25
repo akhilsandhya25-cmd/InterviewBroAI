@@ -4,28 +4,27 @@
 
 @layer base {
   :root {
-    /* White Background, Blue & Red Theme */
-    --paper: #FFFFFF;
+    /* Calm Neutral Palette — Warm Off-White & Single Solid Accent (Linear/Notion/Stripe) */
+    --paper: #FAFAF9;
     --surface: #FFFFFF;
-    --surface-elevated: #F8FAFC;
-    --ink: #0F172A;
-    --muted: #475569;
-    --line: #E2E8F0;
-    --line-strong: #CBD5E1;
+    --surface-elevated: #F4F4F2;
+    --ink: #18181B;
+    --muted: #52525B;
+    --line: #E4E4E7;
+    --line-strong: #D4D4D8;
 
-    /* Primary Navy & Royal Blue */
-    --navy: #0A2540;
-    --primary-blue: #1D4ED8;
-    --primary-blue-hover: #1E40AF;
-    --primary-blue-bg: #EFF6FF;
-    --primary-blue-line: #BFDBFE;
+    /* Single Brand Accent (flat & solid, never a gradient wash) */
+    --navy: #18181B;
+    --primary-blue: #5E6AD2;
+    --primary-blue-hover: #4F5BC2;
+    --primary-blue-bg: #F1F2FC;
+    --primary-blue-line: #D7DAF5;
 
-    /* Primary Indigo / Violet Brand Accent */
-    --accent: #4F46E5;
-    --accent-hover: #4338CA;
+    --accent: #5E6AD2;
+    --accent-hover: #4F5BC2;
     --accent-ink: #FFFFFF;
-    --accent-bg: #EEF2FF;
-    --accent-line: #C7D2FE;
+    --accent-bg: #F1F2FC;
+    --accent-line: #D7DAF5;
     
     /* Semantic Status (Always combined with label + icon for WCAG AA) */
     --good: #15803D;
@@ -49,26 +48,26 @@
   }
 
   .dark {
-    /* Deep charcoal/navy surfaces with cohesive purple/indigo brand accents */
-    --paper: #070B14;
-    --surface: #0F172A;
-    --surface-elevated: #172036;
-    --ink: #F8FAFC;
-    --muted: #94A3B8;
-    --line: #23304A;
-    --line-strong: #36476A;
+    /* Calm Soft Charcoal Palette — Not pure black, solid panels, single flat accent */
+    --paper: #141416;
+    --surface: #1C1C1F;
+    --surface-elevated: #242428;
+    --ink: #F4F4F5;
+    --muted: #A1A1AA;
+    --line: #2E2E33;
+    --line-strong: #3F3F46;
 
-    --navy: #1E1B4B;
-    --primary-blue: #6366F1;
-    --primary-blue-hover: #818CF8;
-    --primary-blue-bg: rgba(99, 102, 241, 0.15);
-    --primary-blue-line: rgba(129, 140, 248, 0.35);
+    --navy: #242428;
+    --primary-blue: #6E7AE0;
+    --primary-blue-hover: #7F8AE8;
+    --primary-blue-bg: rgba(94, 106, 210, 0.14);
+    --primary-blue-line: rgba(110, 122, 224, 0.32);
 
-    --accent: #4F46E5;
-    --accent-hover: #6366F1;
+    --accent: #5E6AD2;
+    --accent-hover: #6E7AE0;
     --accent-ink: #FFFFFF;
-    --accent-bg: rgba(99, 102, 241, 0.16);
-    --accent-line: rgba(129, 140, 248, 0.35);
+    --accent-bg: rgba(94, 106, 210, 0.14);
+    --accent-line: rgba(110, 122, 224, 0.32);
 
     --good: #22C55E;
     --good-bg: #14532D;
@@ -120,7 +119,7 @@
     background: var(--paper);
   }
   ::-webkit-scrollbar-thumb {
-    background: var(--line);
+    background: var(--line-strong);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
@@ -128,29 +127,34 @@
   }
 }
 
-/* Core Component Styles — Flat surfaces, 1px borders, no heavy shadows */
+/* Core Component Styles — Solid surfaces, 1px borders, flat buttons, quiet motion */
 .btn-primary {
   background-color: var(--accent);
   color: var(--accent-ink);
   font-family: var(--font-body);
   font-weight: 600;
-  font-size: 15px;
-  min-height: 48px;
-  padding: 0.75rem 1.25rem;
-  border-radius: 12px;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 0.625rem 1.125rem;
+  border-radius: 8px;
   border: 1px solid transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  transition: background-color 180ms ease, transform 180ms ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  transition: background-color 150ms ease, transform 150ms ease;
   user-select: none;
 }
 .btn-primary:hover:not(:disabled) {
   background-color: var(--accent-hover);
 }
 .btn-primary:active:not(:disabled) {
-  transform: scale(0.99);
+  transform: scale(0.985);
+}
+.btn-primary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
 }
 .btn-primary:disabled {
   opacity: 0.5;
@@ -237,9 +241,14 @@
 .card-flat {
   background-color: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 12px;
   padding: 1.25rem;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: border-color 150ms ease;
+}
+.dark .card-flat {
+  background-color: var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 @media (min-width: 640px) {
   .card-flat {
@@ -248,9 +257,14 @@
 }
 
 /* Visible 2px focus ring for accessibility */
-.focus-ring:focus-visible {
+.focus-ring:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--primary-blue);
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--accent);
 }
 
 /* Universal Palette Normalization — White Background, Blue & Red Accents
@@ -425,13 +439,12 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 2.5px;
+  height: 2px;
   z-index: 60;
   pointer-events: none;
   transform-origin: left center;
-  background: linear-gradient(90deg, #4F46E5, #7C3AED, #6366F1);
-  box-shadow: 0 0 10px rgba(99, 102, 241, 0.55);
-  animation: routeSweepBar 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  background-color: var(--accent);
+  animation: routeSweepBar 360ms ease-out both;
 }
 
 /* Functional Motion Only (150-250ms) */

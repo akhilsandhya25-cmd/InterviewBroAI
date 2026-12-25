@@ -71,7 +71,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentRoute, onNavigate, isOp
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-16 bottom-0 left-0 z-40 w-64 border-r border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#0B1120] transition-all duration-200 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-16 bottom-0 left-0 z-40 w-64 border-r border-zinc-200 dark:border-[#2E2E33] bg-[#FAFAF9] dark:bg-[#141416] transition-transform duration-200 ease-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         } flex flex-col justify-between`}
         aria-label="Sidebar Navigation"
@@ -92,11 +92,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentRoute, onNavigate, isOp
                   <button
                     key={item.id}
                     onClick={() => handleNavClick(item.id)}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                    className={`w-full flex items-center justify-between px-3 py-2 min-h-[44px] rounded-lg text-[13px] font-medium transition-colors ${
                       isActive
-                        ? 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-l-2 border-indigo-600 dark:border-indigo-400 shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
-                    } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500`}
+                        ? 'bg-[#F1F2FC] dark:bg-[#5E6AD2]/15 text-[#4F5BC2] dark:text-[#C7CBF7]'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/50 dark:hover:bg-[#242428]'
+                    }`}
                   >
                     <div className="flex items-center gap-2.5">
                       <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'}`} />
@@ -131,11 +131,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentRoute, onNavigate, isOp
                   <button
                     key={item.id}
                     onClick={() => handleNavClick(item.id === 'legal' ? 'legal:terms' : item.id)}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                    className={`w-full flex items-center justify-between px-3 py-2 min-h-[44px] rounded-lg text-[13px] font-medium transition-colors ${
                       isActive
-                        ? 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-l-2 border-indigo-600 dark:border-indigo-400 shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
-                    } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500`}
+                        ? 'bg-[#F1F2FC] dark:bg-[#5E6AD2]/15 text-[#4F5BC2] dark:text-[#C7CBF7]'
+                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200/50 dark:hover:bg-[#242428]'
+                    }`}
                   >
                     <div className="flex items-center gap-2.5">
                       <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'}`} />
@@ -172,7 +172,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentRoute, onNavigate, isOp
             <ThemeToggle variant="pill" />
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800">
+          <div className="p-3.5 rounded-lg bg-white dark:bg-[#1C1C1F] border border-zinc-200 dark:border-[#2E2E33]">
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[11px] font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> Free Tier Access
@@ -187,7 +187,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentRoute, onNavigate, isOp
             {/* Progress bar */}
             <div className="w-full bg-slate-200 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden mb-2">
               <div
-                className="bg-gradient-to-r from-indigo-500 to-violet-500 h-full rounded-full transition-all duration-300"
+                className="bg-[#5E6AD2] h-full rounded-full transition-all duration-200"
                 style={{
                   width: quota.freeInterviewsTotal >= 100
                     ? '100%'

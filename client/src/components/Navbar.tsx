@@ -45,14 +45,14 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-200 dark:border-slate-800/90 bg-white/95 dark:bg-[#0B1120]/90 backdrop-blur-md shadow-sm transition-colors duration-150">
-      <div className="flex h-14 sm:h-16 items-center justify-between px-2.5 xs:px-4 sm:px-6 max-w-7xl mx-auto w-full">
+    <header className="sticky top-0 z-40 w-full border-b border-zinc-200 dark:border-[#2E2E33] bg-white dark:bg-[#141416] transition-colors duration-150">
+      <div className="flex h-14 sm:h-16 items-center justify-between px-3 sm:px-6 max-w-7xl mx-auto w-full">
         {/* Left: Mobile Navigation Drawer Toggle & Brand Logo */}
-        <div className="flex items-center gap-1.5 xs:gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {onToggleSidebar && (
             <button
               onClick={onToggleSidebar}
-              className="p-1.5 xs:p-2 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 shrink-0"
+              className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 rounded-lg hover:bg-zinc-100 dark:hover:bg-[#242428] lg:hidden shrink-0 transition-colors"
               aria-label={isSidebarOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={isSidebarOpen}
             >
@@ -109,7 +109,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* Primary Action Button */}
               <button
                 onClick={() => onNavigate('setup')}
-                className="p-2 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-500/25 flex items-center gap-1.5 transition-all min-h-[36px] sm:min-h-[38px] touch-manipulation cursor-pointer shrink-0"
+                className="p-2.5 sm:px-3.5 sm:py-2 rounded-lg text-xs font-semibold bg-[#5E6AD2] hover:bg-[#4F5BC2] text-white flex items-center justify-center gap-1.5 transition-colors active:scale-[0.985] min-w-[44px] min-h-[44px] sm:min-h-[36px] touch-manipulation cursor-pointer shrink-0"
                 title="Start Mock Interview"
               >
                 <Video className="w-4 h-4 shrink-0" />

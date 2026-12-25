@@ -165,7 +165,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
   return (
     <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-6 pb-24 overflow-x-hidden transition-colors">
       {/* 1. Personalized Welcome Hero & Primary 1-Tap Action */}
-      <div className="w-full max-w-full p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
+      <div className="w-full max-w-full p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1C1C1F] border border-zinc-200 dark:border-[#2E2E33] shadow-sm relative overflow-hidden">
         <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 relative z-10 w-full min-w-0">
           <div className="min-w-0 flex-1 w-full max-w-full">
@@ -493,7 +493,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigate, onStartPreset 
         </div>
 
         {/* Quick Launch Track */}
-        <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between overflow-hidden">
+        <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1C1C1F] border border-zinc-200 dark:border-[#2E2E33] shadow-sm flex flex-col justify-between overflow-hidden">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800 mb-3 sm:mb-4">
               <span className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">

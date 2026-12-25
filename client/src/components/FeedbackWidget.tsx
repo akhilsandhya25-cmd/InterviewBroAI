@@ -448,18 +448,6 @@ export const FeedbackWidget: React.FC<FeedbackWidgetProps> = ({ currentRoute }) 
                       ))}
                     </div>
                   )}
-
-                  {/* Developer Note */}
-                  <div className="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/40 text-[11px] text-slate-600 dark:text-slate-300 space-y-1">
-                    <span className="font-bold text-blue-700 dark:text-blue-400 block">
-                      Where is feedback stored?
-                    </span>
-                    <p className="text-[10px] leading-relaxed">
-                      1. In this in-app viewer (refreshes live via <code className="bg-white dark:bg-slate-800 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700">/api/feedback</code>).<br />
-                      2. In your Supabase database table <code className="bg-white dark:bg-slate-800 px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700">user_feedback</code>.<br />
-                      3. In Vercel serverless function logs in real time.
-                    </p>
-                  </div>
                 </div>
               ) : submitted ? (
                 /* Success Screen */
