@@ -1498,17 +1498,17 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
         {/* Right Column: AI Question & Response Interface (7 cols) */}
         <div className="lg:col-span-7 space-y-4">
           {/* AI Question Box */}
-          <div className={`p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#0C0E18]/90 dark:backdrop-blur-xl border shadow-xl space-y-3 transition-all ${
+          <div className={`p-5 sm:p-6 rounded-xl bg-white dark:bg-[#1C1C1F] border shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-3 transition-colors ${
             isSpeakingQuestion
-              ? 'border-violet-500 ring-2 ring-violet-500/25'
-              : 'border-slate-200/90 dark:border-white/[0.10]'
+              ? 'border-[#5E6AD2] ring-2 ring-[#5E6AD2]/20'
+              : 'border-zinc-200 dark:border-[#2E2E33]'
           }`}>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-violet-500/15 border border-slate-200/80 dark:border-violet-500/25 flex items-center justify-center text-indigo-600 dark:text-violet-300">
+                <div className="w-7 h-7 rounded-md bg-zinc-100 dark:bg-[#242428] border border-zinc-200 dark:border-[#2E2E33] flex items-center justify-center text-[#5E6AD2]">
                   <UserCheck className="w-4 h-4" />
                 </div>
-                <span className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">
+                <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                   Lead Interviewer {isSpeakingQuestion && '(Speaking...)'}
                 </span>
               </div>

@@ -3,7 +3,6 @@ import {
   FileText,
   CheckCircle2,
   ArrowRight,
-  Sparkles,
   ChevronRight,
   Mic,
   Camera
@@ -44,65 +43,58 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#05050A] text-slate-900 dark:text-slate-100 flex flex-col">
-      {/* 1. Hero Section */}
-      <section className="relative pt-14 pb-16 md:pt-24 md:pb-28 border-b border-slate-200 dark:border-white/[0.08] bg-gradient-to-b from-indigo-50/50 via-white to-white dark:from-violet-950/25 dark:via-[#05050A] dark:to-[#05050A] overflow-hidden">
-        {/* Ambient Electric Violet Glow (Dark Mode) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none hidden dark:block absolute -top-24 left-1/2 -translate-x-1/2 w-[720px] h-[360px] rounded-full bg-violet-600/20 blur-[120px]"
-        />
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 text-center">
-          {/* Readiness Mode Micro-Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-violet-500/15 border border-indigo-200 dark:border-violet-400/30 text-xs font-semibold text-indigo-700 dark:text-violet-200 mb-6 shadow-xs backdrop-blur-md">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-violet-300" />
-            <span>Built for Campus Placements & Off-Campus Hiring</span>
+    <div className="min-h-screen bg-[#FAFAF9] dark:bg-[#141416] text-zinc-900 dark:text-zinc-100 flex flex-col">
+      {/* 1. Hero Section — Calm, flat, editorial typography */}
+      <section className="pt-16 pb-16 md:pt-24 md:pb-24 border-b border-zinc-200 dark:border-[#2E2E33] bg-[#FAFAF9] dark:bg-[#141416]">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 text-left">
+          {/* Readiness Mode Label */}
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-[#1C1C1F] border border-zinc-200 dark:border-[#2E2E33] text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-6">
+            <span>Built for campus placements and off-campus hiring</span>
           </div>
 
-          {/* Main Headline */}
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-slate-950 dark:text-white mb-5 leading-[1.08]">
-            Practice Smarter. <br />
-            <span className="bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 dark:from-violet-300 dark:via-indigo-300 dark:to-purple-400 bg-clip-text text-transparent">Interview Better.</span>
+          {/* Main Headline — Solid high-contrast typography, zero gradient text */}
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50 mb-5 leading-[1.1] max-w-3xl">
+            Practice smarter. Interview better.
           </h1>
 
-          <p className="max-w-2xl mx-auto text-base sm:text-lg text-slate-600 dark:text-slate-300 font-normal leading-relaxed mb-8">
+          <p className="max-w-2xl text-base sm:text-lg text-zinc-600 dark:text-zinc-400 font-normal leading-relaxed mb-8">
             The voice-first AI interview platform designed for college students and fresh graduates. Practice role-specific rounds with adaptive follow-ups and clear, encouraging feedback.
           </p>
 
           {/* Primary Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 max-w-md mx-auto mb-10">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-10">
             <button
               onClick={onStartPracticing}
-              className="w-full sm:w-auto btn-primary text-sm py-3.5 px-6 shadow-lg shadow-indigo-500/25"
+              className="w-full sm:w-auto btn-primary text-sm py-3 px-6"
             >
               <span>Start Free Interview</span>
               <ArrowRight className="w-4 h-4" />
             </button>
             <button
               onClick={() => onNavigate('resume')}
-              className="w-full sm:w-auto btn-secondary text-sm py-3.5 px-6 text-slate-800 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-indigo-300"
+              className="w-full sm:w-auto btn-secondary text-sm py-3 px-6"
             >
-              <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <FileText className="w-4 h-4" />
               <span>Analyze Resume ATS</span>
             </button>
           </div>
 
           {/* Key Assurance Points */}
-          <div className="flex flex-wrap items-center justify-center gap-5 sm:gap-8 text-xs font-medium text-slate-600 dark:text-slate-400">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-zinc-600 dark:text-zinc-400">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-indigo-500" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#5E6AD2]" />
               <span>Free AI Mock Sessions</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-indigo-500" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#5E6AD2]" />
               <span>Voice & Optional Video Mode</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-indigo-500" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#5E6AD2]" />
               <span>STAR Rubric Feedback</span>
             </div>
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-indigo-500" />
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#5E6AD2]" />
               <span>No Credit Card Required</span>
             </div>
           </div>
@@ -110,9 +102,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
       </section>
 
       {/* 2. Interactive Product Preview */}
-      <section id="features" className="py-16 bg-slate-50 dark:bg-[#07080F]/70 border-b border-slate-200 dark:border-white/[0.06]">
+      <section id="features" className="py-16 bg-[#F4F4F2] dark:bg-[#18181B] border-b border-zinc-200 dark:border-[#2E2E33]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <div className="rounded-3xl bg-white dark:bg-[#0C0E18]/85 dark:backdrop-blur-xl p-6 sm:p-8 border border-slate-200 dark:border-white/[0.08] shadow-md dark:shadow-[0_12px_48px_rgba(0,0,0,0.45)]">
+          <div className="rounded-xl bg-white dark:bg-[#1C1C1F] p-5 sm:p-8 border border-zinc-200 dark:border-[#2E2E33] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
             {/* Preview Header */}
             <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-3">
@@ -195,7 +187,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 rounded-2xl bg-white dark:bg-[#0C0E18]/80 dark:backdrop-blur-md border border-slate-200 dark:border-white/[0.08] shadow-xs hover:shadow-lg hover:border-violet-400/40 dark:hover:border-violet-500/40 hover:-translate-y-0.5 transition-all flex flex-col justify-between">
+          <div className="p-6 rounded-xl bg-white dark:bg-[#1C1C1F] border border-zinc-200 dark:border-[#2E2E33] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:border-zinc-300 dark:hover:border-[#3F3F46] flex flex-col justify-between">
             <div>
               <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-300 font-bold text-sm mb-4">
                 01
@@ -207,7 +199,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white dark:bg-[#0C0E18]/80 dark:backdrop-blur-md border border-slate-200 dark:border-white/[0.08] shadow-xs hover:shadow-lg hover:border-violet-400/40 dark:hover:border-violet-500/40 hover:-translate-y-0.5 transition-all flex flex-col justify-between">
+          <div className="p-6 rounded-xl bg-white dark:bg-[#1C1C1F] border border-zinc-200 dark:border-[#2E2E33] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:border-zinc-300 dark:hover:border-[#3F3F46] flex flex-col justify-between">
             <div>
               <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-300 font-bold text-sm mb-4">
                 02
@@ -219,7 +211,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
             </div>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white dark:bg-[#0C0E18]/80 dark:backdrop-blur-md border border-slate-200 dark:border-white/[0.08] shadow-xs hover:shadow-lg hover:border-violet-400/40 dark:hover:border-violet-500/40 hover:-translate-y-0.5 transition-all flex flex-col justify-between">
+          <div className="p-6 rounded-xl bg-white dark:bg-[#1C1C1F] border border-zinc-200 dark:border-[#2E2E33] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:border-zinc-300 dark:hover:border-[#3F3F46] flex flex-col justify-between">
             <div>
               <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-300 font-bold text-sm mb-4">
                 03
@@ -234,7 +226,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
       </section>
 
       {/* 4. Company Placement Tracks */}
-      <section id="company-tracks" className="py-16 bg-slate-50 dark:bg-slate-900/60 border-y border-slate-200 dark:border-slate-800">
+      <section id="company-tracks" className="py-16 bg-[#F4F4F2] dark:bg-[#18181B] border-y border-zinc-200 dark:border-[#2E2E33]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
@@ -255,7 +247,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
               <div
                 key={preset.id}
                 onClick={onStartPracticing}
-                className="p-4 rounded-xl bg-white dark:bg-[#0C0E18]/80 dark:backdrop-blur-md border border-slate-200 dark:border-white/[0.08] hover:border-violet-500 dark:hover:border-violet-500/60 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer transition-all group"
+                className="p-4 rounded-xl bg-white dark:bg-[#1C1C1F] border border-zinc-200 dark:border-[#2E2E33] hover:border-[#5E6AD2] dark:hover:border-[#6E7AE0] cursor-pointer transition-colors group"
               >
                 <div className="flex items-center justify-between mb-3">
                   <CompanyBadge name={preset.name} code={preset.code} companyId={preset.id} size="sm" showCategory={false} />
@@ -290,11 +282,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStartPracticing, onN
           {faqs.map((faq, idx) => (
             <div
               key={idx}
-              className="rounded-2xl bg-white dark:bg-[#0C0E18]/80 dark:backdrop-blur-md border border-slate-200 dark:border-white/[0.08] shadow-xs overflow-hidden transition-colors hover:border-violet-300/60 dark:hover:border-violet-500/30"
+              className="rounded-xl bg-white dark:bg-[#1C1C1F] border border-zinc-200 dark:border-[#2E2E33] overflow-hidden transition-colors hover:border-zinc-300 dark:hover:border-[#3F3F46]"
             >
               <button
                 onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                className="w-full p-4 sm:p-5 min-h-[48px] text-left text-xs sm:text-sm font-semibold text-slate-900 dark:text-white flex items-center justify-between gap-4 hover:bg-slate-50 dark:hover:bg-white/[0.03] transition-colors"
+                className="w-full p-4 sm:p-5 min-h-[48px] text-left text-sm font-medium text-zinc-900 dark:text-zinc-100 flex items-center justify-between gap-4 hover:bg-zinc-50 dark:hover:bg-[#242428] transition-colors"
               >
                 <span>{faq.q}</span>
                 <ChevronRight className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150 ${openFaq === idx ? 'rotate-90' : ''}`} />

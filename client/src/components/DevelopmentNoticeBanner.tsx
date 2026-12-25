@@ -102,7 +102,7 @@ export const DevelopmentNoticeBanner: React.FC<DevelopmentNoticeBannerProps> = (
           onClick={() => setShowDetailsModal(false)}
         >
           <div 
-            className="w-full max-w-lg p-6 sm:p-7 rounded-3xl bg-white dark:bg-[#0C0E18] border border-slate-200 dark:border-white/[0.10] shadow-2xl space-y-5 text-slate-900 dark:text-slate-100 relative"
+            className="w-full max-w-lg p-6 sm:p-7 rounded-xl bg-white dark:bg-[#1C1C1F] border border-zinc-200 dark:border-[#2E2E33] shadow-lg space-y-5 text-zinc-900 dark:text-zinc-100 relative"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
