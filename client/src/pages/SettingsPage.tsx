@@ -53,6 +53,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
   const [voiceStatus, setVoiceStatus] = useState<{ isConfigured: boolean; message: string; provider: string } | null>(null);
 
   useEffect(() => {
+    tts.warmupBackendVoice();
     const loadVoiceData = async () => {
       try {
         const [statusRes, voicesRes] = await Promise.all([

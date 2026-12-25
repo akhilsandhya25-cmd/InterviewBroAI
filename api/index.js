@@ -1104,14 +1104,41 @@ export default async function handler(req, res) {
     elevenLabsKey.length >= 10
   );
 
+  const piperUrl = (process.env.PIPER_TTS_URL || '').trim().replace(/\/+$/, '');
+  const piperKey = (process.env.PIPER_TTS_KEY || '').trim();
+  const isPiperConfigured = Boolean(piperUrl && piperKey);
+  const isAnyVoiceConfigured = isElevenLabsConfigured || isPiperConfigured;
+
   if (url.includes('/voice/status') || url.includes('/voice-status')) {
     return res.status(200).json({
-      isConfigured: isElevenLabsConfigured,
-      provider: isElevenLabsConfigured ? 'ElevenLabs Neural Voice' : 'Web Speech API (Browser Native)',
-      message: isElevenLabsConfigured
-        ? 'Natural neural interviewer voices active'
-        : 'Running in browser-native Web Speech API mode'
+      isConfigured: isAnyVoiceConfigured,
+      provider: isPiperConfigured
+        ? 'Piper Voice Server'
+        : (isElevenLabsConfigured ? 'ElevenLabs Neural Voice' : 'Web Speech API (Browser Native)'),
+      message: isPiperConfigured
+        ? 'Piper interviewer voice active'
+        : (isElevenLabsConfigured
+            ? 'Natural neural interviewer voices active'
+            : 'Running in browser-native Web Speech API mode')
     });
+  }
+
+  if (url.includes('/voice/warmup') || url.includes('/voice-warmup')) {
+    if (isPiperConfigured) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      try {
+        await fetch(`${piperUrl}/health`, {
+          method: 'GET',
+          signal: controller.signal
+        });
+      } catch {
+        // Always return 200 ok even if Piper is asleep or unreachable
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+    return res.status(200).json({ ok: true });
   }
 
   if (url.includes('/voice/voices') || url.includes('/voice-voices')) {
@@ -1127,6 +1154,39 @@ export default async function handler(req, res) {
     const voiceId = String(body?.voiceId || process.env.ELEVENLABS_VOICE_ID || '21m00Tcm4TlvDq8ikWAM').trim();
     if (!text || text.length > 3500) {
       return res.status(400).json({ error: 'INVALID_TEXT', message: 'Text must be 1 to 3500 characters.' });
+    }
+    if (isPiperConfigured) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      try {
+        const piperResp = await fetch(`${piperUrl}/synthesize`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Voice-Key': piperKey
+          },
+          body: JSON.stringify({ text }),
+          signal: controller.signal
+        });
+        if (piperResp.ok) {
+          const audioBuf = Buffer.from(await piperResp.arrayBuffer());
+          const rawType = (piperResp.headers.get('content-type') || '').toLowerCase();
+          const isWavMagic =
+            audioBuf.length >= 12 &&
+            audioBuf.toString('ascii', 0, 4) === 'RIFF' &&
+            audioBuf.toString('ascii', 8, 12) === 'WAVE';
+          if (audioBuf.length > 0 && (rawType.includes('audio') || isWavMagic)) {
+            res.setHeader('Content-Type', rawType.includes('audio') ? rawType : 'audio/wav');
+            res.setHeader('Content-Length', String(audioBuf.length));
+            res.setHeader('Cache-Control', 'private, max-age=300');
+            return res.status(200).send(audioBuf);
+          }
+        }
+      } catch {
+        // Silently fall through to ElevenLabs / browser Web Speech API
+      } finally {
+        clearTimeout(timeoutId);
+      }
     }
     if (!isElevenLabsConfigured) {
       return res.status(503).json({

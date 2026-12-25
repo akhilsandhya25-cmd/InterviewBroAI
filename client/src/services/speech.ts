@@ -497,6 +497,7 @@ class NaturalTTS {
     : '21m00Tcm4TlvDq8ikWAM';
   private useElevenLabs = false;
   private checkedBackendStatus = false;
+  private backendWarmupFired = false;
 
   constructor() {
     this.isSupported = typeof window !== 'undefined';
@@ -559,10 +560,17 @@ class NaturalTTS {
     return this.selectedVoice ? `${this.selectedVoice.name} (${this.selectedVoice.lang})` : 'Default System Voice';
   }
 
+  public warmupBackendVoice(): void {
+    if (typeof window === 'undefined' || this.backendWarmupFired) return;
+    this.backendWarmupFired = true;
+    fetch('/api/voice/warmup').catch(() => {});
+  }
+
   /**
    * Lazily primes the speech synthesis engine in the background without blocking UI rendering
    */
   public warmup(): void {
+    this.warmupBackendVoice();
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
       this.loadVoices();
