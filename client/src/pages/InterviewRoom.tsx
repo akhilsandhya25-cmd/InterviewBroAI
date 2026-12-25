@@ -1575,7 +1575,7 @@ export const InterviewRoom: React.FC<InterviewRoomProps> = ({ onComplete, onExit
               </div>
             ) : null}
 
-            <p className="text-base sm:text-xl font-bold text-slate-900 dark:text-white leading-relaxed">
+            <p className="text-base sm:text-xl font-bold text-slate-900 leading-relaxed">
               {currentQuestion.questionText}
             </p>
 
