@@ -79,6 +79,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [emailDeliveryConfigured, setEmailDeliveryConfigured] = useState<boolean>(true);
   const [termsAccepted, setTermsAccepted] = useState<boolean>(false);
+  const [marketingOptIn, setMarketingOptIn] = useState<boolean>(false);
+  const [improvementOptIn, setImprovementOptIn] = useState<boolean>(false);
 
   // Email verification state
   const [registeredEmail, setRegisteredEmail] = useState<string>('');
@@ -119,6 +121,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setNewPassword('');
     setConfirmNewPassword('');
     setTermsAccepted(false);
+    setMarketingOptIn(false);
+    setImprovementOptIn(false);
     setIsEmailUnconfirmed(false);
     setUnconfirmedEmail('');
     setResendStatusMsg(null);
@@ -135,6 +139,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setErrorMsg(null);
     setSuccessMsg(null);
     setErrorType(null);
+    if (mode === 'signup' && !termsAccepted) {
+      setErrorMsg('Please agree to the Privacy Policy and Terms of Service before signing up with Google.');
+      return;
+    }
+    if (mode === 'signup') {
+      const now = new Date().toISOString();
+      storage.savePrivacyPreferences({
+        consentAcknowledgedAt: now,
+        consentVersion: '1.2',
+        marketingEmailsOptIn: marketingOptIn,
+        marketingEmailsUpdatedAt: now,
+        anonymizedImprovementOptIn: improvementOptIn,
+        anonymizedImprovementUpdatedAt: now
+      });
+    }
     setGoogleLoading(true);
     try {
       await signInWithGoogle();
@@ -252,9 +271,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         analyticsService.trackSignup(result.requiresEmailVerification ? 'email_pending_verification' : 'email_direct');
 
         // Record auditable consent timestamp under DPDP Act 2023 Section 6
+        const now = new Date().toISOString();
         storage.savePrivacyPreferences({
-          consentAcknowledgedAt: new Date().toISOString(),
-          consentVersion: '1.2'
+          consentAcknowledgedAt: now,
+          consentVersion: '1.2',
+          marketingEmailsOptIn: marketingOptIn,
+          marketingEmailsUpdatedAt: now,
+          anonymizedImprovementOptIn: improvementOptIn,
+          anonymizedImprovementUpdatedAt: now
         });
 
         if (result.requiresEmailVerification) {
@@ -750,9 +774,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="mb-4">
               <button
                 type="button"
-                disabled={loading || googleLoading}
+                disabled={loading || googleLoading || (mode === 'signup' && !termsAccepted)}
                 onClick={handleGoogleSignIn}
-                className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs bg-white hover:bg-slate-50 dark:bg-[#182132] dark:hover:bg-[#223049] text-slate-900 dark:text-white border border-slate-300 dark:border-white/25 hover:border-slate-400 dark:hover:border-white/40 flex items-center justify-center gap-2.5 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed group"
+                className="w-full py-2.5 px-4 min-h-[44px] rounded-lg font-medium text-xs bg-white hover:bg-zinc-50 dark:bg-[#242428] dark:hover:bg-[#2E2E33] text-zinc-900 dark:text-zinc-100 border border-zinc-300 dark:border-[#3F3F46] flex items-center justify-center gap-2.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed group"
               >
                 {googleLoading ? (
                   <span className="flex items-center gap-2">
@@ -783,6 +807,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </>
                 )}
               </button>
+              {mode === 'signup' && !termsAccepted && (
+                <p className="mt-1.5 text-[11px] text-zinc-600 dark:text-zinc-400">
+                  Tick the required consent checkbox below to enable Google sign-up.
+                </p>
+              )}
 
               <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center" aria-hidden="true">
@@ -889,31 +918,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             )}
 
             {mode === 'signup' && (
-              <div className="pt-2 pb-1">
-                <label className="flex items-start gap-2.5 cursor-pointer text-slate-700 dark:text-slate-300 select-none group">
+              <div className="pt-2 pb-1 space-y-2.5">
+                {/* Required Consent — unticked by default */}
+                <label className="flex items-start gap-2.5 cursor-pointer text-zinc-700 dark:text-zinc-300 select-none min-h-[44px] p-2.5 rounded-lg bg-zinc-50 dark:bg-[#141416] border border-zinc-200 dark:border-[#2E2E33]">
                   <input
+                    id="signup-required-consent"
                     type="checkbox"
+                    required
                     checked={termsAccepted}
                     onChange={(e) => setTermsAccepted(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 rounded bg-white dark:bg-[#0B1120] border border-slate-300 dark:border-white/[0.12] accent-indigo-600 dark:accent-indigo-500 shrink-0 cursor-pointer"
+                    className="mt-0.5 w-4 h-4 rounded bg-white dark:bg-[#1C1C1F] border border-zinc-300 dark:border-[#3F3F46] accent-[#5E6AD2] shrink-0 cursor-pointer"
                   />
-                  <span className="text-[11px] leading-relaxed text-slate-600 dark:text-[#9AA4B2]">
+                  <span className="text-[11px] leading-relaxed text-zinc-700 dark:text-zinc-300">
+                    <span className="font-semibold text-zinc-900 dark:text-zinc-100">Required: </span>
                     I agree to the{' '}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        onClose();
-                        if (onNavigate) {
-                          onNavigate('legal:terms');
-                        }
-                      }}
-                      className="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold inline"
-                    >
-                      Terms of Service
-                    </button>{' '}
-                    and{' '}
                     <button
                       type="button"
                       onClick={(e) => {
@@ -924,20 +942,66 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           onNavigate('legal:privacy');
                         }
                       }}
-                      className="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold inline"
+                      className="text-[#5E6AD2] dark:text-[#9CA5EC] hover:underline font-semibold inline"
                     >
                       Privacy Policy
+                    </button>{' '}
+                    and{' '}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        onClose();
+                        if (onNavigate) {
+                          onNavigate('legal:terms');
+                        }
+                      }}
+                      className="text-[#5E6AD2] dark:text-[#9CA5EC] hover:underline font-semibold inline"
+                    >
+                      Terms of Service
                     </button>
-                    , and acknowledge that AI mock scoring and ATS metrics are educational simulation aids.
+                    .
                   </span>
                 </label>
+
+                {/* Separate Optional Consents — unticked by default, never bundled */}
+                <div className="space-y-2 pl-0.5">
+                  <p className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
+                    Optional preferences (not required to create an account):
+                  </p>
+                  <label className="flex items-start gap-2.5 cursor-pointer text-zinc-600 dark:text-zinc-400 select-none">
+                    <input
+                      id="signup-marketing-consent"
+                      type="checkbox"
+                      checked={marketingOptIn}
+                      onChange={(e) => setMarketingOptIn(e.target.checked)}
+                      className="mt-0.5 w-4 h-4 rounded bg-white dark:bg-[#1C1C1F] border border-zinc-300 dark:border-[#3F3F46] accent-[#5E6AD2] shrink-0 cursor-pointer"
+                    />
+                    <span className="text-[11px] leading-relaxed">
+                      Send me product updates and occasional emails about InterviewBro.
+                    </span>
+                  </label>
+                  <label className="flex items-start gap-2.5 cursor-pointer text-zinc-600 dark:text-zinc-400 select-none">
+                    <input
+                      id="signup-improvement-consent"
+                      type="checkbox"
+                      checked={improvementOptIn}
+                      onChange={(e) => setImprovementOptIn(e.target.checked)}
+                      className="mt-0.5 w-4 h-4 rounded bg-white dark:bg-[#1C1C1F] border border-zinc-300 dark:border-[#3F3F46] accent-[#5E6AD2] shrink-0 cursor-pointer"
+                    />
+                    <span className="text-[11px] leading-relaxed">
+                      Allow my anonymised answers to be used to improve InterviewBro.
+                    </span>
+                  </label>
+                </div>
               </div>
             )}
 
             <button
               type="submit"
-              disabled={loading}
-              className="w-full py-3 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center gap-2 mt-3 shadow-lg shadow-indigo-500/25 transition-all disabled:opacity-50"
+              disabled={loading || (mode === 'signup' && !termsAccepted)}
+              className="w-full py-3 min-h-[44px] rounded-lg font-semibold text-xs bg-[#5E6AD2] hover:bg-[#4F5BC2] text-white flex items-center justify-center gap-2 mt-3 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
                 <span className="flex items-center gap-2">

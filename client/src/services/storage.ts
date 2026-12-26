@@ -1105,6 +1105,8 @@ export const storage = {
       voiceSynthesisEnabled: true,
       ephemeralPracticeMode: false,
       analyticsOptIn: false,
+      marketingEmailsOptIn: false,
+      anonymizedImprovementOptIn: false,
       // Legacy compatibility mirrors
       saveTranscriptsLocally: true,
       allowVoiceSimulation: true,

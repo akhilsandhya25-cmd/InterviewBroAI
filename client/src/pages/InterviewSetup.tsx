@@ -991,6 +991,19 @@ export const InterviewSetup: React.FC<InterviewSetupProps> = ({ onStart, onNavig
         </div>
       )}
 
+      {/* Pre-Interview Data & Permission Notice */}
+      <div className="p-4 rounded-xl bg-[#FAFAF9] dark:bg-[#1C1C1F] border border-zinc-200 dark:border-[#2E2E33] space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
+        <div className="font-semibold text-zinc-900 dark:text-zinc-100">
+          Before you start: how your data is used
+        </div>
+        <p className="leading-relaxed text-zinc-600 dark:text-zinc-400">
+          Your voice or typed answers are transcribed and scored by AI (Google Gemini) to generate feedback, and interviewer questions may be spoken using ElevenLabs or your browser's speech engine. Your resume and profile details are used only to personalise questions for this session.
+        </p>
+        <p className="leading-relaxed text-zinc-600 dark:text-zinc-400">
+          Microphone and camera permissions are handled separately by your browser when you enter the interview room — nothing is recorded until you explicitly allow it there.
+        </p>
+      </div>
+
       {/* LAUNCH ACTION BAR (Sticky & full-width on mobile) */}
       <div className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#1C1C1F] border border-zinc-200 dark:border-[#2E2E33] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 shadow-xl">
         <div className="min-w-0">

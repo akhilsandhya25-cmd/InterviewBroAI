@@ -18,6 +18,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { tts, INTERVIEWER_VOICES, InterviewerVoicePersona } from '../services/speech';
 import { storage } from '../services/storage';
+import { PrivacyPreferences } from '../types';
 import { ThemeToggle } from '../components/ThemeToggle';
 
 interface VoiceOption {
@@ -36,6 +37,29 @@ interface SettingsPageProps {
 export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
   const { user } = useAuth();
   const [deviceTestSuccess, setDeviceTestSuccess] = useState<string | null>(null);
+  const [consentPrefs, setConsentPrefs] = useState<PrivacyPreferences>(() =>
+    storage.getPrivacyPreferences(user?.id)
+  );
+  const [consentSavedNotice, setConsentSavedNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    setConsentPrefs(storage.getPrivacyPreferences(user?.id));
+  }, [user?.id]);
+
+  const handleOptionalConsentChange = (
+    key: 'marketingEmailsOptIn' | 'anonymizedImprovementOptIn',
+    value: boolean
+  ) => {
+    const now = new Date().toISOString();
+    const patch: Partial<PrivacyPreferences> =
+      key === 'marketingEmailsOptIn'
+        ? { marketingEmailsOptIn: value, marketingEmailsUpdatedAt: now }
+        : { anonymizedImprovementOptIn: value, anonymizedImprovementUpdatedAt: now };
+    storage.savePrivacyPreferences(patch, user?.id);
+    setConsentPrefs(storage.getPrivacyPreferences(user?.id));
+    setConsentSavedNotice('Consent preference saved.');
+    setTimeout(() => setConsentSavedNotice(null), 2500);
+  };
 
   // Voice Engine States (pre-populated immediately with 5 Woman & Man personas)
   const [voiceList, setVoiceList] = useState<VoiceOption[]>(() =>
@@ -324,6 +348,84 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
             {deviceTestSuccess}
           </div>
         )}
+      </div>
+
+      {/* Consent Choices */}
+      <div className="p-5 sm:p-6 rounded-xl bg-white dark:bg-[#1C1C1F] border border-zinc-200 dark:border-[#2E2E33] space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#5E6AD2]" />
+              <span>Your Consent Choices</span>
+            </h2>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
+              Required consent is recorded at signup. Optional preferences below can be changed anytime.
+            </p>
+          </div>
+          {consentSavedNotice && (
+            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+              <Check className="w-3.5 h-3.5" />
+              {consentSavedNotice}
+            </span>
+          )}
+        </div>
+
+        <div className="p-3.5 rounded-lg bg-[#FAFAF9] dark:bg-[#141416] border border-zinc-200 dark:border-[#2E2E33] text-xs space-y-1">
+          <div className="font-medium text-zinc-900 dark:text-zinc-100">
+            Required: Privacy Policy & Terms of Service
+          </div>
+          <p className="text-zinc-600 dark:text-zinc-400 text-[11px]">
+            {consentPrefs.consentAcknowledgedAt
+              ? `Agreed on ${new Date(consentPrefs.consentAcknowledgedAt).toLocaleString()} (version ${consentPrefs.consentVersion || '1.2'}).`
+              : 'No local signup consent timestamp found in this browser yet.'}
+          </p>
+        </div>
+
+        <div className="space-y-3">
+          <label className="flex items-start gap-3 cursor-pointer p-3 rounded-lg border border-zinc-200 dark:border-[#2E2E33] hover:bg-zinc-50 dark:hover:bg-[#242428] transition-colors min-h-[44px]">
+            <input
+              type="checkbox"
+              checked={Boolean(consentPrefs.marketingEmailsOptIn)}
+              onChange={(e) => handleOptionalConsentChange('marketingEmailsOptIn', e.target.checked)}
+              className="mt-0.5 w-4 h-4 rounded border-zinc-300 dark:border-[#3F3F46] accent-[#5E6AD2] shrink-0 cursor-pointer"
+            />
+            <span className="text-xs">
+              <span className="block font-medium text-zinc-900 dark:text-zinc-100">
+                Product & marketing emails (Optional)
+              </span>
+              <span className="block text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">
+                Occasional updates about new InterviewBro features and practice tracks.
+                {consentPrefs.marketingEmailsUpdatedAt
+                  ? ` Last updated: ${new Date(consentPrefs.marketingEmailsUpdatedAt).toLocaleString()}.`
+                  : ''}
+              </span>
+            </span>
+          </label>
+
+          <label className="flex items-start gap-3 cursor-pointer p-3 rounded-lg border border-zinc-200 dark:border-[#2E2E33] hover:bg-zinc-50 dark:hover:bg-[#242428] transition-colors min-h-[44px]">
+            <input
+              type="checkbox"
+              checked={Boolean(consentPrefs.anonymizedImprovementOptIn)}
+              onChange={(e) => handleOptionalConsentChange('anonymizedImprovementOptIn', e.target.checked)}
+              className="mt-0.5 w-4 h-4 rounded border-zinc-300 dark:border-[#3F3F46] accent-[#5E6AD2] shrink-0 cursor-pointer"
+            />
+            <span className="text-xs">
+              <span className="block font-medium text-zinc-900 dark:text-zinc-100">
+                Anonymised answers to improve InterviewBro (Optional)
+              </span>
+              <span className="block text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">
+                Allow stripped, non-identifying answer patterns to help improve rubric quality.
+                {consentPrefs.anonymizedImprovementUpdatedAt
+                  ? ` Last updated: ${new Date(consentPrefs.anonymizedImprovementUpdatedAt).toLocaleString()}.`
+                  : ''}
+              </span>
+            </span>
+          </label>
+        </div>
+
+        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+          Note: Optional consent preferences are currently stored in this browser only until dedicated consent columns are added to the Supabase database.
+        </p>
       </div>
 
       {/* Trust, Legal & Compliance */}

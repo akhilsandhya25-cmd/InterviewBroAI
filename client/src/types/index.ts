@@ -510,6 +510,10 @@ export interface PrivacyPreferences {
   voiceSynthesisEnabled: boolean; // defaults to true; when false, tts.speak() in speech.ts is silenced immediately
   ephemeralPracticeMode: boolean; // defaults to false (unselected); when true, transcripts are scrubbed before saving
   analyticsOptIn: boolean; // defaults to false (unselected); honest disclosure that zero 3rd-party trackers are used
+  marketingEmailsOptIn?: boolean; // defaults to false; optional product/marketing emails
+  marketingEmailsUpdatedAt?: string;
+  anonymizedImprovementOptIn?: boolean; // defaults to false; optional anonymised answers to improve InterviewBro
+  anonymizedImprovementUpdatedAt?: string;
   // Legacy compatibility fields:
   saveTranscriptsLocally?: boolean;
   allowVoiceSimulation?: boolean;
